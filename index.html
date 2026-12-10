@@ -2313,7 +2313,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, orderBy, where, Timestamp, setDoc, onSnapshot, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     
     // ==================== NOTIFIKASI & KONFIRMASI ====================
     const NOTIFY_META = {
@@ -2405,6 +2405,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
+    // Login hanya bertahan selama tab/browser terbuka; tutup browser = wajib login ulang
+    setPersistence(auth, browserSessionPersistence).catch(err => console.error('Persistence error:', err));
     
     // ==================== VARIABLES ====================
     let bkuData = [];
@@ -4836,6 +4838,7 @@ window.downloadTemplateGaji = function() {
     window.logoutAdmin = async function() {
         if (await askConfirm({ title: 'Keluar dari Aplikasi', message: 'Apakah Anda yakin ingin logout?', confirmText: 'Ya, logout', variant: 'warning' })) {
             try {
+                try { sessionStorage.removeItem('lpjLoggedIn'); } catch (e) {}
                 await signOut(auth);
                 document.getElementById('appContent').style.display = 'none';
                 document.getElementById('loginPage').style.display = 'flex';
@@ -4870,8 +4873,10 @@ window.downloadTemplateGaji = function() {
         errorDiv.style.display = 'none';
         
         try {
+            try { sessionStorage.setItem('lpjLoggedIn', '1'); } catch (e) {}
             await signInWithEmailAndPassword(auth, email, password);
         } catch (error) {
+            try { sessionStorage.removeItem('lpjLoggedIn'); } catch (e) {}
             console.error("Login error:", error);
             let message = 'Email atau password salah';
             if (error.code === 'auth/user-not-found') {
@@ -4917,7 +4922,17 @@ window.downloadTemplateGaji = function() {
     })();
 
     // ==================== AUTH STATE OBSERVER ====================
+    // Sembunyikan form login dulu; tampil hanya setelah status login diketahui (mencegah kedipan)
+    document.getElementById('loginPage').style.display = 'none';
+
     onAuthStateChanged(auth, (user) => {
+        let sesiTabIni = false;
+        try { sesiTabIni = sessionStorage.getItem('lpjLoggedIn') === '1'; } catch (e) {}
+        if (user && !sesiTabIni) {
+            // Sesi sisa dari browser/tab sebelumnya: wajib login ulang
+            signOut(auth);
+            user = null;
+        }
         if (user) {
             document.getElementById('loginPage').style.display = 'none';
             document.getElementById('appContent').style.display = 'block';
