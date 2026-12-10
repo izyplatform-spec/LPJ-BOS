@@ -1410,6 +1410,19 @@
             }
         }
     </style>
+    <style>
+        /* ===== Latar aplikasi: gradasi hijau ke biru ===== */
+        body {
+            background: linear-gradient(135deg, #16a34a 0%, #0d9488 50%, #2563eb 100%);
+            min-height: 100vh;
+        }
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #14532d 0%, #134e4a 50%, #1e3a8a 100%);
+        }
+        @media print {
+            body { background: #fff !important; }
+        }
+    </style>
 </head>
 <body>
 
@@ -1549,6 +1562,14 @@
                     <li><button class="dropdown-item" onclick="exportToExcel('pajakTable', 'Pajak')"><i class="fas fa-receipt"></i> Buku Pembantu Pajak</button></li>
                 </ul>
             </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button class="dropdown-item" onclick="exportToPdf('bkuTable', 'BKU', 'Buku Kas Umum (BKU)')"><i class="fas fa-book"></i> Buku Kas Umum (BKU)</button></li>
+                    <li><button class="dropdown-item" onclick="exportToPdf('realisasiTable', 'Realisasi', 'Realisasi BOS')"><i class="fas fa-chart-pie"></i> Realisasi BOS</button></li>
+                    <li><button class="dropdown-item" onclick="exportToPdf('pajakTable', 'Pajak', 'Buku Pembantu Pajak')"><i class="fas fa-receipt"></i> Buku Pembantu Pajak</button></li>
+                </ul>
+            </div>
             <button class="btn btn-outline-light nav-logout" onclick="logoutAdmin()" title="Keluar dari aplikasi"><i class="fas fa-sign-out-alt"></i> Keluar</button>
         </div>
     </div>
@@ -1572,9 +1593,9 @@
         </button>
         <div class="collapse show" id="settingMenu">
             <ul class="nav flex-column sidebar-sub">
-                <li class="nav-item"><button class="nav-link" data-tab-target="#periode"><i class="fas fa-calendar-days"></i> Periode LPJ</button></li>
+                <li class="nav-item"><button class="nav-link" data-tab-target="#periode"><i class="fas fa-calendar-days"></i> Periode &amp; Tahap LPJ</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#kodeRek"><i class="fas fa-list-ol"></i> Master Kode Rekening</button></li>
-                <li class="nav-item"><button class="nav-link" data-tab-target="#ttd"><i class="fas fa-upload"></i> Upload Tanda Tangan</button></li>
+                <li class="nav-item"><button class="nav-link" data-tab-target="#ttd"><i class="fas fa-upload"></i> Data Pejabat &amp; Lembaga</button></li>
             </ul>
         </div>
     </div>
@@ -1646,15 +1667,15 @@
 
     <div class="tab-pane fade" id="periode">
     <div class="card">
-        <div class="card-header"><h5 class="mb-0"><i class="fas fa-calendar-days me-2"></i> Periode LPJ</h5></div>
+        <div class="card-header"><h5 class="mb-0"><i class="fas fa-calendar-days me-2"></i> Periode &amp; Tahap LPJ</h5></div>
         <div class="card-body">
-            <p class="text-muted small mb-3">Atur rentang bulan yang dicetak pada LPJ. Rentang ini dipakai saat cetak dengan filter "Semua Bulan". Jika filter memilih satu bulan, cetak mengikuti bulan tersebut.</p>
+            <p class="text-muted small mb-3">Atur periode dan tahap BOS untuk Cetak LPJ. Periode dan tahap wajib diisi dan disimpan sebelum LPJ bisa dicetak, dan isi LPJ mengikuti rentang bulan ini. Tahap BOS dicetak pada baris "Dokumen" LPJ.</p>
             <form id="periodeForm" class="row g-3 align-items-end" onsubmit="return false;">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label fw-bold">Tahun</label>
                     <input type="number" id="periodeTahun" class="form-control" min="2000" max="2100" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label fw-bold">Bulan Awal</label>
                     <select id="periodeAwal" class="form-select">
                         <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
@@ -1663,7 +1684,7 @@
                         <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label fw-bold">Bulan Akhir</label>
                     <select id="periodeAkhir" class="form-select">
                         <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
@@ -1673,12 +1694,40 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <button type="button" class="btn btn-primary w-100" onclick="simpanPeriode()"><i class="fas fa-save"></i> Simpan Periode</button>
+                    <label class="form-label fw-bold">Tahap BOS</label>
+                    <select id="periodeTahap" class="form-select">
+                        <option value="">-- Pilih Tahap BOS --</option>
+                        <option value="Tahap I">Tahap I</option>
+                        <option value="Tahap II">Tahap II</option>
+                        <option value="Tahap III">Tahap III</option>
+                        <option value="Tahap IV">Tahap IV</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-primary w-100" onclick="simpanPeriode()"><i class="fas fa-save"></i> Simpan Periode &amp; Kas</button>
                 </div>
             </form>
             <div class="mt-4">
                 <span class="text-muted small">Periode yang akan dicetak:</span>
                 <div id="periodePreview" class="fw-bold fs-5 mt-1"></div>
+            </div>
+            <hr class="my-4">
+            <h6 class="fw-bold mb-1"><i class="fas fa-coins me-1"></i> Keadaan Kas Akhir Periode</h6>
+            <p class="text-muted small mb-3">Isi saldo kas pada akhir bulan periode. Selisih dihitung dari saldo BKU dikurangi jumlah kas, dan penjelasan selisih dicetak di bagian IV LPJ.</p>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Uang Tunai di Brankas (Rp)</label>
+                    <input type="number" id="periodeKasTunai" class="form-control" min="0" step="1" placeholder="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Saldo Rekening Bank (Rp)</label>
+                    <input type="number" id="periodeKasBank" class="form-control" min="0" step="1" placeholder="0">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold">Penjelasan Selisih Dana (apabila ada)</label>
+                    <textarea id="periodePenjelasan" class="form-control" rows="3" placeholder="Satu penjelasan per baris. Contoh: Selisih karena biaya transfer belum dicatat."></textarea>
+                    <small class="text-muted d-block mt-1">Setiap baris dicetak sebagai nomor 1., 2., dan seterusnya. Kosongkan jika tidak ada selisih.</small>
+                </div>
             </div>
         </div>
     </div>
@@ -1686,40 +1735,62 @@
 
 <div class="tab-pane fade" id="ttd">
         <div class="card">
-            <div class="card-header"><h5 class="mb-0"><i class="fas fa-user-tie"></i> Data Pejabat Penandatangan</h5></div>
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-user-tie"></i> Data Pejabat &amp; Lembaga</h5></div>
             <div class="card-body">
-                <form id="ttdForm">
-                    <h6 class="mb-3">Data Kepala Pondok</h6>
-                    <div class="row mb-3">
-                        <div class="col-md-4"><label>Nama Lengkap</label><input type="text" id="kepalaNama" class="form-control" placeholder="Nur Walad, S.Pd" required></div>
-                        <div class="col-md-4"><label>NIK/NIP</label><input type="text" id="kepalaNik" class="form-control" placeholder="NIK Kepala Pondok" required></div>
-                        <div class="col-md-4"><label>No. HP</label><input type="tel" id="kepalaHp" class="form-control" placeholder="0851xxxxxx" required></div>
-                        <div class="col-md-4 mt-2"><label>Tanda Tangan (Upload Gambar)</label><input type="file" id="kepalaTtd" accept="image/*" class="form-control" onchange="uploadTtd('kepala')"><div id="kepalaTtdPreview" class="mt-2"></div></div>
-                    </div>
-                    <h6 class="mb-3 mt-4">Data Bendahara BOS</h6>
-                    <div class="row mb-3">
-                        <div class="col-md-4"><label>Nama Lengkap</label><input type="text" id="bendaharaNama" class="form-control" placeholder="Imam Bayhaqi" required></div>
-                        <div class="col-md-4"><label>NIK/NIP</label><input type="text" id="bendaharaNik" class="form-control" placeholder="NIK Bendahara" required></div>
-                        <div class="col-md-4"><label>No. HP</label><input type="tel" id="bendaharaHp" class="form-control" placeholder="0851xxxxxx" required></div>
-                        <div class="col-md-4 mt-2"><label>Tanda Tangan (Upload Gambar)</label><input type="file" id="bendaharaTtd" accept="image/*" class="form-control" onchange="uploadTtd('bendahara')"><div id="bendaharaTtdPreview" class="mt-2"></div></div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6"><label>Data Pondok Pesantren</label><input type="text" id="pondokNama" class="form-control" placeholder="PPS. Ibnul Jauzy" required></div>
-                        <div class="col-md-6"><label>Desa / Kecamatan</label><input type="text" id="alamatDesa" class="form-control" placeholder="Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai" required></div>
-                        <div class="col-md-4 mt-3"><label>Kabupaten</label><input type="text" id="kabupaten" class="form-control" placeholder="Langkat" required></div>
-                        <div class="col-md-4 mt-3"><label>Provinsi</label><input type="text" id="provinsi" class="form-control" placeholder="Sumatera Utara" required></div>
-                        <div class="col-md-4 mt-3"><label>Tahun Anggaran</label><input type="text" id="tahunAnggaran" class="form-control" value="2025" required></div>
-                        <div class="col-md-6 mt-3"><label>Tahap LPJ BOS</label>
-                            <select id="tahapLpj" class="form-select" required>
-                                <option value="">-- Pilih Tahap LPJ --</option>
-                                <option value="Tahap I">Tahap I</option>
-                                <option value="Tahap II">Tahap II</option>
-                                <option value="Tahap III">Tahap III</option>
-                                <option value="Tahap IV">Tahap IV</option>
-                            </select>
+                <form id="ttdForm" onsubmit="return false;">
+                    <ul class="nav subtab-nav no-print" id="ttdSubtab" role="tablist">
+                        <li class="nav-item">
+                            <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-ttd-kepala">
+                                <i class="fas fa-user-tie me-1"></i> Kepala Sekolah
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-ttd-bendahara">
+                                <i class="fas fa-wallet me-1"></i> Bendahara BOS
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-ttd-pondok">
+                                <i class="fas fa-building-columns me-1"></i> Lembaga
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content subtab-content mt-3">
+                        <!-- KEPALA PONDOK -->
+                        <div class="tab-pane fade show active" id="sub-ttd-kepala">
+                            <div class="row mb-3">
+                                <div class="col-md-4"><label>Nama Lengkap</label><input type="text" id="kepalaNama" class="form-control" placeholder="Nur Walad, S.Pd" required></div>
+                                <div class="col-md-4"><label>NIK/NIP</label><input type="text" id="kepalaNik" class="form-control" placeholder="NIK Kepala Sekolah" required></div>
+                                <div class="col-md-4"><label>No. HP</label><input type="tel" id="kepalaHp" class="form-control" placeholder="0851xxxxxx" required></div>
+                                <div class="col-md-4 mt-2"><label>Tanda Tangan (Upload Gambar)</label><input type="file" id="kepalaTtd" accept="image/*" class="form-control" onchange="uploadTtd('kepala')"><div id="kepalaTtdPreview" class="mt-2"></div></div>
+                            </div>
+                            <div class="mt-3"><button type="button" class="btn btn-primary" onclick="saveTtdData('kepala')"><i class="fas fa-save"></i> Simpan Data Kepala Sekolah</button></div>
+                        </div>
+
+                        <!-- BENDAHARA BOS -->
+                        <div class="tab-pane fade" id="sub-ttd-bendahara">
+                            <div class="row mb-3">
+                                <div class="col-md-4"><label>Nama Lengkap</label><input type="text" id="bendaharaNama" class="form-control" placeholder="Imam Bayhaqi" required></div>
+                                <div class="col-md-4"><label>NIK/NIP</label><input type="text" id="bendaharaNik" class="form-control" placeholder="NIK Bendahara" required></div>
+                                <div class="col-md-4"><label>No. HP</label><input type="tel" id="bendaharaHp" class="form-control" placeholder="0851xxxxxx" required></div>
+                                <div class="col-md-4 mt-2"><label>Tanda Tangan (Upload Gambar)</label><input type="file" id="bendaharaTtd" accept="image/*" class="form-control" onchange="uploadTtd('bendahara')"><div id="bendaharaTtdPreview" class="mt-2"></div></div>
+                            </div>
+                            <div class="mt-3"><button type="button" class="btn btn-primary" onclick="saveTtdData('bendahara')"><i class="fas fa-save"></i> Simpan Data Bendahara BOS</button></div>
+                        </div>
+
+                        <!-- PONDOK PESANTREN -->
+                        <div class="tab-pane fade" id="sub-ttd-pondok">
+                            <div class="row mb-3">
+                                <div class="col-md-6"><label>Nama Lembaga</label><input type="text" id="pondokNama" class="form-control" placeholder="PPS. Ibnul Jauzy" required></div>
+                                <div class="col-md-6"><label>Desa / Kecamatan</label><input type="text" id="alamatDesa" class="form-control" placeholder="Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai" required></div>
+                                <div class="col-md-4 mt-3"><label>Kabupaten</label><input type="text" id="kabupaten" class="form-control" placeholder="Langkat" required></div>
+                                <div class="col-md-4 mt-3"><label>Provinsi</label><input type="text" id="provinsi" class="form-control" placeholder="Sumatera Utara" required></div>
+                                <div class="col-md-4 mt-3"><label>Telp. Lembaga</label><input type="tel" id="pondokTelp" class="form-control" placeholder="0851xxxxxx" required></div>
+                            </div>
+                            <div class="mt-3"><button type="button" class="btn btn-primary" onclick="saveTtdData('pondok')"><i class="fas fa-save"></i> Simpan Data Lembaga</button></div>
                         </div>
                     </div>
-                    <div class="mt-3"><button type="button" class="btn btn-primary" onclick="saveTtdData()"><i class="fas fa-save"></i> Simpan Data</button></div>
                 </form>
             </div>
         </div>
@@ -1993,9 +2064,9 @@
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover" id="pajakTable">
-                                    <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Uraian</th><th>PPN (11%)</th><th>PPh 21 (2%)</th><th>PPh 23 (2%)</th><th>Jumlah</th><th class="aksi-col">Aksi</th></tr></thead>
+                                    <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Uraian</th><th>PPN (11%)</th><th>PPh 21 (2%)</th><th>PPh 22</th><th>PPh 23 (2%)</th><th>Jumlah</th><th class="aksi-col">Aksi</th></tr></thead>
                                     <tbody id="pajakBody"></tbody>
-                                    <tbody class="hidden-note"><tr><td colspan="10"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
+                                    <tbody class="hidden-note"><tr><td colspan="11"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
                                 </table>
                             </div>
                         </div>
@@ -2214,6 +2285,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
 
 <script>
@@ -2348,7 +2421,7 @@
         kepalaNama: '', kepalaNik: '', kepalaHp: '', kepalaTtd: '',
         bendaharaNama: '', bendaharaNik: '', bendaharaHp: '', bendaharaTtd: '',
         pondokNama: '', alamatDesa: '', kabupaten: '', provinsi: '', 
-        tahunAnggaran: '2025', tahapLpj: ''
+        pondokTelp: ''
     };
     let unsubscribeBku = null;
     let unsubscribeRealisasi = null;
@@ -2754,7 +2827,7 @@
         const body = document.getElementById('pajakBody');
         if (!body) return;
         if (filteredPajakData.length === 0) {
-            body.innerHTML = '<tr><td colspan="10" class="text-center text-muted">Belum ada data</td></tr>';
+            body.innerHTML = '<tr><td colspan="11" class="text-center text-muted">Belum ada data</td></tr>';
             return;
         }
         body.innerHTML = filteredPajakData.map((item, idx) => `<tr>
@@ -2765,6 +2838,7 @@
                 <td data-full="${esc(item.uraian)}" title="${esc(item.uraian)}">${esc(ringkas(item.uraian, 40))}</td>
                 <td class="text-end">${formatRupiah(item.ppn)}</td>
                 <td class="text-end">${formatRupiah(item.pph21)}</td>
+                <td class="text-end">${formatRupiah(item.pph22 || 0)}</td>
                 <td class="text-end">${formatRupiah(item.pph23)}</td>
                 <td class="text-end">${formatRupiah(item.jumlah)}</td>
                 <td class="aksi-col text-center">
@@ -2861,8 +2935,7 @@
         document.getElementById('alamatDesa').value = ttdData.alamatDesa || '';
         document.getElementById('kabupaten').value = ttdData.kabupaten || '';
         document.getElementById('provinsi').value = ttdData.provinsi || '';
-        document.getElementById('tahunAnggaran').value = ttdData.tahunAnggaran || '2025';
-        document.getElementById('tahapLpj').value = ttdData.tahapLpj || '';
+        document.getElementById('pondokTelp').value = ttdData.pondokTelp || '';
         renderTtdPreview('kepala');
         renderTtdPreview('bendahara');
     }
@@ -3075,7 +3148,7 @@
         } else {
             html += `<br>${rows.length.toLocaleString('id-ID')} transaksi`;
             if (rows.length === 0) {
-                html += `. <strong>Tidak ada data pada rentang ini.</strong> Ubah filter bulan, atau sesuaikan di tab Periode LPJ.`;
+                html += `. <strong>Tidak ada data pada rentang ini.</strong> Ubah filter bulan, atau sesuaikan di tab Periode &amp; Tahap LPJ.`;
                 warn = true;
             } else if (month === 'all' && periodeLpj && rows.length < data.length) {
                 html += ` dari ${data.length.toLocaleString('id-ID')} total (sisanya di luar Periode LPJ).`;
@@ -3239,9 +3312,9 @@
             return html + '</tbody></table>';
         }
         if (title.includes('PAJAK')) {
-            let html = '<table class="print-table"><thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Uraian</th><th>PPN (11%)</th><th>PPh 21 (2%)</th><th>PPh 23 (2%)</th><th>Jumlah</th></tr></thead><tbody>';
-            html += data.length === 0 ? empty(9) : data.map((item, idx) =>
-                `<tr>${td(idx + 1, 'text-align:center')}${td(item.tanggal)}${td(item.noKode)}${td(item.noBukti)}${td(item.uraian)}${money(item.ppn)}${money(item.pph21)}${money(item.pph23)}${money(item.jumlah)}</tr>`).join('');
+            let html = '<table class="print-table"><thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Uraian</th><th>PPN (11%)</th><th>PPh 21 (2%)</th><th>PPh 22</th><th>PPh 23 (2%)</th><th>Jumlah</th></tr></thead><tbody>';
+            html += data.length === 0 ? empty(10) : data.map((item, idx) =>
+                `<tr>${td(idx + 1, 'text-align:center')}${td(item.tanggal)}${td(item.noKode)}${td(item.noBukti)}${td(item.uraian)}${money(item.ppn)}${money(item.pph21)}${money(item.pph22 || 0)}${money(item.pph23)}${money(item.jumlah)}</tr>`).join('');
             return html + '</tbody></table>';
         }
         return '<p>Data tidak tersedia</p>';
@@ -3265,7 +3338,7 @@
                 <table style="width:100%; border:none;">
                     <tr>
                         <td style="text-align:center;width:50%; border:none; padding:5px;">
-                            <div class="jabatan-text">Mengetahui,<br>Kepala Pondok Pesantren</div>
+                            <div class="jabatan-text">Mengetahui,<br>Kepala Sekolah</div>
                         </td>
                         <td style="text-align:center;width:50%; border:none; padding:5px;">
                             <div class="jabatan-text">${kabupatenKota}, ${formattedDate}<br>Bendahara BOS</div>
@@ -3306,7 +3379,7 @@
     window.applyPajakFilter = function() { applyCurrentFilters(); };
 
 
-const NUMERIC_FIELDS = ['penerimaan', 'pengeluaran', 'volume', 'hargaSatuan', 'ppn', 'pph21', 'pph23'];
+const NUMERIC_FIELDS = ['penerimaan', 'pengeluaran', 'volume', 'hargaSatuan', 'ppn', 'pph21', 'pph22', 'pph23'];
 
 function komponenOptionsHtml(selected) {
     const values = Array.from(document.getElementById('komponen').options).map(o => o.value);
@@ -3347,6 +3420,7 @@ window.openEditModal = function(type, id) {
         fieldsHtml = common + uraian +
             input('PPN (11%)', 'ppn', item.ppn || 0, num) +
             input('PPh 21 (2%)', 'pph21', item.pph21 || 0, num) +
+            input('PPh 22', 'pph22', item.pph22 || 0, num) +
             input('PPh 23 (2%)', 'pph23', item.pph23 || 0, num);
     }
 
@@ -3392,9 +3466,10 @@ window.saveEditData = async function(event) {
     const oldReal = realisasiData.find(r => r.id === id);
     const hasBku = bkuData.some(b => b.id === id);
     const hasPajak = pajakData.some(p => p.id === id);
-    const hitungPajak = (nilai) => {
+    const oldPph22 = pajakData.find(p => p.id === id)?.pph22 || 0;
+    const hitungPajak = (nilai, pph22 = 0) => {
         const ppn = round2(nilai * 0.11), pph21 = round2(nilai * 0.02), pph23 = round2(nilai * 0.02);
-        return { ppn, pph21, pph23, jumlah: round2(ppn + pph21 + pph23) };
+        return { ppn, pph21, pph23, jumlah: round2(ppn + pph21 + pph22 + pph23) };
     };
     const basic = { tanggal: formObj.tanggal, noKode: formObj.noKode, noBukti: formObj.noBukti, uraian: formObj.uraian, transactionId: transactionIdBaru };
 
@@ -3423,11 +3498,11 @@ window.saveEditData = async function(event) {
                 }
                 batch.update(doc(db, 'realisasi', id), upd);
             }
-            if (hasPajak) batch.update(doc(db, 'pajak', id), { ...basic, ...hitungPajak(formObj.pengeluaran) });
+            if (hasPajak) batch.update(doc(db, 'pajak', id), { ...basic, ...hitungPajak(formObj.pengeluaran, oldPph22) });
             pesan = 'Data BKU berhasil diperbarui!\nData Realisasi dan Pajak terkait juga ikut menyesuaikan.';
         } else if (type === 'pajak') {
             formObj.transactionId = transactionIdBaru;
-            formObj.jumlah = round2((formObj.ppn || 0) + (formObj.pph21 || 0) + (formObj.pph23 || 0));
+            formObj.jumlah = round2((formObj.ppn || 0) + (formObj.pph21 || 0) + (formObj.pph22 || 0) + (formObj.pph23 || 0));
             batch.update(doc(db, 'pajak', id), formObj);
             if (hasBku) batch.update(doc(db, 'bku', id), basic);
             if (oldReal) batch.update(doc(db, 'realisasi', id), basic);
@@ -3502,37 +3577,49 @@ window.deleteData = async function(type, id) {
         }
     };
 
-    window.saveTtdData = async function() {
+    const TTD_SECTION_FIELDS = {
+        kepala: ['kepalaNama', 'kepalaNik', 'kepalaHp', 'kepalaTtd'],
+        bendahara: ['bendaharaNama', 'bendaharaNik', 'bendaharaHp', 'bendaharaTtd'],
+        pondok: ['pondokNama', 'alamatDesa', 'kabupaten', 'provinsi', 'pondokTelp']
+    };
+    const TTD_SECTION_LABEL = {
+        kepala: 'Kepala Sekolah',
+        bendahara: 'Bendahara BOS',
+        pondok: 'Lembaga'
+    };
+
+    window.saveTtdData = async function(section) {
+        const keys = TTD_SECTION_FIELDS[section];
+        if (!keys) return;
+
+        // Hanya field milik bagian ini yang ditulis, bagian lain tidak ikut berubah
+        const payload = {};
+        keys.forEach(k => {
+            payload[k] = k.endsWith('Ttd')
+                ? (ttdData[k] || '')
+                : document.getElementById(k).value.trim();
+        });
+        payload.updatedAt = new Date().toISOString();
+
         showLoading();
         try {
-            const ttdDataToSave = {
-                kepalaNama: document.getElementById('kepalaNama').value,
-                kepalaNik: document.getElementById('kepalaNik').value,
-                kepalaHp: document.getElementById('kepalaHp').value,
-                kepalaTtd: ttdData.kepalaTtd || '',
-                bendaharaNama: document.getElementById('bendaharaNama').value,
-                bendaharaNik: document.getElementById('bendaharaNik').value,
-                bendaharaHp: document.getElementById('bendaharaHp').value,
-                bendaharaTtd: ttdData.bendaharaTtd || '',
-                pondokNama: document.getElementById('pondokNama').value,
-                alamatDesa: document.getElementById('alamatDesa').value,
-                kabupaten: document.getElementById('kabupaten').value,
-                provinsi: document.getElementById('provinsi').value,
-                tahunAnggaran: document.getElementById('tahunAnggaran').value,
-                tahapLpj: document.getElementById('tahapLpj').value,
-                updatedAt: new Date().toISOString()
-            };
-            if (ttdDocId) await updateDoc(doc(db, "ttd", ttdDocId), ttdDataToSave);
-            else { const docRef = await addDoc(collection(db, "ttd"), ttdDataToSave); ttdDocId = docRef.id; }
-            ttdData = ttdDataToSave;
-            notify("Data penandatangan berhasil disimpan!");
-        } catch (error) { notify("Gagal menyimpan data: " + error.message);
-        } finally { hideLoading(); }
+            if (ttdDocId) await updateDoc(doc(db, 'ttd', ttdDocId), payload);
+            else {
+                const docRef = await addDoc(collection(db, 'ttd'), payload);
+                ttdDocId = docRef.id;
+            }
+            ttdData = { ...ttdData, ...payload };
+            notify(`Data ${TTD_SECTION_LABEL[section]} berhasil disimpan!`);
+        } catch (error) {
+            notify('Gagal menyimpan data: ' + error.message, 'danger');
+        } finally {
+            hideLoading();
+        }
     };
 
     window.hapusTtd = async function(jabatan) {
         const key = jabatan === 'kepala' ? 'kepalaTtd' : 'bendaharaTtd';
-        const label = jabatan === 'kepala' ? 'Kepala Pondok' : 'Bendahara BOS';
+        const label = jabatan === 'kepala' ? 'Kepala Sekolah' : 'Bendahara BOS';
         if (!ttdData[key]) return;
         const ok = await askConfirm({
             title: 'Hapus Tanda Tangan',
@@ -3623,7 +3710,7 @@ window.deleteData = async function(type, id) {
             const batch = writeBatch(db);
             batch.set(doc(db, "realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
             batch.set(doc(db, "bku", docId), { ...baseData });
-            batch.set(doc(db, "pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
+            batch.set(doc(db, "pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
             await batch.commit();
 
             notify("Data berhasil disimpan!");
@@ -3794,7 +3881,7 @@ function buildReceiptInner(transaction, totalAmount, uraianHtml, showUraian = tr
         <div class="receipt-title"><h3>KUITANSI / BUKTI PEMBAYARAN</h3><hr></div>
         <div class="right-info-wrapper">
             <table class="right-info-table">
-                <tr><td class="label-right">Tahun Anggaran</td><td class="colon-right">:</td><td class="content-right">${esc(ttdData.tahunAnggaran || '2025')}</td></tr>
+                <tr><td class="label-right">Tahun Anggaran</td><td class="colon-right">:</td><td class="content-right">${esc(periodeLpj?.tahun || (parseTanggal(transaction?.tanggal).getFullYear() || new Date().getFullYear()))}</td></tr>
                 <tr><td class="label-right">Nomor Bukti</td><td class="colon-right">:</td><td class="content-right">${esc(transaction.noBukti)}</td></tr>
                 <tr><td class="label-right">Lunas Dibayar Tanggal</td><td class="colon-right">:</td><td class="content-right">${formattedDate}</td></tr>
             </table>
@@ -3822,7 +3909,7 @@ function buildReceiptInner(transaction, totalAmount, uraianHtml, showUraian = tr
             </div>
             <div style="display: flex; justify-content: space-between; margin-top: 10px;">
                 <div class="text-center" style="width: 45%;">
-                    <p class="jabatan-text"><strong>Mengetahui,</strong><br>Kepala Pondok</p>
+                    <p class="jabatan-text"><strong>Mengetahui,</strong><br>Kepala Sekolah</p>
                     <div style="height: 15px;"></div>
                     ${ttdImg(ttdData.kepalaTtd, 45)}
                     <p class="signature-name-text"><u>${kepNama}</u><br><span class="nik-text">NIK. ${kepNik}</span></p>
@@ -4288,27 +4375,22 @@ window.downloadTemplateGaji = function() {
     };
 
     window.showLPJPortal = function() {
-        const selectedMonth = document.getElementById('bkuFilterBulan')?.value;
-        let bulanLaporan, tahunLaporan, isFiltered = false;
-        if (selectedMonth && selectedMonth !== 'all') {
-            [bulanLaporan, tahunLaporan] = selectedMonth.split('-').map(Number);
-            isFiltered = true;
-        } else {
-            // Tanpa filter: laporan memakai bulan transaksi terakhir (bukan bulan hari ini)
-            const dated = sortDataByDateAndNoBukti(bkuData).filter(i => i.tanggal);
-            const ref = dated.length ? parseTanggal(dated[dated.length - 1].tanggal) : new Date();
-            bulanLaporan = ref.getMonth() + 1;
-            tahunLaporan = ref.getFullYear();
+        if (!periodeLpj || !periodeLpj.tahap) {
+            notify('Pilih Periode & Tahap LPJ terlebih dahulu sebelum mencetak LPJ.', 'warning');
+            document.querySelector('[data-tab-target="#periode"]')?.click();
+            return;
         }
-
-        const dataLaporan = sortDataByDateAndNoBukti(isFiltered ? filterByMonth(bkuData, selectedMonth) : bkuData);
-        let runningSaldo = saldoAwalBos;
-        const dataBkuTable = dataLaporan.map((item, idx) => {
-            runningSaldo += (item.penerimaan || 0) - (item.pengeluaran || 0);
-            return { no: idx + 1, tanggal: item.tanggal || '-', noKode: item.noKode || '-', noBukti: item.noBukti || '-', uraian: item.uraian || '-', penerimaan: item.penerimaan || 0, pengeluaran: item.pengeluaran || 0, saldo: runningSaldo };
-        });
-
-        printLPJDocument(dataBkuTable, { isFiltered, selectedMonth, bulanLaporan, tahunLaporan, jumlahKasAkhir: 0 });
+        try {
+            printLPJDocument(null, {
+                periode: periodeLpj,
+                bulanLaporan: periodeLpj.akhir,
+                tahunLaporan: periodeLpj.tahun,
+                jumlahKasAkhir: 0
+            });
+        } catch (error) {
+            console.error(error);
+            notify('Gagal membuat LPJ: ' + error.message, 'danger');
+        }
     };
 
     function getDataByMonthAndYear(monthNumber, yearNumber) {
@@ -4351,200 +4433,271 @@ window.downloadTemplateGaji = function() {
     }
 
     function printLPJDocument(dataBku, summary) {
-        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
                            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-        
-        let bulanLaporanAngka = summary.bulanLaporan;
-        let tahunLaporan = summary.tahunLaporan;
-        let bulanLaporanText = monthNames[bulanLaporanAngka - 1];
-        
-        const lastDayOfMonth = new Date(tahunLaporan, bulanLaporanAngka, 0).getDate();
-        const tanggalDokumen = `${lastDayOfMonth} ${bulanLaporanText} ${tahunLaporan}`;
-        
-        const threeMonths = getLastThreeMonths(bulanLaporanAngka, tahunLaporan);
-        
+
+        const periode = summary.periode;
+        const bulanAngka = periode.akhir;
+        const tahunLaporan = periode.tahun;
+        const bulanText = monthNames[bulanAngka - 1];
+        const rentangText = periode.awal === periode.akhir ? bulanText : `${monthNames[periode.awal - 1]} – ${bulanText}`;
+        const lastDay = new Date(tahunLaporan, bulanAngka, 0).getDate();
+        const tanggalDokumen = `${lastDay} ${bulanText} ${tahunLaporan}`;
+        const monthsRange = [];
+        for (let m = periode.awal; m <= periode.akhir; m++) monthsRange.push({ bulan: m, tahun: tahunLaporan });
+
+        // Saldo akhir BKU kumulatif dan penerimaan kumulatif s.d. akhir bulan laporan
         let saldoAkhirBKU = saldoAwalBos;
+        let penerimaanKumulatif = 0;
         bkuData.forEach(item => {
             if (!item.tanggal) return;
             const date = parseTanggal(item.tanggal);
             const itemBulan = date.getMonth() + 1;
             const itemTahun = date.getFullYear();
-            if (itemTahun < tahunLaporan || (itemTahun === tahunLaporan && itemBulan <= bulanLaporanAngka)) {
+            if (itemTahun < tahunLaporan || (itemTahun === tahunLaporan && itemBulan <= bulanAngka)) {
                 saldoAkhirBKU += (item.penerimaan || 0) - (item.pengeluaran || 0);
+                penerimaanKumulatif += (item.penerimaan || 0);
             }
         });
-        
-        // Kas = saldo akhir BKU kumulatif sampai akhir bulan laporan
-        summary.jumlahKasAkhir = saldoAkhirBKU;
-        const dataPembukuan = [];
-        for (let i = 0; i < threeMonths.length; i++) {
-            const { bulan, tahun } = threeMonths[i];
+        const kasTunai = Number(periode.kasTunai) || 0;
+        const kasBank = Number(periode.kasBank) || 0;
+        summary.jumlahKasAkhir = kasTunai + kasBank;
+
+        // Tabel pembukuan: tiga bulan terakhir
+        const dataPembukuan = monthsRange.map(({ bulan, tahun }, i) => {
             const dataBulan = getDataByMonthAndYear(bulan, tahun);
             const saldoAwal = getSaldoAwalUntukBulanDanTahun(bulan, tahun);
             const penambahan = dataBulan.reduce((sum, item) => sum + (item.penerimaan || 0), 0);
             const pengurangan = dataBulan.reduce((sum, item) => sum + (item.pengeluaran || 0), 0);
-            const saldoAkhir = saldoAwal + penambahan - pengurangan;
-            
-            dataPembukuan.push({
+            return {
                 no: i + 1,
-                namaBulan: monthNames[bulan - 1],
-                tahun: tahun,
-                saldoAwal: saldoAwal,
-                penambahan: penambahan,
-                pengurangan: pengurangan,
-                saldoAkhir: saldoAkhir
-            });
-        }
-        
+                label: tahun === tahunLaporan ? monthNames[bulan - 1] : `${monthNames[bulan - 1]} ${tahun}`,
+                saldoAwal,
+                penambahan,
+                pengurangan,
+                saldoAkhir: saldoAwal + penambahan - pengurangan
+            };
+        });
+        const totalPenambahan = dataPembukuan.reduce((s, r) => s + r.penambahan, 0);
+        const totalPengurangan = dataPembukuan.reduce((s, r) => s + r.pengurangan, 0);
+
         const selisihKas = saldoAkhirBKU - summary.jumlahKasAkhir;
-        const penjelasanSelisih = Math.abs(selisihKas) < 0.5 ? "Tidak ada selisih." : "Selisih karena ...";
-        
-        const tahunAnggaran = ttdData.tahunAnggaran || tahunLaporan.toString();
-        const provinsi = ttdData.provinsi || "Sumatera Utara";
-        const kabupatenKota = ttdData.kabupaten || "Langkat";
-        const pondokNama = ttdData.pondokNama || "PPS. Ibnu Jauzy";
-        const alamatLengkap = ttdData.alamatDesa || "Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai, Sumut";
-        const noTelp = ttdData.kepalaHp || "085194429090";
-        const tahapLpj = ttdData.tahapLpj || "Tahap I";
-        
+        const adaSelisih = Math.abs(selisihKas) >= 0.5;
+        const penjelasanLines = (periode.penjelasan || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let penjelasanRows;
+        if (adaSelisih && penjelasanLines.length) {
+            penjelasanRows = penjelasanLines.map((l, i) =>
+                `<tr><td class="nb"></td><td class="c">${i + 1}.</td><td colspan="5">${esc(l)}</td><td class="nb"></td></tr>`).join('');
+        } else if (adaSelisih) {
+            penjelasanRows = `<tr><td class="nb"></td><td class="c">1.</td><td colspan="5">Selisih kas sebesar ${formatRupiah(selisihKas)} (penjelasan belum diisi)</td><td class="nb"></td></tr>`;
+        } else {
+            penjelasanRows = `<tr><td class="nb"></td><td class="c">1.</td><td colspan="5">tidak ada</td><td class="nb"></td></tr>
+                           <tr><td class="nb"></td><td class="c">2.</td><td colspan="5">tidak ada</td><td class="nb"></td></tr>`;
+        }
+
+        const tahunAnggaran = String(tahunLaporan);
+        const provinsi = ttdData.provinsi || 'Sumatera Utara';
+        const kabupatenKota = ttdData.kabupaten || 'Langkat';
+        const pondokNama = ttdData.pondokNama || 'PPS. Ibnu Jauzy';
+        const alamatLengkap = ttdData.alamatDesa || 'Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai, Sumut';
+        const noTelp = ttdData.pondokTelp || '';
+        const tahapLpj = periode.tahap;
+
         const logoBase64 = currentLogoBase64 || '';
         const watermarkHtml = logoBase64 ? `<div class="watermark"><img src="${logoBase64}" alt="Logo Pondok Pesantren"></div>` : '';
-        
-        let pembukuanRows = '';
-        dataPembukuan.forEach(item => {
-            pembukuanRows += `<tr>
-                <td style="text-align:center">${item.no}</td>
-                <td>Bulan ${item.namaBulan} ${item.tahun}</td>
-                <td class="text-right">${formatRupiah(item.saldoAwal)}</td>
-                <td class="text-right">${formatRupiah(item.penambahan)}</td>
-                <td class="text-right">${formatRupiah(item.pengurangan)}</td>
-                <td class="text-right">${formatRupiah(item.saldoAkhir)}</td>
-            </tr>`;
-        });
-        
-        let bkuTableRows = '';
-        if (dataBku.length === 0) {
-            bkuTableRows = `<tr><td colspan="8" style="text-align:center">Tidak ada data transaksi untuk periode ini</td></tr>`;
-        } else {
-            dataBku.forEach(item => {
-                bkuTableRows += `<tr>
-                    <td style="text-align:center; padding:4px; border:1px solid #000;">${item.no}</td>
-                    <td style="padding:4px; border:1px solid #000;">${item.tanggal}</td>
-                    <td style="text-align:center; padding:4px; border:1px solid #000;">${item.noKode}</td>
-                    <td style="text-align:center; padding:4px; border:1px solid #000;">${item.noBukti}</td>
-                    <td style="padding:4px; border:1px solid #000;">${item.uraian}</td>
-                    <td style="text-align:right; padding:4px; border:1px solid #000;">${formatRupiah(item.penerimaan)}</td>
-                    <td style="text-align:right; padding:4px; border:1px solid #000;">${formatRupiah(item.pengeluaran)}</td>
-                    <td style="text-align:right; padding:4px; border:1px solid #000;">${formatRupiah(item.saldo)}</td>
-                </tr>`;
-            });
-        }
-        
+
+        const rp = n => formatRupiah(n);
+
+        const pembukuanRows = dataPembukuan.map(r => `
+            <tr>
+                <td class="nb"></td>
+                <td class="c">${r.no}</td>
+                <td>${esc(r.label)}</td>
+                <td class="r">${rp(r.saldoAwal)}</td>
+                <td class="r">${rp(r.penambahan)}</td>
+                <td class="r">${rp(r.pengurangan)}</td>
+                <td class="r">${rp(r.saldoAkhir)}</td>
+                <td class="nb"></td>
+            </tr>`).join('');
+
+        const ttdKepala = ttdData.kepalaTtd ? `<img src="${ttdData.kepalaTtd}" class="ttd">` : '';
+        const ttdBendahara = ttdData.bendaharaTtd ? `<img src="${ttdData.bendaharaTtd}" class="ttd">` : '';
+
         const lpjHtml = `<!DOCTYPE html>
         <html>
         <head>
             <meta charset="UTF-8">
-            <title>LPJ BOS - ${pondokNama} - ${bulanLaporanText} ${tahunLaporan}</title>
+            <title>LPJ BOS - ${esc(pondokNama)} - ${bulanText} ${tahunLaporan}</title>
             <style>
                 * { margin: 0; padding: 0; box-sizing: border-box; }
-                @page { size: A4 portrait; margin: 1.5cm; }
-                body { font-family: 'Times New Roman', Times, serif; font-size: 12px; line-height: 1.3; background: white; padding: 0; margin: 0; position: relative; }
-                .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; z-index: 999; pointer-events: none; text-align: center; }
+                @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+                body { font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif; font-size: 11px; color: #000; background: #fff; position: relative; }
+                .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; z-index: 0; pointer-events: none; }
                 .watermark img { max-width: 300px; max-height: 300px; width: auto; height: auto; }
-                @media print { .watermark { position: fixed; opacity: 0.12; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-                .lpj-container { max-width: 100%; margin: 0 auto; position: relative; z-index: 1; background: white; }
-                .header-title { text-align: center; margin-bottom: 15px; }
-                .header-title h3 { font-size: 14px; font-weight: bold; margin: 3px 0; }
-                .header-title p { font-size: 12px; margin: 2px 0; }
-                .info-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 12px; }
-                .info-table td { padding: 2px 4px; vertical-align: top; border: none; }
-                .info-table td.label { width: 170px; font-weight: bold; }
-                .section-title { font-weight: bold; margin: 12px 0 5px 0; font-size: 12px; }
-                .data-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
-                .data-table th, .data-table td { border: 1px solid #000; padding: 5px 6px; vertical-align: top; }
-                .data-table th { background-color: #f0f0f0; text-align: center; font-weight: bold; }
-                .text-center { text-align: center; }
-                .text-right { text-align: right; }
-                .text-bold { font-weight: bold; }
-                .summary-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
-                .summary-table td { padding: 3px 5px; border: none; }
-                .summary-table td.label { width: 250px; font-weight: bold; }
-                .signature-area { margin-top: 30px; width: 100%; }
-                .signature-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-                .signature-table td { border: none !important; text-align: center; width: 50%; padding: 5px; vertical-align: top; }
-                .signature-name { font-weight: bold; text-decoration: underline; margin-top: 30px; display: inline-block; font-size: 12px; }
-                .jabatan-text { font-size: 12px; margin-bottom: 2px; }
-                .nik-text { font-size: 10px; }
-                hr { margin: 8px 0; border: 0.5px solid #000; }
+                .lpj { position: relative; z-index: 1; }
+                table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                td, th { padding: 2px 4px; vertical-align: middle; }
+                .nb { border: none !important; }
+                .c { text-align: center; }
+                .r { text-align: right; }
+                .b { font-weight: bold; }
+                table.grid th, table.grid td { border: 1px solid #000; }
+                table.grid th { font-weight: bold; text-align: center; background: #fff; }
+                .sub th, .sub td { font-size: 9px; font-weight: normal; text-align: center; padding: 1px 4px; }
+
+                /* Kop: Form | Judul | Tahun */
+                .hdr td { border: 1px solid #000; }
+                .hdr .form { text-align: center; font-size: 10px; }
+                .hdr .title { text-align: center; font-weight: bold; font-size: 11px; padding: 4px; }
+                .hdr .sub-title { text-align: center; font-size: 11px; padding: 0 4px 4px; }
+                .hdr .year { text-align: center; font-size: 10px; }
+
+                .idn { margin-top: 10px; }
+                .idn td { padding: 1px 3px; border: none; }
+                .idn .colon { }
+
+                .sec { margin-top: 10px; }
+                .sec td { padding: 2px 3px; border: none; }
+                .roman { width: 100%; }
+                .sec .lbl { }
+                .tot td { font-weight: bold; }
+                .tot-line td:not(.nb) { border-top: 1px solid #000 !important; }
+
+                .ttd-tbl td { border: none; text-align: center; vertical-align: top; }
+                .ttd { max-height: 50px; max-width: 150px; display: block; margin: 0 auto; }
+                .ttd-space { height: 50px; }
+                .nama { font-weight: bold; }
             </style>
         </head>
         <body>
             ${watermarkHtml}
-            <div class="lpj-container">
-                <div class="header-title">
-                    <h3>LAPORAN PERTANGGUNGJAWABAN BOS PESANTREN</h3>
-                    <p>Tahun Anggaran ${tahunAnggaran}</p>
-                    <p>Bulan : ${bulanLaporanText}</p>
-                </div>
-                
-                <table class="info-table">
-                    <tr><td class="label">Kementerian/Lembaga</td><td>:</td><td>Kementerian Agama</td></tr>
-                    <tr><td class="label">Unit Organisasi</td><td>:</td><td>Ditjen Pendidikan Islam</td></tr>
-                    <tr><td class="label">Provinsi/Kab/Kota</td><td>:</td><td>${provinsi} / ${kabupatenKota}</td></tr>
-                    <tr><td class="label">Satuan Pendidikan</td><td>:</td><td>${pondokNama}</td></tr>
-                    <tr><td class="label">Alamat dan Telp.</td><td>:</td><td>${alamatLengkap}/${noTelp}</td></tr>
-                    <tr><td class="label">Dokumen</td><td>:</td><td>${tahapLpj}</td></tr>
-                    <tr><td class="label">Tanggal Dokumen</td><td>:</td><td>${tanggalDokumen}</td></tr>
-                    <tr><td class="label">Tahun Anggaran</td><td>:</td><td>${tahunAnggaran}</td></tr>
-                </table>
-                
-                <div class="section-title">I  Keadaan Pembukuan bulan Pelaporan dengan saldo akhir BKU sebesar ${formatRupiah(saldoAkhirBKU)}</div>
-                <table class="data-table">
-                    <thead><tr><th style="width:30px">No</th><th style="width:150px">Jenis Buku Umum</th><th style="width:100px">Saldo Awal</th><th style="width:100px">Penambahan</th><th style="width:100px">Pengurangan</th><th style="width:100px">Saldo Akhir</th></tr></thead>
-                    <tbody>${pembukuanRows}</tbody>
-                    <tfoot><tr style="background-color:#f9f9f9"><td colspan="5" style="text-align:right; font-weight:bold">Saldo Akhir</td><td class="text-right" style="font-weight:bold">${formatRupiah(saldoAkhirBKU)}</td></tr></tfoot>
-                </table>
-                
-                <div class="section-title">II  Keadaan Kas pada akhir Bulan ${bulanLaporanText}</div>
-                <table class="summary-table">
-                    <tr><td class="label">1. Uang Tunai di Brankas</td><td>:</td><td class="text-right">${formatRupiah(0)}</td></tr>
-                    <tr><td class="label">2. Uang di rekening bank (terlampir)</td><td>:</td><td class="text-right">${formatRupiah(summary.jumlahKasAkhir)} (+)</td></tr>
-                    <tr style="border-top:1px solid #000"><td class="label text-bold">3. Jumlah Kas</td><td>:</td><td class="text-right text-bold">${formatRupiah(summary.jumlahKasAkhir)}</td></tr>
-                </table>
-                
-                <div class="section-title">III  Selisih Dana</div>
-                <table class="summary-table">
-                    <tr><td class="label">1. Saldo Akhir BKU</td><td>:</td><td class="text-right">${formatRupiah(saldoAkhirBKU)}</td></tr>
-                    <tr><td class="label">2. Jumlah Dana Kas pada akhir Bulan ${bulanLaporanText}</td><td>:</td><td class="text-right">${formatRupiah(summary.jumlahKasAkhir)} (-)</td></tr>
-                    <tr style="border-top:1px solid #000"><td class="label text-bold">3. Selisih Kas</td><td>:</td><td class="text-right text-bold">${formatRupiah(selisihKas)}</td></tr>
-                </table>
-                
-                <div class="section-title">IV  Penjelasan Selisih Dana (apabila ada):</div>
-                <p style="margin:5px 0 10px 20px;">${penjelasanSelisih}</p>
-                
-                <div class="signature-area">
-                    <table class="signature-table">
-                        <tr><td style="text-align:center; width:50%"><div class="jabatan-text">Mengetahui,<br>Kepala Pondok Pesantren</div></td>
-                        <td style="text-align:center; width:50%"><div class="jabatan-text">${kabupatenKota}, ${tanggalDokumen}<br>Bendahara BOS</div></td>
+            <div class="lpj">
+
+                <!-- KOP -->
+                <table class="hdr" style="margin-bottom:0">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr>
+                        <td class="form" colspan="2" rowspan="2">Form LPJ<br>Pengeluaran</td>
+                        <td class="title" colspan="4">LAPORAN PERTANGGUNGJAWABAN BOS PESANTREN</td>
+                        <td class="year" colspan="2" rowspan="2">Tahun Anggaran ${esc(tahunAnggaran)}</td>
                     </tr>
-                    <tr><td style="text-align:center">${ttdData.kepalaTtd ? `<img src="${ttdData.kepalaTtd}" style="max-height:50px; margin-top:10px;"><br>` : '<div style="height:55px"></div>'}</td>
-                        <td style="text-align:center">${ttdData.bendaharaTtd ? `<img src="${ttdData.bendaharaTtd}" style="max-height:50px; margin-top:10px;"><br>` : '<div style="height:55px"></div>'}</td>
-                    </tr>
-                    <tr><td style="text-align:center"><span class="signature-name">${ttdData.kepalaNama || '_________________________'}</span></td>
-                        <td style="text-align:center"><span class="signature-name">${ttdData.bendaharaNama || '_________________________'}</span></td>
-                    </tr>
-                    <tr><td style="text-align:center"><span class="nik-text">NIK. ${ttdData.kepalaNik || '_________________'}</span></td>
-                        <td style="text-align:center"><span class="nik-text">NIK. ${ttdData.bendaharaNik || '_________________'}</span></td>
+                    <tr>
+                        <td class="sub-title" colspan="4">Periode ${rentangText} ${tahunLaporan}</td>
                     </tr>
                 </table>
-            </div>
+
+                <!-- IDENTITAS -->
+                <table class="idn">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr><td colspan="3">Kementerian/Lembaga</td><td colspan="5">: Kementerian Agama</td></tr>
+                    <tr><td colspan="3">Unit Organisasi</td><td colspan="5">: Ditjen Pendidikan Islam</td></tr>
+                    <tr><td colspan="3">Provinsi/Kab/Kota</td><td colspan="5">: ${esc(provinsi)} / ${esc(kabupatenKota)}</td></tr>
+                    <tr><td colspan="3">Satuan Pendidikan</td><td colspan="5">: ${esc(pondokNama)}</td></tr>
+                    <tr><td colspan="3">Alamat dan Telp.</td><td colspan="5">: ${esc(alamatLengkap)}${noTelp ? '/' + esc(noTelp) : ''}</td></tr>
+                    <tr><td colspan="3">Dokumen</td><td colspan="5">: ${esc(tahapLpj)}</td></tr>
+                    <tr><td colspan="3">Tanggal Dokumen</td><td colspan="5">: ${esc(tanggalDokumen)}</td></tr>
+                    <tr><td colspan="3">Tahun Anggaran</td><td colspan="5">: ${esc(tahunAnggaran)}</td></tr>
+                </table>
+
+                <!-- I. PEMBUKUAN -->
+                <table class="sec grid">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr class="nb-row"><td class="nb b">I.</td><td class="nb" colspan="7">Keadaan pembukuan bulan pelaporan dengan saldo akhir BKU sebesar ${rp(saldoAkhirBKU)}</td></tr>
+                    <tr><td class="nb"></td><th>No</th><th>Jenis Buku Umum</th><th>Saldo Awal</th><th>Penambahan</th><th>Pengurangan</th><th>Saldo Akhir</th><td class="nb"></td></tr>
+                    <tr class="sub"><td class="nb"></td><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><td class="nb"></td></tr>
+                    ${pembukuanRows}
+                    <tr class="tot">
+                        <td class="nb"></td>
+                        <td class="r" colspan="2" style="border:1px solid #000">Saldo Akhir</td>
+                        <td class="r" style="border:1px solid #000"></td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPenambahan)}</td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPengurangan)}</td>
+                        <td class="r" style="border:1px solid #000">${rp(dataPembukuan.length ? dataPembukuan[dataPembukuan.length - 1].saldoAkhir : 0)}</td>
+                        <td class="nb"></td>
+                    </tr>
+                </table>
+
+                <!-- II. KAS -->
+                <table class="sec">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr><td class="b">II.</td><td colspan="7">Keadaan kas pada akhir bulan ${bulanText}</td></tr>
+                    <tr><td class="nb"></td><td class="c">1.</td><td colspan="4">Uang Tunai di Brankas</td><td class="r">${rp(kasTunai)}</td><td class="nb"></td></tr>
+                    <tr><td class="nb"></td><td class="c">2.</td><td colspan="4">Uang di rekening bank (terlampir daftar rincian kas di rekening)</td><td class="r">${rp(kasBank)}</td><td class="c">(+)</td></tr>
+                    <tr class="tot-line"><td class="nb"></td><td class="c">3.</td><td colspan="4">Jumlah kas</td><td class="r">${rp(summary.jumlahKasAkhir)}</td><td class="nb"></td></tr>
+                </table>
+
+                <!-- III. SELISIH DANA -->
+                <table class="sec">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr><td class="b">III.</td><td colspan="7">Selisih Dana</td></tr>
+                    <tr><td class="nb"></td><td class="c">1.</td><td colspan="4">Dana BOS pesantren yang diterima</td><td class="r">${rp(penerimaanKumulatif)}</td><td class="nb"></td></tr>
+                    <tr><td class="nb"></td><td class="c">2.</td><td colspan="4">Jumlah dana kas pada akhir bulan ${bulanText}</td><td class="r">${rp(summary.jumlahKasAkhir)}</td><td class="c">(-)</td></tr>
+                    <tr class="tot-line"><td class="nb"></td><td class="c">3.</td><td colspan="4">Selisih Kas</td><td class="r">${rp(selisihKas)}</td><td class="nb"></td></tr>
+                </table>
+
+                <!-- IV. PENJELASAN SELISIH -->
+                <table class="sec">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr><td class="b">IV.</td><td colspan="7">Penjelasan selisih dana (apabila ada)</td></tr>
+                    ${penjelasanRows}
+                </table>
+
+                <!-- TANDA TANGAN -->
+                <table class="ttd-tbl" style="margin-top:28px">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:27%">
+                        <col style="width:14%"><col style="width:14%"><col style="width:14%">
+                        <col style="width:16%"><col style="width:5%">
+                    </colgroup>
+                    <tr>
+                        <td colspan="3">Mengetahui,</td>
+                        <td colspan="5">${esc(kabupatenKota)}, ${esc(tanggalDokumen)}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">Kepala Sekolah</td>
+                        <td colspan="5">Bendahara BOS</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="ttd-space">${ttdKepala}</td>
+                        <td colspan="5" class="ttd-space">${ttdBendahara}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="nama">${esc(ttdData.kepalaNama || '_________________________')}</td>
+                        <td colspan="5" class="nama">${esc(ttdData.bendaharaNama || '_________________________')}</td>
+                    </tr>
+                </table>
+
             </div>
             <script>
-                window.onload = function() { setTimeout(function() { window.print(); }, 400); }; 
+                window.onload = function() { setTimeout(function() { window.print(); }, 400); };
             <\/script>
         </body>
         </html>`;
-        
+
         writePrintWindow(lpjHtml);
     }
 
@@ -4615,6 +4768,68 @@ window.downloadTemplateGaji = function() {
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
         const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
         XLSX.writeFile(wb, `LPJ_BOS_${sheetName}_${stamp}.xlsx`);
+    };
+
+    // ===== Export PDF: tabel yang sedang tampil, mengikuti filter bulan / periode =====
+    window.exportToPdf = function(tableId, sheetName, judul) {
+        if (!window.jspdf || !window.jspdf.jsPDF || !(window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable)) {
+            notify('Library PDF belum termuat. Periksa koneksi internet, lalu coba lagi.', 'warning');
+            return;
+        }
+        const source = document.getElementById(tableId);
+        if (!source) return;
+
+        // Salin tabel dengan cara yang sama seperti Export Excel
+        const table = source.cloneNode(true);
+        table.querySelectorAll('.aksi-col').forEach(el => el.remove());
+        if (source.classList.contains('data-hidden')) {
+            table.querySelectorAll('tbody').forEach(tb => tb.remove());
+        }
+        table.querySelectorAll('tbody tr').forEach(tr => {
+            if (tr.children.length === 1 && tr.children[0].hasAttribute('colspan')) tr.remove();
+        });
+        table.querySelectorAll('td[data-full]').forEach(td => { td.textContent = td.getAttribute('data-full'); });
+
+        // Keterangan filter yang aktif (bulan atau periode LPJ)
+        const selectId = { BKU: 'bkuFilterBulan', Realisasi: 'realisasiFilterBulan', Pajak: 'pajakFilterBulan' }[sheetName];
+        const month = document.getElementById(selectId)?.value || 'all';
+        let keterangan;
+        if (month !== 'all') keterangan = `Bulan ${getMonthFilterText(month)}`;
+        else if (periodeLpj) keterangan = `Periode LPJ ${formatRentangPeriode(periodeLpj)}`;
+        else keterangan = 'Semua data';
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text(judul, 12, 14);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text(`${ttdData.pondokNama || 'Lembaga'}  |  ${keterangan}  |  Dicetak: ${new Date().toLocaleString('id-ID')}`, 12, 20);
+
+        doc.autoTable({
+            html: table,
+            startY: 25,
+            theme: 'grid',
+            margin: { left: 10, right: 10 },
+            styles: { fontSize: 7.5, cellPadding: 1.6, overflow: 'linebreak', lineColor: [160, 170, 180], lineWidth: 0.1 },
+            headStyles: { fillColor: [20, 41, 61], textColor: 255, halign: 'center', valign: 'middle' },
+            didParseCell: data => {
+                // Angka berformat Rp diratakan kanan
+                if (data.section === 'body' && /^-?Rp/.test((data.cell.text || []).join(' ').trim())) {
+                    data.cell.styles.halign = 'right';
+                }
+            },
+            didDrawPage: () => {
+                const pageNo = doc.internal.getNumberOfPages();
+                doc.setFontSize(8);
+                doc.text(`Halaman ${doc.internal.getCurrentPageInfo().pageNumber} dari ${pageNo}`, doc.internal.pageSize.getWidth() - 12, doc.internal.pageSize.getHeight() - 6, { align: 'right' });
+            }
+        });
+
+        doc.save(`LPJ_BOS_${sheetName}_${stamp}.pdf`);
     };
 
     // ==================== AUTH FUNCTIONS ====================
@@ -4946,7 +5161,9 @@ window.downloadTemplateGaji = function() {
             box.innerHTML = '<span class="text-danger">Bulan awal tidak boleh setelah bulan akhir</span>';
             return;
         }
-        box.textContent = formatRentangPeriode({ tahun, awal, akhir });
+        const tahapPilih = document.getElementById('periodeTahap')?.value || '';
+        const teksRentang = formatRentangPeriode({ tahun, awal, akhir });
+        box.textContent = tahapPilih ? `${tahapPilih} · ${teksRentang}` : teksRentang;
     }
 
     function loadPeriodeToForm() {
@@ -4955,15 +5172,23 @@ window.downloadTemplateGaji = function() {
         document.getElementById('periodeTahun').value = p.tahun;
         document.getElementById('periodeAwal').value = p.awal;
         document.getElementById('periodeAkhir').value = p.akhir;
+        const tahapEl = document.getElementById('periodeTahap');
+        if (tahapEl) tahapEl.value = p.tahap || '';
+        const kasTunaiEl = document.getElementById('periodeKasTunai');
+        if (kasTunaiEl) kasTunaiEl.value = p.kasTunai ?? '';
+        const kasBankEl = document.getElementById('periodeKasBank');
+        if (kasBankEl) kasBankEl.value = p.kasBank ?? '';
+        const penjelasanEl = document.getElementById('periodePenjelasan');
+        if (penjelasanEl) penjelasanEl.value = p.penjelasan || '';
         const box = document.getElementById('periodePreview');
         if (box && !periodeLpj) {
-            box.innerHTML = '<span class="text-muted">Belum diatur. Cetak memakai "SEMUA BULAN".</span>';
+            box.innerHTML = '<span class="text-muted">Belum diatur. Pilih periode dan tahap, lalu simpan sebelum mencetak LPJ.</span>';
         } else {
             updatePeriodePreview();
         }
     }
 
-    ['periodeTahun', 'periodeAwal', 'periodeAkhir'].forEach(id => {
+    ['periodeTahun', 'periodeAwal', 'periodeAkhir', 'periodeTahap'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', updatePeriodePreview);
         document.getElementById(id)?.addEventListener('change', updatePeriodePreview);
     });
@@ -4974,8 +5199,13 @@ window.downloadTemplateGaji = function() {
         const akhir = parseInt(document.getElementById('periodeAkhir').value, 10);
         if (!tahun || tahun < 2000 || tahun > 2100) { notify('Tahun tidak valid!', 'warning'); return; }
         if (awal > akhir) { notify('Bulan awal tidak boleh setelah bulan akhir!', 'warning'); return; }
+        if (!document.getElementById('periodeTahap')?.value) { notify('Pilih Tahap BOS terlebih dahulu!', 'warning'); return; }
 
-        const value = { tahun, awal, akhir };
+        const tahap = document.getElementById('periodeTahap')?.value || '';
+        const kasTunai = Math.max(0, Number(document.getElementById('periodeKasTunai')?.value) || 0);
+        const kasBank = Math.max(0, Number(document.getElementById('periodeKasBank')?.value) || 0);
+        const penjelasan = (document.getElementById('periodePenjelasan')?.value || '').trim();
+        const value = { tahun, awal, akhir, tahap, kasTunai, kasBank, penjelasan };
         showLoading();
         try {
             if (periodeDocId) await updateDoc(doc(db, 'settings', periodeDocId), { value });
