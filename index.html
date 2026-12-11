@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="theme-color" content="#008069">
     <title>LPJ BOS - Sistem Informasi Keuangan Pondok Pesantren</title>
     <!-- Favicon: bawaan (gedung sekolah), otomatis diganti logo yang diupload -->
     <script>
@@ -1422,12 +1423,295 @@
         @media print {
             body { background: #fff !important; }
         }
+    
+    /* ===================== MOBILE FRIENDLY (≤ 768px) ===================== */
+    @media (max-width: 768px) {
+        /* Ukuran sentuh minimal & input tidak memicu zoom di iOS */
+        .btn { min-height: 44px; }
+        .btn-sm { min-height: 38px; padding: .4rem .7rem; font-size: .85rem; }
+        .form-control, .form-select { min-height: 44px; font-size: 16px; }
+        .form-check-input { width: 1.3em; height: 1.3em; }
+        .form-check-label, label { font-size: .95rem; }
+        .nav-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .nav-tabs .nav-link { white-space: nowrap; min-height: 44px; }
+        .subtab-nav { flex-wrap: wrap; }
+        .subtab-nav .nav-link { padding: 10px 14px; min-height: 44px; font-size: 13px; }
+
+        /* Bar atas */
+        .navbar { padding: .5rem .6rem; }
+        .navbar > .container { gap: .5rem; flex-wrap: wrap; }
+        .navbar-brand { font-size: .95rem; white-space: normal; line-height: 1.2; }
+        .navbar .btn { padding: .35rem .6rem; }
+
+        /* Kartu & judul lebih rapat */
+        .card { margin-bottom: 14px; border-radius: 12px; }
+        .card-header { padding: 12px 14px; border-radius: 12px 12px 0 0 !important; }
+        .card-header h5 { font-size: 1rem; }
+        .card-body { padding: 14px; }
+        .card-body h3, .card-body .fs-3 { font-size: 1.25rem; }
+        .card-body h4 { font-size: 1.1rem; }
+
+        /* Tombol-tombol aksi dalam satu baris: membungkus & melebar */
+        .d-flex:has(> .btn) { flex-wrap: wrap; gap: .5rem; }
+        .d-flex:has(> .btn) > .btn { flex: 1 1 auto; }
+        .btn-group:not(.btn-group-vertical) { flex-wrap: wrap; }
+        .btn-group > .btn { flex: 1 1 auto; }
+
+        /* Tabel: setiap baris jadi kartu bertanda label kolom */
+        .table-responsive.mobile-cards { overflow: visible; background: transparent; border-radius: 0; }
+        .mobile-cards table,
+        .mobile-cards tbody,
+        .mobile-cards tr,
+        .mobile-cards td { display: block; width: 100%; }
+        .mobile-cards table { background: transparent; border: 0; }
+        .mobile-cards thead { display: none; }
+        .mobile-cards tr {
+            background: var(--surface, #fff);
+            border: 1px solid var(--line, #dee2e6);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,.06);
+        }
+        .mobile-cards td {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            text-align: right;
+            border: 0 !important;
+            border-bottom: 1px dashed rgba(127,127,127,.3) !important;
+            padding: 7px 0 !important;
+            font-size: .92rem;
+            word-break: break-word;
+        }
+        .mobile-cards td:last-child { border-bottom: 0 !important; }
+        .mobile-cards td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: var(--muted, #64748b);
+            text-align: left;
+            flex-shrink: 0;
+            max-width: 45%;
+        }
+        .mobile-cards td[data-label=""]::before,
+        .mobile-cards td:not([data-label])::before { display: none; }
+        .mobile-cards td[colspan] { display: block; text-align: left; font-weight: 600; }
+        .mobile-cards td[colspan]::before { display: none; }
+        .mobile-cards td .btn { min-height: 40px; }
+        .mobile-cards td .btn + .btn { margin-top: 4px; }
+        .mobile-cards td:has(.btn) { flex-wrap: wrap; justify-content: flex-end; }
+
+        /* Modal edit jadi layar penuh */
+        .modal-edit { padding: 0; }
+        .modal-content-edit {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 100%;
+            max-height: 100% !important;
+            border-radius: 0 !important;
+        }
+        .modal-dialog { margin: .5rem; }
+
+        /* Pratinjau kuitansi & bukti tidak melebar keluar layar */
+        .receipt { padding: 16px; overflow-x: auto; }
+        #receiptList, #buktiPreview, #buktiPreviewArea { max-width: 100%; overflow-x: auto; }
+        .table-responsive:not(.mobile-cards) { font-size: .88rem; }
+
+        /* Toast tidak menutupi seluruh layar */
+        .app-toast { max-width: calc(100vw - 24px); }
+    }
+    @media (max-width: 380px) {
+        .card-body { padding: 10px; }
+        .mobile-cards tr { padding: 6px 10px; }
+        .mobile-cards td { font-size: .86rem; gap: 8px; }
+    }
+</style>
+    <style id="wa-mobile">
+    /* ===== TAMPILAN MOBILE GAYA WHATSAPP (hanya layar ≤ 768px) ===== */
+    @media (max-width: 768px) {
+        :root { --wa-green: #008069; --wa-accent: #00a884; --wa-bar-h: 66px; }
+
+        html, html body { background: #efeae2 !important; }
+        html[data-bs-theme="dark"], html[data-bs-theme="dark"] body { background: #0b141a !important; }
+
+        /* Bar atas: hijau WhatsApp, tombol aksi bisa digeser ke samping */
+        html .navbar { background: var(--wa-green) !important; background-image: none !important; box-shadow: 0 1px 2px rgba(11,20,26,.2) !important; position: sticky; top: 0; z-index: 1020; }
+        html[data-bs-theme="dark"] .navbar { background: #1f2c34 !important; }
+        .navbar .navbar-brand { color: #fff; font-weight: 600; }
+        .navbar .nav-actions { width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; }
+        .navbar .nav-actions::-webkit-scrollbar { display: none; }
+        .navbar .nav-actions > * { flex-shrink: 0; }
+        #sidebarToggleBtn { display: none !important; }
+
+        /* Menu utama jadi bilah bawah seperti WhatsApp */
+        html .app-sidebar,
+        html.sidebar-hidden .app-sidebar {
+            position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+            width: 100% !important; min-width: 0 !important; height: auto !important; max-height: none !important;
+            flex-direction: row !important; align-items: stretch !important;
+            padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+            background: #ffffff !important; border-top: 1px solid #e9edef !important;
+            box-shadow: 0 -1px 3px rgba(11,20,26,.08) !important;
+            overflow: visible !important; z-index: 1030 !important;
+            opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transition: none !important;
+        }
+        html[data-bs-theme="dark"] .app-sidebar { background: #1f2c34 !important; border-top-color: #2a3942 !important; }
+        .app-sidebar .sidebar-title { display: none !important; }
+        .app-sidebar .sidebar-nav { flex: 1 1 auto; flex-direction: row !important; flex-wrap: nowrap !important; gap: 0 !important; overflow: visible !important; margin: 0 !important; }
+        .app-sidebar .sidebar-nav .nav-item { flex: 1 1 0; min-width: 0; }
+        .app-sidebar .sidebar-bottom { flex: 0 0 auto; width: 20vw; max-width: 84px; margin: 0 !important; padding: 0 !important; border: 0 !important; position: static; }
+
+        html .app-sidebar .nav-link,
+        html .app-sidebar .sidebar-setting-toggle {
+            width: 100% !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+            gap: 2px; padding: 4px 2px !important; margin: 0 !important; min-height: 54px;
+            border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+            font-size: 10.5px; line-height: 1.15; font-weight: 500; text-align: center; white-space: normal !important;
+            color: #54656f !important;
+        }
+        html .app-sidebar .nav-link i { font-size: 17px; width: 46px; height: 28px; line-height: 28px; border-radius: 14px; display: inline-block; text-align: center; margin: 0; }
+        html .app-sidebar .nav-link.active { color: #111b21 !important; font-weight: 600; background: transparent !important; }
+        html .app-sidebar .nav-link.active i { background: #d9fdd3 !important; color: var(--wa-green) !important; }
+        html[data-bs-theme="dark"] .app-sidebar .nav-link { color: #8696a0 !important; }
+        html[data-bs-theme="dark"] .app-sidebar .nav-link.active { color: #e9edef !important; background: transparent !important; }
+        html[data-bs-theme="dark"] .app-sidebar .nav-link.active i { background: #005c4b !important; color: #e9edef !important; }
+        .app-sidebar .sidebar-chevron { display: none !important; }
+        .app-sidebar .badge { font-size: 9px; }
+
+        /* Menu Setting tampil sebagai lembar di atas bilah bawah */
+        .app-sidebar #settingMenu { position: absolute !important; left: 8px; right: 8px; bottom: calc(100% + 8px); background: #fff; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.18); padding: 6px; z-index: 1040; }
+        html[data-bs-theme="dark"] .app-sidebar #settingMenu { background: #233138; }
+        .app-sidebar #settingMenu .sidebar-sub { flex-direction: column !important; gap: 0; }
+        .app-sidebar #settingMenu .nav-item { flex: none; width: 100%; }
+        html .app-sidebar #settingMenu .nav-link { flex-direction: row !important; justify-content: flex-start !important; font-size: 14px; padding: 12px 14px !important; min-height: 48px; border-radius: 10px !important; color: #111b21 !important; }
+        html .app-sidebar #settingMenu .nav-link i { font-size: 15px; width: 24px; height: auto; line-height: 1.2; background: none !important; margin-right: 8px; color: var(--wa-green) !important; }
+        html[data-bs-theme="dark"] .app-sidebar #settingMenu .nav-link { color: #e9edef !important; }
+
+        /* Area isi: ruang untuk bilah bawah, latar seperti wallpaper chat */
+        .app-main { padding: 0 10px calc(var(--wa-bar-h) + env(safe-area-inset-bottom, 0px) + 24px) !important; }
+        .app-main > .container-fluid { padding-left: 0; padding-right: 0; }
+
+        .card { border: 0 !important; border-radius: 10px !important; box-shadow: 0 1px 1px rgba(11,20,26,.13) !important; overflow: hidden; }
+        .card-header { background: var(--wa-green) !important; color: #fff !important; border-radius: 0 !important; padding: 12px 14px; }
+        html[data-bs-theme="dark"] .card-header { background: #1f2c34 !important; }
+        .card-header h5, .card-header h6 { color: #fff; }
+
+        .btn { border-radius: 24px; }
+        .btn-primary { background: var(--wa-accent) !important; background-image: none !important; border: none; }
+        .btn-primary:hover, .btn-primary:active { background: #008f6f !important; }
+        .form-control, .form-select { border-radius: 8px; }
+
+        /* Baris tabel jadi gelembung chat */
+        .mobile-cards tr { background: #ffffff !important; border: 0 !important; border-radius: 8px !important; box-shadow: 0 1px .5px rgba(11,20,26,.13); padding: 6px 12px !important; }
+        html[data-bs-theme="dark"] .mobile-cards tr { background: #202c33 !important; }
+        .mobile-cards td { border-bottom-color: #e9edef !important; }
+        html[data-bs-theme="dark"] .mobile-cards td { border-bottom-color: #2a3942 !important; }
+        .mobile-cards td::before { color: #667781; }
+    }
+
+    .nav-menu-btn { display: none; }
+    @media (max-width: 768px) {
+        /* ===== Menu aksi ⋮ di bar atas (HP) ===== */
+        .nav-menu-btn { display: inline-flex !important; align-items: center; justify-content: center; margin-left: auto; width: 40px; height: 40px; padding: 0; border-radius: 50%; flex-shrink: 0; }
+        .navbar .container { position: relative; }
+        .navbar .nav-actions { display: none !important; }
+        html.nav-open .navbar .nav-actions {
+            display: flex !important; position: absolute !important; top: calc(100% + 6px); right: 10px; left: auto;
+            width: min(290px, calc(100vw - 20px)); flex-direction: column !important; flex-wrap: nowrap !important;
+            align-items: stretch; gap: 6px; padding: 8px; overflow: visible !important;
+            background: #ffffff; border-radius: 14px; box-shadow: 0 6px 22px rgba(0,0,0,.22); z-index: 1050;
+        }
+        html[data-bs-theme="dark"].nav-open .navbar .nav-actions { background: #233138; }
+        html.nav-open .navbar .nav-actions > * { width: 100%; flex-shrink: 1; }
+        html.nav-open .navbar .nav-actions .btn {
+            width: 100% !important; display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+            background: #ffffff !important; border: 1px solid #e9edef !important; color: #111b21 !important;
+            border-radius: 10px !important; min-height: 46px; padding: 10px 14px; font-weight: 500; font-size: 15px; text-align: left;
+        }
+        html.nav-open .navbar .nav-actions .btn i { width: 22px; text-align: center; color: var(--wa-green); }
+        html.nav-open .navbar .nav-actions .btn:hover { background: #f0f2f5 !important; }
+        html[data-bs-theme="dark"].nav-open .navbar .nav-actions .btn { background: #1f2c34 !important; border-color: #2a3942 !important; color: #e9edef !important; }
+        html[data-bs-theme="dark"].nav-open .navbar .nav-actions .btn i { color: #00a884; }
+        html.nav-open .navbar .nav-actions .dropdown { width: 100%; }
+        html.nav-open .navbar .nav-actions .dropdown-menu {
+            position: static !important; transform: none !important; inset: auto !important; float: none;
+            width: 100%; margin: 4px 0 0; box-shadow: none; border-radius: 10px; border: 1px solid #e9edef;
+        }
+        html.nav-open .navbar .nav-actions .dropdown-item { padding: 10px 14px; font-size: 14px; }
+        html.nav-open .navbar .nav-actions .nav-logout { margin: 0 !important; }
+        html.nav-open #fullscreenBtn::after { content: attr(title); }
+        html.nav-open #themeToggleBtn::after { content: "Ganti mode terang/gelap"; }
+        html.nav-open #fullscreenBtn, html.nav-open #themeToggleBtn { justify-content: flex-start; }
+        /* ===== Tab/subtab dibagi rata (HP) ===== */
+        .subtab-nav { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0; margin: 0 0 12px; }
+        .subtab-nav > .nav-item { display: flex; min-width: 0; }
+        .subtab-nav .nav-link { width: 100%; height: 100%; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; padding: 8px 4px !important; font-size: 12px; line-height: 1.2; border-radius: 12px 12px 0 0; }
+        .subtab-nav .nav-link i { margin: 0 !important; font-size: 15px; }
+        #kuitansiSubtab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    </style>
+    <style id="ui-polish">
+        /* ===== POLESAN UI ===== */
+        .lbl-short { display: none; }
+        .empty-state { text-align: center; padding: 22px 12px; color: #6c757d; }
+        .empty-state > i { display: block; font-size: 30px; margin-bottom: 8px; opacity: .55; }
+        .empty-state > div { font-weight: 600; color: #495057; }
+        .empty-state > small { display: block; font-size: 12.5px; margin-top: 3px; }
+        html[data-bs-theme="dark"] .empty-state > div { color: #dee2e6; }
+        html[data-bs-theme="dark"] .empty-state { color: #8696a0; }
+        /* Subtab yang tidak aktif: gelap di mode gelap */
+        html[data-bs-theme="dark"] .subtab-nav .nav-link:not(.active) { background: #1f2c34 !important; color: #e9edef !important; border-bottom-color: #2a3942 !important; }
+        html[data-bs-theme="dark"] .subtab-nav .nav-link:not(.active):hover { background: #263740 !important; }
+        /* Judul login terbaca di mode gelap */
+        html[data-bs-theme="dark"] .login-card h1, html[data-bs-theme="dark"] .login-card h2, html[data-bs-theme="dark"] .login-card h3 { color: #e9edef !important; }
+
+        /* Divider login: garis - teks - garis sejajar */
+        .login-card .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; color: #8a96a3; font-size: 12.5px; }
+        .login-card .divider hr { flex: 1; margin: 0; border: none; border-top: 1px solid #e2e8f0; }
+        .login-card .divider span { background: none; padding: 0; white-space: nowrap; }
+
+        @media (max-width: 768px) {
+            .nav-logo-box { width: 32px; height: 32px; }
+            .nav-logo-wrap { flex-shrink: 0; display: flex; align-items: center; }
+            .navbar > .container > .d-flex:first-child { align-items: center !important; }
+            .navbar > .container > .d-flex:first-child { flex-wrap: nowrap !important; min-width: 0; }
+            .navbar-brand { margin-left: 2px !important; min-width: 0; flex: 1 1 auto; font-size: .82rem !important; }
+            .navbar-brand { font-size: .9rem; }
+            .navbar > .container { flex-wrap: nowrap !important; align-items: center; }
+            .navbar > .container > .d-flex:first-child { flex: 1 1 auto; min-width: 0; }
+            .navbar-brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+            .login-card { padding: 28px 22px; }
+            .lbl-long { display: none; }
+            .lbl-short { display: inline; }
+        }
     </style>
 </head>
 <body>
 
+<!-- ==================== LAYAR PEMUATAN (sampai status login diketahui) ==================== -->
+<div id="authSplash" class="login-page" style="flex-direction: column;">
+    <div class="spinner-border text-light" role="status" style="width: 2.5rem; height: 2.5rem;"><span class="visually-hidden">Memuat...</span></div>
+    <p id="authSplashText" class="text-white small mt-3 mb-0">Memeriksa sesi...</p>
+</div>
+<script>
+    // Layar pemuatan tetap tampil sampai status login pasti diketahui (form login tidak dimunculkan sementara).
+    // Jika terlalu lama, hanya pesannya yang diganti agar pengguna tahu harus menunggu atau memuat ulang.
+    setTimeout(function () {
+        var t = document.getElementById('authSplashText');
+        var s = document.getElementById('authSplash');
+        if (t && s && s.style.display !== 'none') t.textContent = 'Masih memeriksa sesi, mohon tunggu...';
+    }, 10000);
+    setTimeout(function () {
+        var t = document.getElementById('authSplashText');
+        var s = document.getElementById('authSplash');
+        if (t && s && s.style.display !== 'none') t.textContent = 'Gagal terhubung. Periksa koneksi internet lalu muat ulang halaman.';
+    }, 30000);
+</script>
+
 <!-- ==================== LOGIN PAGE ==================== -->
-<div id="loginPage" class="login-page">
+<div id="loginPage" class="login-page" style="display: none;">
     <div class="login-card">
         <div class="logo">
             <button type="button" onclick="toggleTheme()" class="btn btn-sm btn-outline-secondary theme-login-btn" title="Ganti mode terang/gelap" aria-label="Ganti mode terang atau gelap"><i class="fas fa-moon"></i></button>
@@ -1550,7 +1834,8 @@
             </label>
             <span class="navbar-brand mb-0 ms-3">Sistem LPJ BOS - PPS. IBNUL JAUZY</span>
         </div>
-        <div class="nav-actions">
+        <button id="navMenuBtn" class="btn btn-outline-light nav-menu-btn" type="button" aria-label="Menu aksi" aria-expanded="false" aria-controls="navActions" title="Menu aksi"><i class="fas fa-ellipsis-vertical"></i></button>
+        <div class="nav-actions" id="navActions">
             <button id="fullscreenBtn" class="btn btn-outline-light" type="button" title="Layar penuh" aria-label="Layar penuh"><i class="fas fa-expand"></i></button>
             <button id="themeToggleBtn" class="btn btn-outline-light" type="button" onclick="toggleTheme()" title="Ganti mode terang/gelap" aria-label="Ganti mode terang atau gelap"><i class="fas fa-moon"></i></button>
             <button class="btn btn-light" onclick="showLPJPortal()"><i class="fas fa-print"></i> Cetak LPJ</button>
@@ -1580,10 +1865,10 @@
     <div class="sidebar-title">Menu Utama</div>
     <ul class="nav flex-column sidebar-nav" id="myTab" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-tab-target="#dashboard"><i class="fas fa-chart-line"></i> Dashboard</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab-target="#transaksi"><i class="fas fa-plus-circle"></i> Input Transaksi</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab-target="#output"><i class="fas fa-table"></i> Output Transaksi</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab-target="#kuitansi"><i class="fas fa-file-signature"></i> Cetak Kuitansi</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab-target="#pemeriksaan"><i class="fas fa-shield-halved"></i> Pemeriksaan Data <span id="pemeriksaanBadge" class="badge bg-danger ms-1 d-none">0</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-tab-target="#transaksi"><i class="fas fa-plus-circle"></i><span class="lbl-long"> Input Transaksi</span><span class="lbl-short">Input</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-tab-target="#output"><i class="fas fa-table"></i><span class="lbl-long"> Output Transaksi</span><span class="lbl-short">Output</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-tab-target="#kuitansi"><i class="fas fa-file-signature"></i><span class="lbl-long"> Cetak Kuitansi</span><span class="lbl-short">Kuitansi</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-tab-target="#pemeriksaan"><i class="fas fa-shield-halved"></i><span class="lbl-long"> Pemeriksaan Data</span><span class="lbl-short">Periksa</span> <span id="pemeriksaanBadge" class="badge bg-danger ms-1 d-none">0</span></button></li>
     </ul>
 
     <div class="sidebar-bottom">
@@ -1599,6 +1884,17 @@
             </ul>
         </div>
     </div>
+    <script>
+    // Di HP, menu Setting dimulai dalam keadaan tertutup (tampil sebagai lembar di atas bilah bawah)
+    (function () {
+        if (window.matchMedia && matchMedia('(max-width: 768px)').matches) {
+            var m = document.getElementById('settingMenu');
+            if (m) m.classList.remove('show');
+            var t = document.querySelector('.sidebar-setting-toggle');
+            if (t) t.setAttribute('aria-expanded', 'false');
+        }
+    })();
+    </script>
 </aside>
 <main class="app-main container-fluid mt-4">
 <div class="tab-content">
@@ -1657,8 +1953,8 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <button class="btn btn-warning" onclick="resetAllData()"><i class="fas fa-trash-alt"></i> Reset Semua Data</button>
-                    <small class="text-muted d-block">Hati-hati! Ini akan menghapus semua transaksi</small>
+                    <button class="btn btn-outline-danger w-100" onclick="resetAllData()"><i class="fas fa-trash-alt"></i> Reset Semua Data</button>
+                    <small class="text-danger d-block mt-1"><i class="fas fa-triangle-exclamation"></i> Hati-hati! Ini akan menghapus semua transaksi</small>
                 </div>
             </div>
         </div>
@@ -2079,7 +2375,17 @@
             <div class="card">
                 <div class="card-header"><h5 class="mb-0"><i class="fas fa-file-signature"></i> Cetak Kuitansi / Bukti Pembayaran</h5></div>
                 <div class="card-body">
-                    <div class="row mb-4 no-print">
+                    <ul class="nav subtab-nav flex-wrap no-print" id="kuitansiSubtab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#sub-kwt-satuan"><i class="fas fa-file-signature me-1"></i> Kuitansi Satuan</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#sub-kwt-massal"><i class="fas fa-layer-group me-1"></i> Cetak Massal</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content subtab-content">
+                        <div class="tab-pane fade show active" id="sub-kwt-satuan" role="tabpanel">
+<div class="row mb-4 no-print">
                         <div class="col-md-4">
                             <label><i class="fas fa-filter me-2"></i>Filter berdasarkan No. Bukti</label>
                             <select id="receiptSelect" class="form-select" onchange="generateReceipt()">
@@ -2095,13 +2401,15 @@
                             <button class="btn btn-info w-100 me-2" onclick="downloadTemplateGaji()">
                                 <i class="fas fa-download"></i> Template Daftar Gaji
                             </button>
-                            <button class="btn btn-success w-100" onclick="printReceiptOnly()">
+                            <button class="btn btn-success w-100" onclick="printReceiptWithSettings()">
                                 <i class="fas fa-print"></i> Cetak Kuitansi
                             </button>
                         </div>
                     </div>
                     
-                    <div class="row mb-4 no-print mt-3">
+                                            <button type="button" class="btn btn-outline-secondary w-100 mt-3" data-bs-toggle="collapse" data-bs-target="#kwtPengaturan" aria-expanded="false" aria-controls="kwtPengaturan"><i class="fas fa-sliders me-2"></i> Pengaturan Cetak Bukti <i class="fas fa-chevron-down ms-1"></i></button>
+                        <div class="collapse mt-3" id="kwtPengaturan">
+<div class="row mb-4 no-print mt-3">
                         <div class="col-12">
                             <div class="card border-info">
                                 <div class="card-header bg-info text-white">
@@ -2113,10 +2421,10 @@
                                             <label class="fw-bold mb-2"><i class="fas fa-expand me-1"></i> Mode Tampilan Bukti</label>
                                             <select id="buktiDisplayMode" class="form-select" onchange="updateBuktiPreview()">
                                                 <option value="full">Full Halaman (Satu Bukti Per Halaman)</option>
-                                                <option value="half" selected>Setengah Halaman (Dua Bukti Per Halaman)</option>
-                                                <option value="same">Satu Halaman dengan Kuitansi (Bukti di Bawah)</option>
+                                                <option value="half">Setengah Halaman (Dua Bukti Per Halaman)</option>
+                                                <option value="same" selected>Satu Halaman dengan Kuitansi (Bukti di Bawah)</option>
                                             </select>
-                                            <small class="text-muted d-block mt-1">Mode setengah halaman akan menampilkan 2 bukti dalam 1 halaman</small>
+                                            <small class="text-muted d-block mt-1">Berlaku untuk No. Bukti yang tidak punya mode khusus</small>
                                         </div>
                                         <div class="col-md-3">
                                             <label class="fw-bold mb-2"><i class="fas fa-file-lines me-1"></i> Orientasi Bukti</label>
@@ -2132,11 +2440,6 @@
                                                 <option value="yes">Ya, Sertakan Bukti</option>
                                                 <option value="no">Tidak Sertakan Bukti</option>
                                             </select>
-                                        </div>
-                                        <div class="col-md-4 d-flex align-items-end">
-                                            <button class="btn btn-primary w-100" onclick="printReceiptWithSettings()">
-                                                <i class="fas fa-print me-2"></i> Cetak dengan Pengaturan
-                                            </button>
                                         </div>
                                     </div>
                                     <div class="form-check form-switch mt-3">
@@ -2155,20 +2458,29 @@
                                     <h6 class="mb-0"><i class="fas fa-file-lines me-2"></i> Orientasi Khusus per No. Bukti</h6>
                                 </div>
                                 <div class="card-body">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-3">
+                                                                        <div class="row align-items-end g-3">
+                                        <div class="col-md-4">
                                             <label class="fw-bold mb-2"><i class="fas fa-hashtag me-1"></i> No. Bukti Terpilih</label>
                                             <div id="buktiOrientNo" class="fw-bold">-</div>
                                         </div>
                                         <div class="col-md-4">
+                                            <label class="fw-bold mb-2"><i class="fas fa-expand me-1"></i> Mode Tampilan No. Ini</label>
+                                            <select id="buktiModeOverride" class="form-select" onchange="setBuktiOverride('displayMode', this.value)" disabled>
+                                                <option value="">Ikuti pengaturan global</option>
+                                                <option value="full">Full Halaman</option>
+                                                <option value="half">Setengah Halaman</option>
+                                                <option value="same">Satu Halaman dengan Kuitansi</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
                                             <label class="fw-bold mb-2"><i class="fas fa-file-lines me-1"></i> Orientasi Lampiran No. Ini</label>
-                                            <select id="buktiOrientOverride" class="form-select" onchange="setBuktiOrientation(this.value)" disabled>
+                                            <select id="buktiOrientOverride" class="form-select" onchange="setBuktiOverride('orientation', this.value)" disabled>
                                                 <option value="">Ikuti pengaturan global</option>
                                                 <option value="portrait">Portrait (Tegak)</option>
                                                 <option value="landscape">Landscape (Membujur)</option>
                                             </select>
                                         </div>
-                                        <div class="col-md-5">
+                                        <div class="col-12">
                                             <small id="buktiOrientInfo" class="text-muted d-block">Pilih No. Bukti terlebih dahulu.</small>
                                         </div>
                                     </div>
@@ -2177,7 +2489,17 @@
                         </div>
                     </div>
 
-                    <div class="row mb-4 no-print mt-4">
+                        </div>
+<div id="buktiPreviewArea" class="mb-3 no-print" style="display: none;">
+                        <div class="alert alert-info">
+                            <strong><i class="fas fa-paperclip"></i> Bukti Terupload:</strong>
+                            <div id="buktiPreview"></div>
+                        </div>
+                    </div>
+                    <div id="receiptList"></div>
+                        </div>
+                        <div class="tab-pane fade" id="sub-kwt-massal" role="tabpanel">
+<div class="row mb-4 no-print mt-4">
                         <div class="col-12">
                             <div class="card border-primary">
                                 <div class="card-header bg-primary text-white">
@@ -2210,8 +2532,8 @@
                                             <label><i class="fas fa-print me-2"></i>Mode Tampilan</label>
                                             <select id="massBuktiDisplayMode" class="form-select">
                                                 <option value="full">Full Halaman</option>
-                                                <option value="half" selected>Setengah Halaman</option>
-                                                <option value="same">Satu Halaman dengan Kuitansi</option>
+                                                <option value="half">Setengah Halaman</option>
+                                                <option value="same" selected>Satu Halaman dengan Kuitansi</option>
                                             </select>
                                         </div>
                                         <div class="col-md-2">
@@ -2249,13 +2571,8 @@
                         </div>
                     </div>
                     
-                    <div id="buktiPreviewArea" class="mb-3 no-print" style="display: none;">
-                        <div class="alert alert-info">
-                            <strong><i class="fas fa-paperclip"></i> Bukti Terupload:</strong>
-                            <div id="buktiPreview"></div>
                         </div>
                     </div>
-                    <div id="receiptList"></div>
                 </div>
             </div>
         </div>
@@ -2406,7 +2723,11 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
     // Login hanya bertahan selama tab/browser terbuka; tutup browser = wajib login ulang
-    setPersistence(auth, browserSessionPersistence).catch(err => console.error('Persistence error:', err));
+    try {
+        await setPersistence(auth, browserSessionPersistence);
+    } catch (err) {
+        console.error('Persistence error:', err);
+    }
     
     // ==================== VARIABLES ====================
     let bkuData = [];
@@ -2654,6 +2975,118 @@
         other:      { icon: 'fa-file',            color: '#6c757d', bg: '#f8f9fa', label: 'File',   emoji: '📄' }
     };
 
+    // ===== PDF: setiap halaman dirender menjadi gambar (pdf.js) agar ikut tercetak =====
+    const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    let pdfJsPromise = null;
+    const pdfPagesCache = new Map(); // base64 PDF -> array JPEG tiap halaman
+
+    function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (!pdfJsPromise) {
+            pdfJsPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = PDFJS_BASE + 'pdf.min.js';
+                s.onload = () => {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+                    resolve(window.pdfjsLib);
+                };
+                s.onerror = () => {
+                    pdfJsPromise = null;
+                    reject(new Error('Gagal memuat pdf.js. Periksa koneksi internet.'));
+                };
+                document.head.appendChild(s);
+            });
+        }
+        return pdfJsPromise;
+    }
+
+    async function openPdfDocument(file) {
+        const lib = await loadPdfJs();
+        const buffer = await dataUrlToBlob(file.base64).arrayBuffer();
+        return lib.getDocument({ data: buffer }).promise;
+    }
+
+    async function renderPdfPage(pdf, pageNo, targetWidth) {
+        const page = await pdf.getPage(pageNo);
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(2.5, targetWidth / base.width) });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const url = canvas.toDataURL('image/jpeg', 0.9);
+        canvas.width = 0;
+        canvas.height = 0;
+        page.cleanup();
+        return url;
+    }
+
+    // Semua halaman PDF sebagai JPEG (di-cache per file agar tidak dirender ulang)
+    async function renderPdfAllPages(file) {
+        if (pdfPagesCache.has(file.base64)) return pdfPagesCache.get(file.base64);
+        const pdf = await openPdfDocument(file);
+        const pages = [];
+        try {
+            for (let i = 1; i <= pdf.numPages; i++) pages.push(await renderPdfPage(pdf, i, 1400));
+        } finally {
+            pdf.destroy();
+        }
+        pdfPagesCache.set(file.base64, pages);
+        return pages;
+    }
+
+    // Mengganti setiap PDF dengan gambar tiap halamannya; jenis file lain dibiarkan apa adanya
+    async function prepareBuktiFiles(files) {
+        const out = [];
+        for (const f of files) {
+            if (classifyFile(f) !== 'pdf') { out.push(f); continue; }
+            try {
+                const pages = await renderPdfAllPages(f);
+                pages.forEach((img, i) => out.push({
+                    name: `${f.name} (hal. ${i + 1}/${pages.length})`,
+                    type: 'image/jpeg',
+                    size: f.size,
+                    base64: img,
+                    uploadedAt: f.uploadedAt
+                }));
+            } catch (err) {
+                console.error('Gagal merender PDF:', err);
+                out.push(f); // tampil sebagai kotak keterangan
+            }
+        }
+        return out;
+    }
+
+    // Thumbnail halaman pertama PDF di daftar preview
+    async function hydratePdfPreview(files) {
+        for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            if (classifyFile(f) !== 'pdf') continue;
+            const el = document.getElementById(`pdfThumb_${i}`);
+            if (!el) continue;
+            try {
+                let img, total;
+                const cached = pdfPagesCache.get(f.base64);
+                if (cached) {
+                    img = cached[0];
+                    total = cached.length;
+                } else {
+                    const pdf = await openPdfDocument(f);
+                    total = pdf.numPages;
+                    try { img = await renderPdfPage(pdf, 1, 320); } finally { pdf.destroy(); }
+                }
+                if (!el.isConnected) continue; // daftar sudah dirender ulang
+                el.innerHTML = `<img src="${img}" alt="Halaman 1" style="max-height:140px; border:1px solid #dee2e6; border-radius:6px; background:#fff;"> <span class="badge bg-secondary ms-1">${total} halaman</span>`;
+            } catch (err) {
+                console.error('Gagal membuat pratinjau PDF:', err);
+                if (el.isConnected) el.innerHTML = '<span class="text-danger">Pratinjau PDF gagal dimuat.</span>';
+            }
+        }
+    }
+
     function getBuktiFiles(noBukti) {
         const d = buktiData[safeId(noBukti)];
         return (d && Array.isArray(d.files)) ? d.files : [];
@@ -2757,6 +3190,7 @@
 
     // ==================== UNSUBSCRIBE ====================
     function unsubscribeAll() {
+        if (unsubscribePrintSettings) { unsubscribePrintSettings(); unsubscribePrintSettings = null; }
         if (unsubscribeBku) unsubscribeBku();
         if (unsubscribeRealisasi) unsubscribeRealisasi();
         if (unsubscribePajak) unsubscribePajak();
@@ -2773,7 +3207,7 @@
         const bkuBody = document.getElementById('bkuBody');
         if (!bkuBody) return;
         if (data.length === 0) {
-            bkuBody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">Belum ada data</td></tr>';
+            bkuBody.innerHTML = '<tr><td colspan="10" class="p-0"><div class="empty-state"><i class="fas fa-inbox"></i><div>Belum ada transaksi BKU</div><small>Tambahkan transaksi lewat menu Input Transaksi.</small></div></td></tr>';
             return;
         }
         let runningSaldo = saldoAwalTabel;
@@ -2804,7 +3238,7 @@
         const body = document.getElementById('realisasiBody');
         if (!body) return;
         if (filteredRealisasiData.length === 0) {
-            body.innerHTML = '<tr><td colspan="11" class="text-center text-muted">Belum ada data</td></tr>';
+            body.innerHTML = '<tr><td colspan="11" class="p-0"><div class="empty-state"><i class="fas fa-inbox"></i><div>Belum ada data realisasi</div><small>Data realisasi terisi otomatis dari transaksi BKU.</small></div></td></tr>';
             return;
         }
         body.innerHTML = filteredRealisasiData.map((item, idx) => `<tr>
@@ -2829,7 +3263,7 @@
         const body = document.getElementById('pajakBody');
         if (!body) return;
         if (filteredPajakData.length === 0) {
-            body.innerHTML = '<tr><td colspan="11" class="text-center text-muted">Belum ada data</td></tr>';
+            body.innerHTML = '<tr><td colspan="11" class="p-0"><div class="empty-state"><i class="fas fa-inbox"></i><div>Belum ada data realisasi</div><small>Data realisasi terisi otomatis dari transaksi BKU.</small></div></td></tr>';
             return;
         }
         body.innerHTML = filteredPajakData.map((item, idx) => `<tr>
@@ -3008,6 +3442,7 @@
         const mapDocs = (snapshot) => snapshot.docs.map(d => ({ transactionId: d.id, ...d.data(), id: d.id }));
 
         try {
+            startPrintSettingsSync();
             const saldoDoc = await getDocs(query(collection(db, "settings"), where("key", "==", "saldoAwal")));
             if (!saldoDoc.empty) {
                 saldoAwalBos = Number(saldoDoc.docs[0].data().value) || 0;
@@ -3106,6 +3541,103 @@
             hideLoading();
         }
     }
+
+    // ==================== PENGATURAN CETAK BUKTI (disimpan di database) ====================
+    // Disimpan di koleksi "settings" (key "cetakBukti") agar sama di semua perangkat.
+    const PRINT_SETTINGS_VERSION = 2; // v2: default mode tampilan = satu halaman dengan kuitansi
+    const PRINT_SETTING_FIELDS = [
+        { id: 'buktiDisplayMode', type: 'value' },
+        { id: 'buktiOrientation', type: 'value' },
+        { id: 'includeBuktiCetak', type: 'value' },
+        { id: 'buktiShowUraian', type: 'checked' },
+        { id: 'massBuktiDisplayMode', type: 'value' },
+        { id: 'massBuktiOrientation', type: 'value' },
+        { id: 'includeBuktiMassal', type: 'value' },
+        { id: 'massShowUraian', type: 'checked' }
+    ];
+    let unsubscribePrintSettings = null;
+    let printSettingsReady = false;   // false sampai pengaturan dari database sudah diterima
+    let printSettingsSaveTimer = null;
+
+    function readPrintSettings() {
+        const out = { versi: PRINT_SETTINGS_VERSION };
+        PRINT_SETTING_FIELDS.forEach(f => {
+            const el = document.getElementById(f.id);
+            if (el) out[f.id] = f.type === 'checked' ? !!el.checked : el.value;
+        });
+        return out;
+    }
+
+    // Mengisi kontrol dari data database. Mengembalikan true jika ada nilai yang berubah.
+    function applyPrintSettings(data) {
+        let changed = false;
+        PRINT_SETTING_FIELDS.forEach(f => {
+            if (!(f.id in data)) return;
+            const el = document.getElementById(f.id);
+            if (!el) return;
+            if (f.type === 'checked') {
+                const v = !!data[f.id];
+                if (el.checked !== v) { el.checked = v; changed = true; }
+            } else {
+                const v = String(data[f.id]);
+                const valid = [...el.options].some(o => o.value === v);
+                if (valid && el.value !== v) { el.value = v; changed = true; }
+            }
+        });
+        return changed;
+    }
+
+    function queuePrintSettingsSave() {
+        if (!printSettingsReady) return; // jangan menimpa database sebelum nilainya dimuat
+        clearTimeout(printSettingsSaveTimer);
+        printSettingsSaveTimer = setTimeout(async () => {
+            try {
+                await saveSetting('cetakBukti', readPrintSettings());
+            } catch (err) {
+                console.error('Gagal menyimpan pengaturan cetak:', err);
+                notify('Pengaturan cetak gagal disimpan: ' + err.message, 'warning');
+            }
+        }, 400);
+    }
+
+    function startPrintSettingsSync() {
+        if (unsubscribePrintSettings) unsubscribePrintSettings();
+        printSettingsReady = false;
+        unsubscribePrintSettings = onSnapshot(
+            query(collection(db, "settings"), where("key", "==", "cetakBukti")),
+            (snapshot) => {
+                if (snapshot.empty) {
+                    // Belum pernah disimpan: simpan nilai saat ini sebagai awal
+                    printSettingsReady = true;
+                    queuePrintSettingsSave();
+                    return;
+                }
+                // Perubahan lokal yang belum tersimpan lebih baru: jangan ditimpa
+                if (snapshot.metadata.hasPendingWrites) { printSettingsReady = true; return; }
+                const data = snapshot.docs[0].data().value || {};
+                if (data.versi !== PRINT_SETTINGS_VERSION) {
+                    // Pengaturan lama (default sebelumnya): diganti sekali dengan default baru
+                    printSettingsReady = true;
+                    queuePrintSettingsSave();
+                    return;
+                }
+                const changed = applyPrintSettings(data);
+                printSettingsReady = true;
+                if (changed) {
+                    updateBuktiPreview();
+                    renderBuktiOrientOverride();
+                }
+            },
+            (error) => {
+                console.error('Gagal memuat pengaturan cetak:', error);
+                notify('Gagal memuat pengaturan cetak: ' + error.message, 'warning');
+            }
+        );
+    }
+
+    PRINT_SETTING_FIELDS.forEach(f => {
+        document.getElementById(f.id)?.addEventListener('change', queuePrintSettingsSave);
+    });
 
     // ==================== ORIENTATION FUNCTIONS ====================
     window.selectOrientation = function(orientation) {
@@ -3948,7 +4480,9 @@ window.generateReceipt = function() {
             const kind = classifyFile(file);
             const meta = FILE_KIND_META[kind];
             const uploaded = file.uploadedAt ? new Date(file.uploadedAt).toLocaleDateString('id-ID') : '-';
-            const thumb = kind === 'image'
+            const thumb = kind === 'pdf'
+                ? `<div id="pdfThumb_${index}" class="mt-2 small text-muted"><i class="fas fa-spinner fa-spin"></i> Memuat halaman PDF…</div>`
+                : kind === 'image'
                 ? `<br><img src="${file.base64}" style="max-height: 100px; margin-top: 5px; border-radius: 6px; border: 1px solid #dee2e6; object-fit: contain;">` : '';
             const viewBtn = kind === 'archive' ? '' :
                 `<button type="button" class="btn btn-sm btn-outline-primary" onclick="openBuktiFile(${index})"><i class="fas fa-eye"></i> Lihat</button>`;
@@ -3978,6 +4512,7 @@ window.generateReceipt = function() {
                 </div>
             </div>`;
         }).join('') + '</div>';
+        hydratePdfPreview(buktiFiles);
     } else {
         previewArea.style.display = 'none';
     }
@@ -3995,7 +4530,7 @@ window.generateReceipt = function() {
     }
 
     window.printReceiptOnly = function() {
-        printReceiptWithSettings({ includeBukti: true, displayMode: 'half' });
+        printReceiptWithSettings();
     };
 
     // CSS dokumen cetak (kuitansi + lampiran bukti). Setiap ".unit" otomatis mulai di halaman baru,
@@ -4148,20 +4683,46 @@ window.generateReceipt = function() {
         return sameUnit + buildBuktiUnits(files, noBukti, 'half', orientation, k);
     }
 
-    window.printReceiptWithSettings = function(options = {}) {
+    // Jendela cetak dibuka dulu (agar tidak diblokir browser), lalu diisi setelah PDF selesai dirender
+    function openPrintWindow() {
+        const w = window.open('', '_blank');
+        if (!w) { notify('Pop-up diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.', 'warning'); return null; }
+        w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Menyiapkan cetak…</title></head><body style="font-family:sans-serif;padding:24px">Menyiapkan halaman cetak…</body></html>');
+        w.document.close();
+        return w;
+    }
+
+    function fillPrintWindow(w, html) {
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+    }
+
+    window.printReceiptWithSettings = async function(options = {}) {
         const noBukti = document.getElementById('receiptSelect')?.value || '';
         const group = noBukti ? getReceiptGroup(noBukti) : null;
         if (!group) { notify("Silakan pilih transaksi terlebih dahulu!"); return; }
 
         const includeBukti = options.includeBukti ?? (document.getElementById('includeBuktiCetak')?.value === 'yes');
-        const displayMode = options.displayMode ?? (document.getElementById('buktiDisplayMode')?.value || 'half');
+        const displayMode = options.displayMode ?? getDisplayModeForBukti(noBukti, 'buktiDisplayMode');
         const showUraian = options.showUraian ?? (document.getElementById('buktiShowUraian')?.checked ?? true);
         const orientation = getOrientationForBukti(noBukti, 'buktiOrientation');
 
         const receiptHtml = `<div class="receipt">${buildReceiptInner(group.transaction, group.totalAmount, group.uraianHtml, showUraian)}</div>`;
-        const files = includeBukti ? getBuktiFiles(noBukti) : [];
-        const body = buildReceiptPage(receiptHtml, noBukti, files, displayMode, orientation);
-        writePrintWindow(buildPrintDocument(`Kuitansi - ${ttdData.pondokNama || 'Pondok Pesantren'}`, body));
+        const w = openPrintWindow();
+        if (!w) return;
+        showLoading();
+        try {
+            const files = includeBukti ? await prepareBuktiFiles(getBuktiFiles(noBukti)) : [];
+            const body = buildReceiptPage(receiptHtml, noBukti, files, displayMode, orientation);
+            fillPrintWindow(w, buildPrintDocument(`Kuitansi - ${ttdData.pondokNama || 'Pondok Pesantren'}`, body));
+        } catch (err) {
+            w.close();
+            console.error(err);
+            notify('Gagal menyiapkan cetak: ' + err.message, 'danger');
+        } finally {
+            hideLoading();
+        }
     };
 
 window.uploadMultipleBukti = async function() {
@@ -4241,65 +4802,78 @@ function getOrientationForBukti(noBukti, globalSelectId) {
     return getBuktiOrientation(globalSelectId);
 }
 
-window.renderBuktiOrientOverride = function() {
-    const noBukti = document.getElementById('receiptSelect')?.value || '';
-    const sel = document.getElementById('buktiOrientOverride');
-    const info = document.getElementById('buktiOrientInfo');
-    const no = document.getElementById('buktiOrientNo');
-    if (!sel || !info || !no) return;
+const MODE_LABEL = { full: 'Full Halaman', half: 'Setengah Halaman', same: 'Satu Halaman dengan Kuitansi' };
+    const ORIENT_LABEL = v => (v === 'landscape' ? 'Landscape' : 'Portrait');
 
-    const label = v => (v === 'landscape' ? 'Landscape' : 'Portrait');
-    if (!noBukti) {
-        no.textContent = '-';
-        sel.value = '';
-        sel.disabled = true;
-        info.textContent = 'Pilih No. Bukti terlebih dahulu.';
-        return;
-    }
+    window.renderBuktiOrientOverride = function() {
+        const noBukti = document.getElementById('receiptSelect')?.value || '';
+        const selO = document.getElementById('buktiOrientOverride');
+        const selM = document.getElementById('buktiModeOverride');
+        const info = document.getElementById('buktiOrientInfo');
+        const no = document.getElementById('buktiOrientNo');
+        if (!selO || !selM || !info || !no) return;
 
-    sel.disabled = false;
-    no.textContent = noBukti;
-    const per = buktiData[safeId(noBukti)]?.orientation;
-    const khusus = per === 'portrait' || per === 'landscape';
-    sel.value = khusus ? per : '';
-
-    if (khusus) {
-        info.textContent = `Khusus No. Bukti ini: ${label(per)}. Berlaku untuk cetak kuitansi dan cetak massal.`;
-    } else {
-        const g1 = label(getBuktiOrientation('buktiOrientation'));
-        const g2 = label(getBuktiOrientation('massBuktiOrientation'));
-        info.textContent = `Mengikuti pengaturan global (cetak kuitansi: ${g1}, cetak massal: ${g2}).`;
-    }
-};
-
-window.setBuktiOrientation = async function(value) {
-    const noBukti = document.getElementById('receiptSelect')?.value;
-    if (!noBukti) { notify("Silakan pilih No. Bukti terlebih dahulu!"); return; }
-    const orientation = (value === 'portrait' || value === 'landscape') ? value : null;
-
-    showLoading();
-    try {
-        const buktiRef = doc(db, "bukti", safeId(noBukti));
-        const buktiDoc = await getDoc(buktiRef);
-        const files = (buktiDoc.exists() && Array.isArray(buktiDoc.data().files)) ? buktiDoc.data().files : [];
-
-        if (!files.length && !orientation) {
-            if (buktiDoc.exists()) await deleteDoc(buktiRef);
-        } else {
-            await setDoc(buktiRef, { noBukti, files, orientation, updatedAt: new Date().toISOString() }, { merge: true });
+        if (!noBukti) {
+            no.textContent = '-';
+            selO.value = ''; selM.value = '';
+            selO.disabled = true; selM.disabled = true;
+            info.textContent = 'Pilih No. Bukti terlebih dahulu.';
+            return;
         }
 
-        notify(orientation
-            ? `Orientasi lampiran No. ${noBukti}: ${orientation === 'landscape' ? 'Landscape' : 'Portrait'}`
-            : `No. ${noBukti} kembali mengikuti pengaturan global`);
-        generateReceipt();
-    } catch (error) {
-        notify("Gagal menyimpan orientasi: " + error.message, 'danger');
-        console.error(error);
-    } finally {
-        hideLoading();
-    }
-};
+        selO.disabled = false; selM.disabled = false;
+        no.textContent = noBukti;
+        const data = buktiData[safeId(noBukti)] || {};
+        const khususO = data.orientation === 'portrait' || data.orientation === 'landscape';
+        const khususM = !!MODE_LABEL[data.displayMode];
+        selO.value = khususO ? data.orientation : '';
+        selM.value = khususM ? data.displayMode : '';
+
+        const khusus = [];
+        if (khususM) khusus.push(`mode ${MODE_LABEL[data.displayMode]}`);
+        if (khususO) khusus.push(`orientasi ${ORIENT_LABEL(data.orientation)}`);
+        const bagianKhusus = khusus.length ? `Khusus No. Bukti ini: ${khusus.join(', ')}. ` : '';
+        const globalMode = MODE_LABEL[document.getElementById('buktiDisplayMode')?.value] || MODE_LABEL.same;
+        const globalOrient = ORIENT_LABEL(getBuktiOrientation('buktiOrientation'));
+        info.textContent = `${bagianKhusus}Yang tidak diatur mengikuti pengaturan global (kuitansi: ${globalMode}, ${globalOrient}). Berlaku untuk cetak kuitansi dan cetak massal.`;
+    };
+
+    // Menyimpan override per No. Bukti: field 'displayMode' atau 'orientation'. Kosong = ikut global.
+    window.setBuktiOverride = async function(field, value) {
+        const noBukti = document.getElementById('receiptSelect')?.value;
+        if (!noBukti) { notify("Silakan pilih No. Bukti terlebih dahulu!"); return; }
+        const allowed = field === 'displayMode' ? Object.keys(MODE_LABEL) : ['portrait', 'landscape'];
+        const val = allowed.includes(value) ? value : null;
+
+        showLoading();
+        try {
+            const buktiRef = doc(db, "bukti", safeId(noBukti));
+            const buktiDoc = await getDoc(buktiRef);
+            const data = buktiDoc.exists() ? buktiDoc.data() : {};
+            const files = Array.isArray(data.files) ? data.files : [];
+            const orientation = field === 'orientation' ? val : (data.orientation ?? null);
+            const displayMode = field === 'displayMode' ? val : (data.displayMode ?? null);
+
+            if (!files.length && !orientation && !displayMode) {
+                if (buktiDoc.exists()) await deleteDoc(buktiRef);
+            } else {
+                await setDoc(buktiRef, { noBukti, files, orientation, displayMode, updatedAt: new Date().toISOString() }, { merge: true });
+            }
+
+            const nama = field === 'displayMode' ? 'Mode tampilan' : 'Orientasi';
+            notify(val
+                ? `${nama} khusus No. ${noBukti}: ${field === 'displayMode' ? MODE_LABEL[val] : ORIENT_LABEL(val)}`
+                : `${nama} No. ${noBukti} kembali mengikuti pengaturan global`);
+            generateReceipt();
+        } catch (error) {
+            notify("Gagal menyimpan pengaturan No. Bukti: " + error.message, 'danger');
+            console.error(error);
+        } finally {
+            hideLoading();
+        }
+    };
+
+    window.setBuktiOrientation = (value) => setBuktiOverride('orientation', value);
 
 window.downloadTemplateGaji = function() {
     const templateData = [
@@ -4345,6 +4919,12 @@ window.downloadTemplateGaji = function() {
         return sortDataByDateAndNoBukti(data);
     }
 
+    function getDisplayModeForBukti(noBukti, globalSelectId) {
+        const per = buktiData[safeId(noBukti)]?.displayMode;
+        if (per === 'full' || per === 'half' || per === 'same') return per;
+        return document.getElementById(globalSelectId)?.value || 'same';
+    }
+
     function getMonthFilterText(monthFilter) {
         if (!monthFilter || monthFilter === 'all') return "SEMUA BULAN";
         
@@ -4354,26 +4934,37 @@ window.downloadTemplateGaji = function() {
         return `${monthNames[parseInt(month)-1]} ${year}`;
     }
 
-    window.printMassReceipts = function() {
+    window.printMassReceipts = async function() {
         const monthFilter = document.getElementById('massReceiptFilterBulan')?.value || 'all';
         const statusFilter = document.getElementById('massReceiptStatus')?.value || 'all';
         const includeBukti = document.getElementById('includeBuktiMassal')?.value === 'yes';
-        const displayMode = document.getElementById('massBuktiDisplayMode')?.value || 'half';
         const showUraian = document.getElementById('massShowUraian')?.checked ?? true;
 
         const dataToPrint = getFilteredReceiptData(monthFilter, statusFilter);
         if (dataToPrint.length === 0) { notify("Tidak ada data kuitansi untuk dicetak!"); return; }
 
         const seen = new Set();
-        const body = dataToPrint.filter(item => !seen.has(item.noBukti) && seen.add(item.noBukti)).map(item => {
-            const g = getReceiptGroup(item.noBukti);
-            if (!g) return '';
-            const receiptHtml = `<div class="receipt">${buildReceiptInner(g.transaction, g.totalAmount, g.uraianHtml, showUraian)}</div>`;
-            const files = includeBukti ? getBuktiFiles(item.noBukti) : [];
-            return buildReceiptPage(receiptHtml, item.noBukti, files, displayMode, getOrientationForBukti(item.noBukti, 'massBuktiOrientation'));
-        }).join('');
-
-        writePrintWindow(buildPrintDocument(`Cetak Kuitansi Massal - ${ttdData.pondokNama || 'Pondok Pesantren'}`, body));
+        const items = dataToPrint.filter(item => !seen.has(item.noBukti) && seen.add(item.noBukti));
+        const w = openPrintWindow();
+        if (!w) return;
+        showLoading();
+        try {
+            let body = '';
+            for (const item of items) {
+                const g = getReceiptGroup(item.noBukti);
+                if (!g) continue;
+                const receiptHtml = `<div class="receipt">${buildReceiptInner(g.transaction, g.totalAmount, g.uraianHtml, showUraian)}</div>`;
+                const files = includeBukti ? await prepareBuktiFiles(getBuktiFiles(item.noBukti)) : [];
+                body += buildReceiptPage(receiptHtml, item.noBukti, files, getDisplayModeForBukti(item.noBukti, 'massBuktiDisplayMode'), getOrientationForBukti(item.noBukti, 'massBuktiOrientation'));
+            }
+            fillPrintWindow(w, buildPrintDocument(`Cetak Kuitansi Massal - ${ttdData.pondokNama || 'Pondok Pesantren'}`, body));
+        } catch (err) {
+            w.close();
+            console.error(err);
+            notify('Gagal menyiapkan cetak massal: ' + err.message, 'danger');
+        } finally {
+            hideLoading();
+        }
     };
 
     window.showLPJPortal = function() {
@@ -4926,6 +5517,8 @@ window.downloadTemplateGaji = function() {
     document.getElementById('loginPage').style.display = 'none';
 
     onAuthStateChanged(auth, (user) => {
+        const splash = document.getElementById('authSplash');
+        if (splash) splash.style.display = 'none';
         let sesiTabIni = false;
         try { sesiTabIni = sessionStorage.getItem('lpjLoggedIn') === '1'; } catch (e) {}
         if (user && !sesiTabIni) {
@@ -5014,7 +5607,7 @@ window.downloadTemplateGaji = function() {
         const tbody = document.getElementById('kodeTableBody');
         if (!tbody) return;
         if (!kodeData.length) {
-            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Belum ada kode rekening. Isi dari RKAS yang sudah disahkan.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4" class="p-0"><div class="empty-state"><i class="fas fa-inbox"></i><div>Belum ada kode rekening</div><small>Isi dari RKAS yang sudah disahkan.</small></div></td></tr>';
             return;
         }
         tbody.innerHTML = kodeData.map((k, i) => `
@@ -5105,7 +5698,7 @@ window.downloadTemplateGaji = function() {
         }
 
         if (!jumlahMasalah) {
-            body.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Tidak ada data yang perlu diperiksa.</td></tr>';
+            body.innerHTML = '<tr><td colspan="8" class="p-0"><div class="empty-state"><i class="fas fa-circle-check text-success"></i><div>Tidak ada data yang perlu diperiksa</div><small>Semua data sudah sesuai.</small></div></td></tr>';
             return;
         }
 
@@ -5496,6 +6089,69 @@ window.downloadTemplateGaji = function() {
         document.addEventListener('webkitfullscreenchange', function () { updateFsBtn(true); });
         updateFsBtn(false);
     }
+})();
+</script>
+
+<script>
+// Memberi atribut data-label (dari judul kolom) pada setiap sel tabel, agar tampilan kartu di HP bisa menampilkan labelnya.
+(function () {
+    function labelTabel(table) {
+        var wrap = table.closest('.table-responsive');
+        if (wrap) wrap.classList.add('mobile-cards');
+        var ths = table.querySelectorAll('thead tr:last-child th');
+        var judul = Array.prototype.map.call(ths, function (th) {
+            return (th.textContent || '').replace(/\s+/g, ' ').trim();
+        });
+        table.querySelectorAll('tbody tr').forEach(function (tr) {
+            var idx = 0;
+            Array.prototype.forEach.call(tr.children, function (td) {
+                if (td.tagName !== 'TD') return;
+                var label = judul[idx] || '';
+                if (td.getAttribute('data-label') !== label) td.setAttribute('data-label', label);
+                idx += td.colSpan || 1;
+            });
+        });
+    }
+    function labelSemua() {
+        document.querySelectorAll('.table-responsive table').forEach(labelTabel);
+    }
+    var timer = null;
+    function jadwal() {
+        clearTimeout(timer);
+        timer = setTimeout(labelSemua, 120);
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        labelSemua();
+        new MutationObserver(jadwal).observe(document.body, { childList: true, subtree: true });
+    });
+    document.addEventListener('shown.bs.tab', labelSemua);
+})();
+</script>
+<script>
+// Menu aksi ⋮ di HP: buka/tutup, tutup saat ketuk di luar atau saat memilih aksi
+(function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('navMenuBtn');
+    var panel = document.getElementById('navActions');
+    if (!btn || !panel) return;
+    function set(open) {
+        root.classList.toggle('nav-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.innerHTML = open ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-ellipsis-vertical"></i>';
+    }
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        set(!root.classList.contains('nav-open'));
+    });
+    panel.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (b && !b.classList.contains('dropdown-toggle')) set(false);
+    });
+    document.addEventListener('click', function (e) {
+        if (!root.classList.contains('nav-open')) return;
+        if (!panel.contains(e.target) && !btn.contains(e.target)) set(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
 })();
 </script>
 </html>
