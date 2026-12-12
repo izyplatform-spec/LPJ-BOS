@@ -547,7 +547,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #1a365d 0%, #2c7da0 100%);
+        background: var(--login-bg-layer, linear-gradient(135deg, #1a365d 0%, #2c7da0 100%));
         padding: 20px;
     }
     .login-card {
@@ -1273,7 +1273,7 @@
             [data-bs-theme="dark"] .card, [data-bs-theme="dark"] .modal-content, [data-bs-theme="dark"] .app-sidebar,
             [data-bs-theme="dark"] .login-card, [data-bs-theme="dark"] .bg-light, [data-bs-theme="dark"] .bg-white { background: var(--surface) !important; color: #e2eaf2; }
             [data-bs-theme="dark"] .card-header { background: var(--surface) !important; color: #f1f5f9 !important; }
-            [data-bs-theme="dark"] .login-page { background: linear-gradient(135deg, #0d1520 0%, #1a2b3f 100%); }
+            [data-bs-theme="dark"] .login-page { background: var(--login-bg-layer, linear-gradient(135deg, #0d1520 0%, #1a2b3f 100%)); }
             [data-bs-theme="dark"] .table thead, [data-bs-theme="dark"] .table thead th { background: #20405f !important; color: #fff !important; }
             [data-bs-theme="dark"] .table tbody td { border-color: var(--line); }
             [data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-accent-bg: #1a2a3b; }
@@ -1687,6 +1687,15 @@
             .lbl-short { display: inline; }
         }
     </style>
+    <script>
+        // Background login dari cache lokal: diterapkan sebelum halaman tampil (tanpa menunggu database)
+        (function () {
+            try {
+                var bg = localStorage.getItem('lpjLoginBgBase64');
+                if (bg) document.documentElement.style.setProperty('--login-bg-layer', 'linear-gradient(rgba(10,30,50,.45), rgba(10,30,50,.45)), url("' + bg + '") center / cover no-repeat');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
 
@@ -1881,6 +1890,7 @@
                 <li class="nav-item"><button class="nav-link" data-tab-target="#periode"><i class="fas fa-calendar-days"></i> Periode &amp; Tahap LPJ</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#kodeRek"><i class="fas fa-list-ol"></i> Master Kode Rekening</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#ttd"><i class="fas fa-upload"></i> Data Pejabat &amp; Lembaga</button></li>
+                <li class="nav-item"><button class="nav-link" data-tab-target="#loginBg"><i class="fas fa-image"></i> Background Login</button></li>
             </ul>
         </div>
     </div>
@@ -2029,6 +2039,21 @@
     </div>
 </div>
 
+<div class="tab-pane fade" id="loginBg">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-image"></i> Background Halaman Login</h5></div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">Gambar ini tampil di halaman login dan layar pemuatan. Disimpan di perangkat ini dan di database, sehingga sama di semua perangkat. Gambar dikompres otomatis agar ringan.</p>
+                <div id="loginBgPreview" class="mb-3 d-flex align-items-center justify-content-center text-muted small" style="height: 180px; border: 1px dashed #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc;"></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('loginBgInput').click()"><i class="fas fa-upload me-1"></i> Pilih Gambar</button>
+                    <button type="button" id="loginBgRemoveBtn" class="btn btn-outline-danger" onclick="removeLoginBackground()" disabled><i class="fas fa-trash-alt me-1"></i> Hapus Background</button>
+                </div>
+                <input type="file" id="loginBgInput" accept="image/*" style="display: none;" onchange="uploadLoginBackground()">
+            </div>
+        </div>
+    </div>
+
 <div class="tab-pane fade" id="ttd">
         <div class="card">
             <div class="card-header"><h5 class="mb-0"><i class="fas fa-user-tie"></i> Data Pejabat &amp; Lembaga</h5></div>
@@ -2160,23 +2185,9 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><i class="fas fa-tags text-primary me-1"></i>Komponen Pembiayaan</label>
-                        <select id="komponen" class="form-select" required>
-                            <option value="">-- Pilih Komponen --</option>
-                            <option>Pengembangan Perpustakaan</option>
-                            <option>Kegiatan dalam rangka penerimaan santri baru</option>
-                            <option>Kegiatan pembelajaran dan ekstra kurikuler</option>
-                            <option>Kegiatan Ulangan dan Ujian</option>
-                            <option>Pembelian bahan-bahan habis pakai</option>
-                            <option>Langganan daya dan jasa</option>
-                            <option>Perawatan Pondok Pesantren</option>
-                            <option>Pembayaran honorarium bulanan guru/ustadz honorer dan tenaga kependidikan honorer.</option>
-                            <option>Pengembangan profesi pendidik dan tenaga kependidikan</option>
-                            <option>Membantu santri miskin yang belum menerima bantuan program lain seperti KIP</option>
-                            <option>Pembiayaan pengelolaan BOS</option>
-                            <option>Pembelian dan perawatan perangkat komputer</option>
-                            <option>Pembelian peralatan ibadah</option>
-                            <option>dll...</option>
-                        </select>
+                        <input type="text" id="komponen" class="form-control" list="komponenList" placeholder="Pilih atau ketik komponen..." autocomplete="off" required>
+                        <datalist id="komponenList"></datalist>
+                        <div class="form-text">Ketik komponen baru untuk menambahkannya. Kode dibuat otomatis.</div>
                     </div>
                 </div>
 
@@ -2751,6 +2762,7 @@
     let unsubscribePajak = null;
     let unsubscribeTtd = null;
     let unsubscribeLogo = null;
+    let unsubscribeLoginBg = null;
     let unsubscribeFavicon = null;
     let unsubscribeBukti = null;
     let unsubscribeKode = null;
@@ -3196,6 +3208,8 @@
         if (unsubscribePajak) unsubscribePajak();
         if (unsubscribeTtd) unsubscribeTtd();
         if (unsubscribeLogo) unsubscribeLogo();
+        if (unsubscribeLoginBg) unsubscribeLoginBg();
+        if (unsubscribeKomponen) unsubscribeKomponen();
         if (unsubscribeFavicon) unsubscribeFavicon();
         if (unsubscribeBukti) unsubscribeBukti();
         if (unsubscribeKode) unsubscribeKode();
@@ -3481,6 +3495,19 @@
                     loadTtdToForm();
                 }
             }, onSnapshotError('Tanda Tangan'));
+
+            unsubscribeKomponen = onSnapshot(query(collection(db, "settings"), where("key", "==", "komponenPembiayaan")), (snapshot) => {
+                const v = snapshot.empty ? [] : (snapshot.docs[0].data().value || []);
+                komponenCustom = (Array.isArray(v) ? v : []).filter(k => k && typeof k.nama === 'string' && typeof k.kode === 'string');
+                refreshKomponenList();
+            }, onSnapshotError('Komponen pembiayaan'));
+
+            unsubscribeLoginBg = onSnapshot(query(collection(db, "settings"), where("key", "==", "loginBackground")), (snapshot) => {
+                const v = snapshot.empty ? '' : (snapshot.docs[0].data().value || '');
+                cacheLoginBg(v);
+                setLoginBackground(v);
+                renderLoginBgPreview(v);
+            }, onSnapshotError('Background login'));
 
             unsubscribeLogo = onSnapshot(query(collection(db, "settings"), where("key", "==", "logo")), (snapshot) => {
                 const logoBase64 = snapshot.empty ? '' : (snapshot.docs[0].data().value || '');
@@ -3915,13 +3942,6 @@
 
 const NUMERIC_FIELDS = ['penerimaan', 'pengeluaran', 'volume', 'hargaSatuan', 'ppn', 'pph21', 'pph22', 'pph23'];
 
-function komponenOptionsHtml(selected) {
-    const values = Array.from(document.getElementById('komponen').options).map(o => o.value);
-    let html = values.map(v => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(v === '' ? '-- Pilih Komponen --' : v)}</option>`).join('');
-    if (selected && !values.includes(selected)) html += `<option value="${esc(selected)}" selected>${esc(selected)}</option>`;
-    return html;
-}
-
 window.openEditModal = function(type, id) {
     const sources = { realisasi: realisasiData, bku: bkuData, pajak: pajakData };
     const item = (sources[type] || []).find(i => i.id === id);
@@ -3933,7 +3953,7 @@ window.openEditModal = function(type, id) {
         input('Tanggal', 'tanggal', item.tanggal || '', 'type="date" required') +
         input('No. Kode (otomatis dari komponen)', 'noKode', item.noKode || '', 'type="text" readonly required') +
         input('No. Bukti', 'noBukti', item.noBukti || '', 'type="text" required');
-    const komponen = `<div class="edit-field edit-full"><label class="form-label">Komponen</label><select name="komponen" class="form-select" required>${komponenOptionsHtml(item.komponen)}</select></div>`;
+    const komponen = `<div class="edit-field edit-full"><label class="form-label">Komponen</label><input type="text" name="komponen" class="form-control" list="komponenList" autocomplete="off" required value="${esc(item.komponen || '')}"></div>`;
     const uraian = `<div class="edit-field edit-full"><label class="form-label">Uraian</label><textarea name="uraian" class="form-control" rows="2" required>${esc(item.uraian || '')}</textarea></div>`;
     const num = 'type="number" step="any" min="0"';
 
@@ -3962,11 +3982,11 @@ window.openEditModal = function(type, id) {
     document.getElementById('editType').value = type;
     document.getElementById('editSubtitle').innerText = `No. Bukti ${item.noBukti || '-'} · ${item.tanggal || '-'}`;
     document.getElementById('editFormFields').innerHTML = fieldsHtml;
-    const editKomponenEl = document.querySelector('#editFormFields select[name="komponen"]');
+    const editKomponenEl = document.querySelector('#editFormFields input[name="komponen"]');
     const editKodeEl = document.querySelector('#editFormFields input[name="noKode"]');
-    editKomponenEl?.addEventListener('change', () => {
-        const kode = KODE_KOMPONEN[editKomponenEl.value];
-        if (kode && editKodeEl) editKodeEl.value = kode;
+    editKomponenEl?.addEventListener('input', () => {
+        const nama = normalizeKomponen(editKomponenEl.value);
+        if (nama && editKodeEl) editKodeEl.value = kodeKomponen(nama) || nextKodeKomponen();
     });
     document.getElementById('editModal').style.display = 'flex';
 };
@@ -3985,6 +4005,12 @@ window.saveEditData = async function(event) {
         formObj[key] = NUMERIC_FIELDS.includes(key) ? (parseFloat(value) || 0) : String(value).trim();
     });
 
+    formObj.komponen = normalizeKomponen(formObj.komponen);
+    if (formObj.komponen && !kodeKomponen(formObj.komponen)) {
+        formObj.noKode = await tambahKomponenBaru(formObj.komponen);
+    } else if (formObj.komponen) {
+        formObj.noKode = kodeKomponen(formObj.komponen);
+    }
     const transactionIdBaru = `${formObj.noBukti}|${formObj.noKode}`;
     const tanggalLainEdit = bkuData.find(r => r.id !== id && String(r.noBukti || '').trim() === formObj.noBukti && r.tanggal !== formObj.tanggal);
     if (tanggalLainEdit) {
@@ -4196,9 +4222,9 @@ window.deleteData = async function(type, id) {
 
     window.saveToAllTables = async function() {
         const tanggal = document.getElementById('tanggal').value;
-        const noKode = document.getElementById('noKode').value.trim();
+        let noKode = document.getElementById('noKode').value.trim();
         const noBukti = document.getElementById('noBukti').value.trim();
-        const komponen = document.getElementById('komponen').value;
+        const komponen = normalizeKomponen(document.getElementById('komponen').value);
         const uraian = document.getElementById('uraian').value.trim();
         const volume = parseFloat(document.getElementById('volume').value) || 1;
         const satuan = document.getElementById('satuan').value || "Unit";
@@ -4206,10 +4232,17 @@ window.deleteData = async function(type, id) {
         const penerimaan = parseFloat(document.getElementById('penerimaan').value) || 0;
         const pengeluaran = parseFloat(document.getElementById('pengeluaran').value) || 0;
 
-        if (!tanggal || !noKode || !noBukti || !uraian || !komponen) {
+        if (!tanggal || !noBukti || !uraian || !komponen) {
             notify("Mohon lengkapi data yang diperlukan!");
             return;
         }
+        if (!kodeKomponen(komponen)) {
+            noKode = await tambahKomponenBaru(komponen);
+            document.getElementById('noKode').value = noKode;
+        } else {
+            noKode = kodeKomponen(komponen);
+        }
+        if (!noKode) { notify("Mohon lengkapi data yang diperlukan!"); return; }
         const nilaiPengeluaran = pengeluaran > 0 ? pengeluaran : round2(volume * hargaSatuan);
         if (nilaiPengeluaran <= 0 && penerimaan <= 0) {
             notify("Mohon isi Penerimaan atau Pengeluaran (Volume × Harga Satuan) terlebih dahulu!");
@@ -4373,6 +4406,76 @@ window.deleteData = async function(type, id) {
             else localStorage.removeItem(LOGO_CACHE_KEY);
         } catch (e) { console.warn('Logo tidak bisa disimpan di localStorage:', e); }
     }
+
+    // ==================== BACKGROUND HALAMAN LOGIN ====================
+    const LOGIN_BG_CACHE_KEY = 'lpjLoginBgBase64';
+    const LOGIN_BG_MAX_CHARS = 900000; // ±675 KB, muat di localStorage dan dokumen Firestore
+
+    function cacheLoginBg(v) {
+        try {
+            if (v) localStorage.setItem(LOGIN_BG_CACHE_KEY, v);
+            else localStorage.removeItem(LOGIN_BG_CACHE_KEY);
+        } catch (e) { console.warn('Cache background login gagal:', e); }
+    }
+
+    function setLoginBackground(v) {
+        const root = document.documentElement;
+        if (v) root.style.setProperty('--login-bg-layer', `linear-gradient(rgba(10,30,50,.45), rgba(10,30,50,.45)), url("${v}") center / cover no-repeat`);
+        else root.style.removeProperty('--login-bg-layer');
+    }
+
+    function renderLoginBgPreview(v) {
+        const el = document.getElementById('loginBgPreview');
+        const btn = document.getElementById('loginBgRemoveBtn');
+        if (el) el.innerHTML = v
+            ? `<img src="${v}" alt="Background login" style="width:100%; height:100%; object-fit:cover;">`
+            : 'Belum ada background (memakai warna gradasi bawaan)';
+        if (btn) btn.disabled = !v;
+    }
+
+    async function saveLoginBackground(v) {
+        cacheLoginBg(v);
+        setLoginBackground(v);
+        renderLoginBgPreview(v);
+        await saveSetting('loginBackground', v);
+    }
+
+    window.uploadLoginBackground = async function() {
+        const input = document.getElementById('loginBgInput');
+        const file = input?.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            notify('File harus berupa gambar.', 'warning');
+            input.value = '';
+            return;
+        }
+        showLoading();
+        try {
+            let v = await compressImage(file, { maxDim: 1920, mime: 'image/jpeg', quality: 0.8 });
+            if (v.length > LOGIN_BG_MAX_CHARS) v = await compressImage(file, { maxDim: 1280, mime: 'image/jpeg', quality: 0.6 });
+            if (v.length > LOGIN_BG_MAX_CHARS) throw new Error('Gambar masih terlalu besar setelah dikompres. Pilih gambar yang lebih kecil.');
+            await saveLoginBackground(v);
+            notify('Background login berhasil diupload!');
+        } catch (error) {
+            notify('Gagal upload background login: ' + error.message, 'danger');
+        } finally {
+            input.value = '';
+            hideLoading();
+        }
+    };
+
+    window.removeLoginBackground = async function() {
+        if (!await askConfirm({ title: 'Hapus Background Login', message: 'Background halaman login akan dihapus dan kembali ke warna bawaan.', confirmText: 'Ya, hapus', variant: 'danger' })) return;
+        showLoading();
+        try {
+            await saveLoginBackground('');
+            notify('Background login dihapus.');
+        } catch (error) {
+            notify('Gagal menghapus background login: ' + error.message, 'danger');
+        } finally {
+            hideLoading();
+        }
+    };
 
     window.uploadLogo = async function() {
         const file = document.getElementById('logoInput').files[0];
@@ -5677,7 +5780,12 @@ window.downloadTemplateGaji = function() {
         const { urut, mapping } = buatRencanaNomor();
         const tidakUrut = urut.filter(g => mapping.has(g.key));
 
-        const jumlahMasalah = dobel.length + tidakUrut.length;
+        // Jenis 3: transaksi masih memakai komponen "dll..." (perlu diganti ke komponen yang sesuai)
+        const dllRows = bkuData
+            .filter(r => String(r.komponen || '').trim() === 'dll...')
+            .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+
+        const jumlahMasalah = dobel.length + tidakUrut.length + dllRows.length;
         const badge = document.getElementById('pemeriksaanBadge');
         if (badge) {
             badge.textContent = jumlahMasalah;
@@ -5689,6 +5797,7 @@ window.downloadTemplateGaji = function() {
             const pesan = [];
             if (dobel.length) pesan.push(`<strong>${dobel.length}</strong> no. bukti tercatat di lebih dari satu tanggal`);
             if (tidakUrut.length) pesan.push(`<strong>${tidakUrut.length}</strong> no. bukti tidak sesuai urutan tanggal`);
+            if (dllRows.length) pesan.push(`<strong>${dllRows.length}</strong> transaksi masih memakai komponen "dll..."`);
             const rencanaInfo = rencanaNomor && rencanaNomor.size
                 ? `<div class="small text-primary mt-2"><i class="fas fa-arrows-rotate me-1"></i> Rencana penomoran ulang: ${rencanaNomor.size} no. bukti akan diubah. Lihat pratinjau di bawah.</div>`
                 : '';
@@ -5737,7 +5846,21 @@ window.downloadTemplateGaji = function() {
             </tr>`;
         }).join('');
 
-        body.innerHTML = htmlDobel + htmlUrut;
+        const htmlDll = dllRows.length
+            ? `<tr class="table-light"><td colspan="8"><strong>Komponen "dll..." perlu diganti</strong> <span class="text-muted small">(setelah diganti, kode K14 bisa dipakai untuk komponen baru)</span></td></tr>` +
+              dllRows.map(r => `<tr>
+                        <td>${esc(r.noBukti)}</td>
+                        <td>${esc(r.tanggal)}</td>
+                        <td>${esc(r.noKode)}</td>
+                        <td>${esc(r.komponen)}</td>
+                        <td>${esc(ringkas(r.uraian, 50))}</td>
+                        <td class="text-end">${formatRupiah(r.penerimaan)}</td>
+                        <td class="text-end">${formatRupiah(r.pengeluaran)}</td>
+                        <td><button class="btn btn-sm btn-outline-primary" onclick="openEditModal('bku', '${esc(r.id)}')"><i class="fas fa-pen me-1"></i> Ubah komponen</button></td>
+                    </tr>`).join('')
+            : '';
+
+        body.innerHTML = htmlDobel + htmlUrut + htmlDll;
     }
 
 // ==================== PERIODE LPJ (RENTANG BULAN) ====================
@@ -5867,12 +5990,78 @@ window.downloadTemplateGaji = function() {
         "dll...": "K14"
 };
 
-    function isiKodeDariKomponen() {
-        const komponen = document.getElementById('komponen')?.value || '';
-        const kodeEl = document.getElementById('noKode');
-        if (kodeEl) kodeEl.value = KODE_KOMPONEN[komponen] || '';
+    // Komponen tambahan dari database: [{ nama, kode }]. Sinkron lewat settings key "komponenPembiayaan".
+    let komponenCustom = [];
+    let unsubscribeKomponen = null;
+
+    function normalizeKomponen(v) {
+        const bersih = String(v || '').replace(/\s+/g, ' ').trim();
+        if (!bersih) return '';
+        const sama = semuaKomponen().find(n => n.toLowerCase() === bersih.toLowerCase());
+        return sama || bersih;
     }
-    document.getElementById('komponen')?.addEventListener('change', isiKodeDariKomponen);
+
+    function semuaKomponen() {
+        const daftar = Object.keys(KODE_KOMPONEN).filter(n => n !== 'dll...');
+        komponenCustom.forEach(k => { if (!daftar.some(n => n.toLowerCase() === k.nama.toLowerCase())) daftar.push(k.nama); });
+        return daftar;
+    }
+
+    function kodeKomponen(nama) {
+        const n = normalizeKomponen(nama);
+        const bawaan = n === 'dll...' ? '' : (KODE_KOMPONEN[n] || '');
+        return bawaan || komponenCustom.find(k => k.nama === n)?.kode || '';
+    }
+
+    // Kode dipakai jika ada komponen tambahan atau transaksi (BKU/realisasi/pajak) yang memakainya
+    function kodeDipakai(kode) {
+        if (komponenCustom.some(k => k.kode === kode)) return true;
+        return [...bkuData, ...realisasiData, ...pajakData].some(r => r.noKode === kode);
+    }
+
+    function nextKodeKomponen() {
+        // K14 (bekas "dll...") dipakai ulang selama tidak ada transaksi yang masih memakainya
+        if (!kodeDipakai('K14')) return 'K14';
+        const angka = [...Object.values(KODE_KOMPONEN), ...komponenCustom.map(k => k.kode)]
+            .map(k => parseInt(String(k).replace(/\D/g, ''), 10) || 0);
+        return 'K' + String(Math.max(0, ...angka) + 1).padStart(2, '0');
+    }
+
+    function refreshKomponenList() {
+        const dl = document.getElementById('komponenList');
+        if (dl) dl.innerHTML = semuaKomponen().map(n => `<option value="${esc(n)}"></option>`).join('');
+    }
+
+    // Menambahkan komponen baru ke daftar (database) dan mengembalikan kodenya
+    async function tambahKomponenBaru(nama) {
+        const bersih = normalizeKomponen(nama);
+        if (!bersih) throw new Error('Nama komponen kosong');
+        const sudah = kodeKomponen(bersih);
+        if (sudah) return sudah;
+        const kode = nextKodeKomponen();
+        komponenCustom = [...komponenCustom, { nama: bersih, kode }];
+        refreshKomponenList();
+        await saveSetting('komponenPembiayaan', komponenCustom.slice());
+        return kode;
+    }
+
+    refreshKomponenList();
+
+    function isiKodeDariKomponen() {
+        const kodeEl = document.getElementById('noKode');
+        const komponenEl = document.getElementById('komponen');
+        if (!kodeEl || !komponenEl) return;
+        const nama = normalizeKomponen(komponenEl.value);
+        if (!nama) { kodeEl.value = ''; return; }
+        // Komponen baru: kode pratinjau; kode final dibuat saat transaksi disimpan
+        kodeEl.value = kodeKomponen(nama) || nextKodeKomponen();
+    }
+    document.getElementById('komponen')?.addEventListener('input', isiKodeDariKomponen);
+    document.getElementById('komponen')?.addEventListener('change', () => {
+        const el = document.getElementById('komponen');
+        el.value = normalizeKomponen(el.value);
+        isiKodeDariKomponen();
+    });
 
 // ==================== SUSUN ULANG NO. BUKTI BERDASARKAN TANGGAL ====================
     let rencanaNomor = null; // Map: nomor lama -> nomor baru
