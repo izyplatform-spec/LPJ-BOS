@@ -5957,18 +5957,59 @@ window.downloadTemplateGaji = function() {
     // ==================== PENOMORAN NO. BUKTI OTOMATIS ====================
     // Format BKU-001, BKU-002, dst. Nomor berikutnya = nomor tertinggi + 1.
     // Centang "Satu bukti dengan baris sebelumnya" untuk memakai nomor tertinggi lagi.
+    function nomorBkuUrut(nilai) {
+        const match = /^BKU-(\d+)$/i.exec(String(nilai || '').trim());
+        return match ? parseInt(match[1], 10) : 0;
+    }
     function refreshNoBukti() {
         const input = document.getElementById('noBukti');
         if (!input) return;
-        const max = [...bkuData, ...realisasiData, ...pajakData].reduce((m, r) => {
-            const match = /^BKU-(\d+)$/i.exec(String(r.noBukti || '').trim());
-            return match ? Math.max(m, parseInt(match[1], 10)) : m;
-        }, 0);
+        const max = [...bkuData, ...realisasiData, ...pajakData].reduce((m, r) => Math.max(m, nomorBkuUrut(r.noBukti)), 0);
         const sama = document.getElementById('noBuktiSama')?.checked;
         const n = sama ? Math.max(max, 1) : max + 1;
-        input.value = `BKU-${String(n).padStart(3, '0')}`;
+        const nomor = `BKU-${String(n).padStart(3, '0')}`;
+        const berubah = input.value !== nomor;
+        input.value = nomor;
+        kunciBarisSebelumnya(!!sama);
+        if (sama && berubah) isiDariBarisSebelumnya();
     }
-    document.getElementById('noBuktiSama')?.addEventListener('change', refreshNoBukti);
+    // Tanggal & komponen dikunci (readonly) selama centang "Satu bukti dengan baris sebelumnya" aktif
+    function kunciBarisSebelumnya(kunci) {
+        ['tanggal', 'komponen'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.readOnly = kunci;
+            el.classList.toggle('bg-light', kunci);
+        });
+    }
+    // readonly tidak berlaku penuh pada input tanggal di sebagian browser, jadi interaksi juga diblokir
+    ['tanggal', 'komponen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', e => { if (el.readOnly && e.key !== 'Tab') e.preventDefault(); });
+        el.addEventListener('mousedown', e => { if (el.readOnly) e.preventDefault(); });
+    });
+    // Tanggal dan komponen diambil dari baris sebelumnya (baris dengan no. bukti tertinggi)
+    function isiDariBarisSebelumnya() {
+        const max = [...bkuData, ...realisasiData, ...pajakData].reduce((m, r) => Math.max(m, nomorBkuUrut(r.noBukti)), 0);
+        if (!max) return;
+        const terakhir = list => list.filter(r => nomorBkuUrut(r.noBukti) === max).pop();
+        const bku = terakhir(bkuData);
+        const realisasi = terakhir(realisasiData);
+        const acuan = bku || realisasi || terakhir(pajakData);
+        if (!acuan) return;
+        document.getElementById('tanggal').value = acuan.tanggal || '';
+        document.getElementById('komponen').value = (bku || realisasi)?.komponen || '';
+        isiKodeDariKomponen();
+    }
+    document.getElementById('noBuktiSama')?.addEventListener('change', () => {
+        refreshNoBukti();
+        if (!document.getElementById('noBuktiSama').checked) {
+            document.getElementById('tanggal').value = '';
+            document.getElementById('komponen').value = '';
+            isiKodeDariKomponen();
+        }
+    });
     refreshNoBukti();
 
 // ==================== KODE INTERNAL PER KOMPONEN ====================
