@@ -2305,18 +2305,23 @@
                             <div class="filter-card card no-print">
                                 <div class="card-body">
                                     <div class="row align-items-center">
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <label><i class="fas fa-filter me-2"></i>Filter bulan</label>
                                             <select id="bkuFilterBulan" class="form-select"><option value="all">-- Semua Bulan --</option></select>
                                         </div>
-                                        <div class="col-md-8 toolbar-actions">
-                                            <button id="resetBkuFilterBtn" class="btn btn-outline-secondary" onclick="resetFilter('bkuFilterBulan')" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
+                                        <div class="col-md-3">
+                                            <label><i class="fas fa-hashtag me-2"></i>Filter No. Bukti</label>
+                                            <select id="bkuFilterNoBukti" class="form-select"><option value="all">-- Semua No. Bukti --</option></select>
+                                        </div>
+                                        <div class="col-md-6 toolbar-actions">
+                                            <button id="resetBkuFilterBtn" class="btn btn-outline-secondary" onclick="resetBkuFilters()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
                                             <button id="toggleBkuDataBtn" class="btn btn-outline-dark" onclick="toggleTableData('bkuTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
                                             <button class="btn btn-success" onclick="showOrientationDialog('bkuTable', 'BUKU KAS UMUM (BKU)')"><i class="fas fa-print"></i> Cetak</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            <div id="bkuRingkasanBukti" class="card saldo-awal-card mb-3 no-print" style="display:none"></div>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover" id="bkuTable">
                                     <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Komponen</th><th>Uraian</th><th>Penerimaan</th><th>Pengeluaran</th><th>Saldo</th><th class="aksi-col">Aksi</th></tr></thead>
@@ -3217,7 +3222,7 @@
     }
 
     // ==================== RENDER FUNCTIONS ====================
-    function renderBkuRows(data, saldoAwalTabel) {
+    function renderBkuRows(data, saldoAwalTabel, tanpaSaldo = false) {
         const bkuBody = document.getElementById('bkuBody');
         if (!bkuBody) return;
         if (data.length === 0) {
@@ -3236,7 +3241,7 @@
                 <td data-full="${esc(item.uraian)}" title="${esc(item.uraian)}">${esc(ringkas(item.uraian, 50))}</td>
                 <td class="text-end">${formatRupiah(item.penerimaan)}</td>
                 <td class="text-end">${formatRupiah(item.pengeluaran)}</td>
-                <td class="text-end">${formatRupiah(runningSaldo)}</td>
+                <td class="text-end">${tanpaSaldo ? '-' : formatRupiah(runningSaldo)}</td>
                 <td class="aksi-col text-center">
                     <button class="btn btn-edit btn-sm" onclick="openEditModal('bku',${jsArg(item.id)})"><i class="fas fa-edit"></i></button>
                     <button class="btn btn-sm btn-danger" onclick="deleteData('bku',${jsArg(item.id)})"><i class="fas fa-trash"></i></button>
@@ -3417,10 +3422,52 @@
             const btn = document.getElementById(btnId);
             if (btn) btn.disabled = !sel || !sel.value || sel.value === 'all';
         });
+        // Tombol reset BKU aktif jika bulan ATAU No. Bukti sedang difilter
+        const bulanAktif = document.getElementById('bkuFilterBulan')?.value;
+        const bukti = document.getElementById('bkuFilterNoBukti')?.value;
+        const btnBku = document.getElementById('resetBkuFilterBtn');
+        if (btnBku) btnBku.disabled = (!bulanAktif || bulanAktif === 'all') && (!bukti || bukti === 'all');
     }
 
+    window.resetBkuFilters = function() {
+        const bulan = document.getElementById('bkuFilterBulan');
+        const bukti = document.getElementById('bkuFilterNoBukti');
+        if (bulan) bulan.value = 'all';
+        if (bukti) bukti.value = 'all';
+        applyCurrentFilters();
+    };
+
+    // Opsi No. Bukti mengikuti bulan yang dipilih; pilihan lama tetap dipertahankan jika masih ada
+    function fillNoBuktiSelect(select, rows) {
+        if (!select) return;
+        const previous = select.value;
+        const daftar = [...new Set(rows.map(r => String(r.noBukti || '').trim()).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+        select.innerHTML = '<option value="all">-- Semua No. Bukti --</option>' +
+            daftar.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        select.value = daftar.includes(previous) ? previous : 'all';
+    }
+
+    // Ringkasan jumlah pengeluaran untuk No. Bukti yang sedang difilter
+    function renderRingkasanBkuBukti(noBukti, rows) {
+        const box = document.getElementById('bkuRingkasanBukti');
+        if (!box) return;
+        if (!noBukti || noBukti === 'all') {
+            box.style.display = 'none';
+            box.innerHTML = '';
+            return;
+        }
+        const total = rows.reduce((sum, r) => sum + (r.pengeluaran || 0), 0);
+        box.style.display = '';
+        box.innerHTML = `<div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><i class="fas fa-receipt me-1"></i> No. Bukti <strong>${esc(noBukti)}</strong> &middot; ${rows.length.toLocaleString('id-ID')} baris transaksi</div>
+            <div>Total Pengeluaran: <strong class="fs-5">${formatRupiah(total)}</strong></div>
+        </div>`;
+    }
+
+
     // Autofilter: tabel langsung berubah saat bulan dipilih (listener dipasang di modul)
-    ['bkuFilterBulan', 'realisasiFilterBulan', 'pajakFilterBulan'].forEach(id => {
+    ['bkuFilterBulan', 'bkuFilterNoBukti', 'realisasiFilterBulan', 'pajakFilterBulan'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => applyCurrentFilters());
     });
 
@@ -3432,11 +3479,18 @@
     };
 
     function applyCurrentFilters() {
-        updateFilterButtons();
         const bkuMonth = document.getElementById('bkuFilterBulan')?.value || 'all';
-        filteredBkuData = sortDataByDateAndNoBukti(filterByMonth(bkuData, bkuMonth));
+        const bkuDataBulan = filterByMonth(bkuData, bkuMonth);
+        fillNoBuktiSelect(document.getElementById('bkuFilterNoBukti'), bkuDataBulan);
+        updateFilterButtons();
+        const bkuNoBukti = document.getElementById('bkuFilterNoBukti')?.value || 'all';
+        const bukti = bkuNoBukti !== 'all';
+        filteredBkuData = sortDataByDateAndNoBukti(
+            bukti ? bkuDataBulan.filter(r => String(r.noBukti || '').trim() === bkuNoBukti) : bkuDataBulan
+        );
         const saldoTabel = bkuMonth !== 'all' ? getSaldoAwalUntukBulan(bkuMonth, bkuData) : saldoAwalBos;
-        renderBkuTableDenganSaldoAwal(filteredBkuData, saldoTabel);
+        renderBkuRows(filteredBkuData, saldoTabel, bukti);
+        renderRingkasanBkuBukti(bkuNoBukti, filteredBkuData);
 
         filteredRealisasiData = sortDataByDateAndNoBukti(filterByMonth(realisasiData, document.getElementById('realisasiFilterBulan')?.value));
         renderRealisasiTable();
