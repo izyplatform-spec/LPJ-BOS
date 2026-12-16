@@ -1337,6 +1337,21 @@
             [data-bs-theme="dark"] .app-confirm-icon.primary { background: #1d3b4d; }
             [data-bs-theme="dark"] .app-confirm-icon.primary, [data-bs-theme="dark"] .app-confirm-icon.warning, [data-bs-theme="dark"] .app-confirm-icon.danger { color: #fff !important; }
         }
+
+    /* Sembunyikan tombol panah (spinner) pada field angka tertentu */
+    #volume, #hargaSatuan, #penerimaan,
+    .edit-field input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+    #volume::-webkit-outer-spin-button, #volume::-webkit-inner-spin-button,
+    #hargaSatuan::-webkit-outer-spin-button, #hargaSatuan::-webkit-inner-spin-button,
+    #penerimaan::-webkit-outer-spin-button, #penerimaan::-webkit-inner-spin-button,
+    .edit-field input[type="number"]::-webkit-outer-spin-button,
+    .edit-field input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
 </style>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -2185,6 +2200,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><i class="fas fa-tags text-primary me-1"></i>Komponen Pembiayaan</label>
+                        <select class="form-select komponen-pilih mb-2"></select>
                         <input type="text" id="komponen" class="form-control" list="komponenList" placeholder="Pilih atau ketik komponen..." autocomplete="off" required>
                         <datalist id="komponenList"></datalist>
                         <div class="form-text">Ketik komponen baru untuk menambahkannya. Kode dibuat otomatis.</div>
@@ -4007,7 +4023,7 @@ window.openEditModal = function(type, id) {
         input('Tanggal', 'tanggal', item.tanggal || '', 'type="date" required') +
         input('No. Kode (otomatis dari komponen)', 'noKode', item.noKode || '', 'type="text" readonly required') +
         input('No. Bukti', 'noBukti', item.noBukti || '', 'type="text" required');
-    const komponen = `<div class="edit-field edit-full"><label class="form-label">Komponen</label><input type="text" name="komponen" class="form-control" list="komponenList" autocomplete="off" required value="${esc(item.komponen || '')}"></div>`;
+    const komponen = `<div class="edit-field edit-full"><label class="form-label">Komponen</label><select class="form-select komponen-pilih mb-2"></select><input type="text" name="komponen" class="form-control" list="komponenList" autocomplete="off" required value="${esc(item.komponen || '')}"></div>`;
     const uraian = `<div class="edit-field edit-full"><label class="form-label">Uraian</label><textarea name="uraian" class="form-control" rows="2" required>${esc(item.uraian || '')}</textarea></div>`;
     const num = 'type="number" step="any" min="0"';
 
@@ -4036,6 +4052,7 @@ window.openEditModal = function(type, id) {
     document.getElementById('editType').value = type;
     document.getElementById('editSubtitle').innerText = `No. Bukti ${item.noBukti || '-'} · ${item.tanggal || '-'}`;
     document.getElementById('editFormFields').innerHTML = fieldsHtml;
+    refreshKomponenList();
     const editKomponenEl = document.querySelector('#editFormFields input[name="komponen"]');
     const editKodeEl = document.querySelector('#editFormFields input[name="noKode"]');
     editKomponenEl?.addEventListener('input', () => {
@@ -6124,7 +6141,23 @@ window.downloadTemplateGaji = function() {
 
     function refreshKomponenList() {
         const dl = document.getElementById('komponenList');
-        if (dl) dl.innerHTML = semuaKomponen().map(n => `<option value="${esc(n)}"></option>`).join('');
+        const daftar = semuaKomponen();
+        if (dl) dl.innerHTML = daftar.map(n => `<option value="${esc(n)}"></option>`).join('');
+        document.querySelectorAll('.komponen-pilih').forEach(sel => {
+            sel.innerHTML = '<option value="">— Pilih komponen dari daftar —</option>'
+                + daftar.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
+                + '<option value="__baru__">+ Komponen baru (ketik di kolom)</option>';
+        });
+        syncKomponenPilih();
+    }
+
+    // Menyamakan dropdown dengan isi kolom komponen (kosong jika nama belum ada di daftar)
+    function syncKomponenPilih() {
+        document.querySelectorAll('.komponen-pilih').forEach(sel => {
+            const input = sel.parentElement?.querySelector('input[list="komponenList"]');
+            const nama = input ? String(input.value || '').trim() : '';
+            sel.value = semuaKomponen().find(n => n === nama) || '';
+        });
     }
 
     // Menambahkan komponen baru ke daftar (database) dan mengembalikan kodenya
@@ -6145,12 +6178,34 @@ window.downloadTemplateGaji = function() {
     function isiKodeDariKomponen() {
         const kodeEl = document.getElementById('noKode');
         const komponenEl = document.getElementById('komponen');
+        syncKomponenPilih();
         if (!kodeEl || !komponenEl) return;
         const nama = normalizeKomponen(komponenEl.value);
         if (!nama) { kodeEl.value = ''; return; }
         // Komponen baru: kode pratinjau; kode final dibuat saat transaksi disimpan
         kodeEl.value = kodeKomponen(nama) || nextKodeKomponen();
     }
+    // Memilih dari dropdown mengisi kolom komponen; "Komponen baru" mengosongkan kolom dan fokus ke sana
+    document.addEventListener('change', (e) => {
+        const sel = e.target;
+        if (!sel.classList || !sel.classList.contains('komponen-pilih') || !sel.value) return;
+        const input = sel.parentElement?.querySelector('input[list="komponenList"]');
+        if (!input) return;
+        if (sel.value === '__baru__') {
+            input.value = '';
+            sel.value = '';
+            input.focus();
+        } else {
+            input.value = sel.value;
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Mengetik manual ikut menyinkronkan dropdown (termasuk di modal edit)
+    document.addEventListener('input', (e) => {
+        const input = e.target;
+        if (!input.matches || !input.matches('input[list="komponenList"]')) return;
+        syncKomponenPilih();
+    });
     document.getElementById('komponen')?.addEventListener('input', isiKodeDariKomponen);
     document.getElementById('komponen')?.addEventListener('change', () => {
         const el = document.getElementById('komponen');
@@ -6437,5 +6492,14 @@ window.downloadTemplateGaji = function() {
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
 })();
+</script>
+<script>
+// Scroll mouse tidak mengubah nilai pada field angka tertentu (input yang sedang fokus akan dilepas fokusnya, sehingga halaman tetap bisa di-scroll)
+document.addEventListener('wheel', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT' || t.type !== 'number') return;
+    if (!t.matches('#volume, #hargaSatuan, #penerimaan, .edit-field input[type="number"]')) return;
+    if (document.activeElement === t) t.blur();
+}, { passive: true });
 </script>
 </html>
