@@ -1799,6 +1799,13 @@
         .table tbody td { padding: .55rem .75rem; border-color: #e7edf3; }
         .table tbody tr:last-child td { border-bottom: 0; }
 
+        /* Kotak ringkasan per No. Bukti (mode terang): latar gradasi dipaksa agar tidak tertimpa aturan .card,
+           dan memakai teal yang lebih gelap supaya teks putih terbaca */
+        html:not([data-bs-theme="dark"]) .card.ringkasan-bukti {
+            background: linear-gradient(135deg, var(--accent-dark), var(--accent)) !important;
+            color: #fff !important;
+        }
+
         /* Tombol: umpan balik halus saat ditekan */
         .btn { transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease; }
         .btn-primary, .btn-success { box-shadow: 0 2px 6px rgba(10,107,99,.22); }
