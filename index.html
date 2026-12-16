@@ -2197,6 +2197,7 @@
                             <input class="form-check-input" type="checkbox" id="noBuktiSama">
                             <label class="form-check-label small" for="noBuktiSama">Satu bukti dengan baris sebelumnya</label>
                         </div>
+                        <select id="noBuktiTujuan" class="form-select form-select-sm mt-2 d-none" title="Pilih no. bukti yang ingin ditambah item"></select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><i class="fas fa-tags text-primary me-1"></i>Komponen Pembiayaan</label>
@@ -2352,18 +2353,23 @@
                             <div class="filter-card card no-print">
                                 <div class="card-body">
                                     <div class="row align-items-center">
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <label><i class="fas fa-filter me-2"></i>Filter bulan</label>
                                             <select id="realisasiFilterBulan" class="form-select"><option value="all">-- Semua Bulan --</option></select>
                                         </div>
-                                        <div class="col-md-8 toolbar-actions">
-                                            <button id="resetRealisasiFilterBtn" class="btn btn-outline-secondary" onclick="resetFilter('realisasiFilterBulan')" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
+                                        <div class="col-md-3">
+                                            <label><i class="fas fa-hashtag me-2"></i>Filter No. Bukti</label>
+                                            <select id="realisasiFilterNoBukti" class="form-select"><option value="all">-- Semua No. Bukti --</option></select>
+                                        </div>
+                                        <div class="col-md-6 toolbar-actions">
+                                            <button id="resetRealisasiFilterBtn" class="btn btn-outline-secondary" onclick="resetRealisasiFilters()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
                                             <button id="toggleRealisasiDataBtn" class="btn btn-outline-dark" onclick="toggleTableData('realisasiTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
                                             <button class="btn btn-success" onclick="showOrientationDialog('realisasiTable', 'REALISASI BOS')"><i class="fas fa-print"></i> Cetak</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            <div id="realisasiRingkasanBukti" class="card saldo-awal-card mb-3 no-print" style="display:none"></div>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover" id="realisasiTable">
                                     <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Komponen</th><th>Uraian</th><th>Volume</th><th>Satuan</th><th>@Rp</th><th>Total</th><th class="aksi-col">Aksi</th></tr></thead>
@@ -2378,18 +2384,23 @@
                             <div class="filter-card card no-print">
                                 <div class="card-body">
                                     <div class="row align-items-center">
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <label><i class="fas fa-filter me-2"></i>Filter bulan</label>
                                             <select id="pajakFilterBulan" class="form-select"><option value="all">-- Semua Bulan --</option></select>
                                         </div>
-                                        <div class="col-md-8 toolbar-actions">
-                                            <button id="resetPajakFilterBtn" class="btn btn-outline-secondary" onclick="resetFilter('pajakFilterBulan')" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
+                                        <div class="col-md-3">
+                                            <label><i class="fas fa-hashtag me-2"></i>Filter No. Bukti</label>
+                                            <select id="pajakFilterNoBukti" class="form-select"><option value="all">-- Semua No. Bukti --</option></select>
+                                        </div>
+                                        <div class="col-md-6 toolbar-actions">
+                                            <button id="resetPajakFilterBtn" class="btn btn-outline-secondary" onclick="resetPajakFilters()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
                                             <button id="togglePajakDataBtn" class="btn btn-outline-dark" onclick="toggleTableData('pajakTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
                                             <button class="btn btn-success" onclick="showOrientationDialog('pajakTable', 'BUKU PEMBANTU PAJAK')"><i class="fas fa-print"></i> Cetak</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            <div id="pajakRingkasanBukti" class="card saldo-awal-card mb-3 no-print" style="display:none"></div>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover" id="pajakTable">
                                     <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Uraian</th><th>PPN (11%)</th><th>PPh 21 (2%)</th><th>PPh 22</th><th>PPh 23 (2%)</th><th>Jumlah</th><th class="aksi-col">Aksi</th></tr></thead>
@@ -3426,23 +3437,13 @@
     }
 
     // ==================== APPLICATION FUNCTIONS ====================
-    const FILTER_RESET_PAIRS = [
-        ['bkuFilterBulan', 'resetBkuFilterBtn'],
-        ['realisasiFilterBulan', 'resetRealisasiFilterBtn'],
-        ['pajakFilterBulan', 'resetPajakFilterBtn']
-    ];
-
+    // Tombol reset aktif jika bulan ATAU No. Bukti sedang difilter (berlaku untuk BKU, Realisasi, dan Pajak)
     function updateFilterButtons() {
-        FILTER_RESET_PAIRS.forEach(([selId, btnId]) => {
-            const sel = document.getElementById(selId);
-            const btn = document.getElementById(btnId);
-            if (btn) btn.disabled = !sel || !sel.value || sel.value === 'all';
-        });
-        // Tombol reset BKU aktif jika bulan ATAU No. Bukti sedang difilter
-        const bulanAktif = document.getElementById('bkuFilterBulan')?.value;
-        const bukti = document.getElementById('bkuFilterNoBukti')?.value;
-        const btnBku = document.getElementById('resetBkuFilterBtn');
-        if (btnBku) btnBku.disabled = (!bulanAktif || bulanAktif === 'all') && (!bukti || bukti === 'all');
+        const aktif = id => { const v = document.getElementById(id)?.value; return !!v && v !== 'all'; };
+        const set = (btnId, tampil) => { const b = document.getElementById(btnId); if (b) b.disabled = !tampil; };
+        set('resetBkuFilterBtn', aktif('bkuFilterBulan') || aktif('bkuFilterNoBukti'));
+        set('resetRealisasiFilterBtn', aktif('realisasiFilterBulan') || aktif('realisasiFilterNoBukti'));
+        set('resetPajakFilterBtn', aktif('pajakFilterBulan') || aktif('pajakFilterNoBukti'));
     }
 
     window.resetBkuFilters = function() {
@@ -3450,6 +3451,16 @@
         const bukti = document.getElementById('bkuFilterNoBukti');
         if (bulan) bulan.value = 'all';
         if (bukti) bukti.value = 'all';
+        applyCurrentFilters();
+    };
+
+    window.resetRealisasiFilters = function() {
+        ['realisasiFilterBulan', 'realisasiFilterNoBukti'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+        applyCurrentFilters();
+    };
+
+    window.resetPajakFilters = function() {
+        ['pajakFilterBulan', 'pajakFilterNoBukti'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
         applyCurrentFilters();
     };
 
@@ -3462,6 +3473,23 @@
         select.innerHTML = '<option value="all">-- Semua No. Bukti --</option>' +
             daftar.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
         select.value = daftar.includes(previous) ? previous : 'all';
+    }
+
+    // Ringkasan jumlah per No. Bukti untuk tab Realisasi dan Pajak (tampilan sama dengan BKU)
+    function renderRingkasanBukti(boxId, noBukti, rows, nilai, judul) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        if (!noBukti || noBukti === 'all') {
+            box.style.display = 'none';
+            box.innerHTML = '';
+            return;
+        }
+        const total = rows.reduce((sum, r) => sum + (nilai(r) || 0), 0);
+        box.style.display = '';
+        box.innerHTML = `<div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div><i class="fas fa-receipt me-1"></i> No. Bukti <strong>${esc(noBukti)}</strong> &middot; ${rows.length.toLocaleString('id-ID')} baris transaksi</div>
+            <div>${esc(judul)}: <strong class="fs-5">${formatRupiah(total)}</strong></div>
+        </div>`;
     }
 
     // Ringkasan jumlah pengeluaran untuk No. Bukti yang sedang difilter
@@ -3483,7 +3511,7 @@
 
 
     // Autofilter: tabel langsung berubah saat bulan dipilih (listener dipasang di modul)
-    ['bkuFilterBulan', 'bkuFilterNoBukti', 'realisasiFilterBulan', 'pajakFilterBulan'].forEach(id => {
+    ['bkuFilterBulan', 'bkuFilterNoBukti', 'realisasiFilterBulan', 'realisasiFilterNoBukti', 'pajakFilterBulan', 'pajakFilterNoBukti'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => applyCurrentFilters());
     });
 
@@ -3508,11 +3536,24 @@
         renderBkuRows(filteredBkuData, saldoTabel, bukti);
         renderRingkasanBkuBukti(bkuNoBukti, filteredBkuData);
 
-        filteredRealisasiData = sortDataByDateAndNoBukti(filterByMonth(realisasiData, document.getElementById('realisasiFilterBulan')?.value));
+        const realisasiBulan = filterByMonth(realisasiData, document.getElementById('realisasiFilterBulan')?.value || 'all');
+        fillNoBuktiSelect(document.getElementById('realisasiFilterNoBukti'), realisasiBulan);
+        const realisasiBukti = document.getElementById('realisasiFilterNoBukti')?.value || 'all';
+        filteredRealisasiData = sortDataByDateAndNoBukti(
+            realisasiBukti !== 'all' ? realisasiBulan.filter(r => String(r.noBukti || '').trim() === realisasiBukti) : realisasiBulan
+        );
         renderRealisasiTable();
+        renderRingkasanBukti('realisasiRingkasanBukti', realisasiBukti, filteredRealisasiData, r => r.totalPengeluaran, 'Total Pengeluaran');
 
-        filteredPajakData = sortDataByDateAndNoBukti(filterByMonth(pajakData, document.getElementById('pajakFilterBulan')?.value));
+        const pajakBulan = filterByMonth(pajakData, document.getElementById('pajakFilterBulan')?.value || 'all');
+        fillNoBuktiSelect(document.getElementById('pajakFilterNoBukti'), pajakBulan);
+        const pajakBukti = document.getElementById('pajakFilterNoBukti')?.value || 'all';
+        filteredPajakData = sortDataByDateAndNoBukti(
+            pajakBukti !== 'all' ? pajakBulan.filter(r => String(r.noBukti || '').trim() === pajakBukti) : pajakBulan
+        );
         renderPajakTable();
+        renderRingkasanBukti('pajakRingkasanBukti', pajakBukti, filteredPajakData, r => r.jumlah, 'Total Pajak (PPN + PPh)');
+        updateFilterButtons();
     }
 
     async function loadData() {
@@ -3749,6 +3790,15 @@
     };
 
     // Ringkasan apa yang akan dicetak (mengikuti aturan yang sama dengan executePrint)
+    // No. Bukti yang sedang difilter untuk tabel yang dicetak; '' berarti tidak difilter
+    function getNoBuktiAktif(title) {
+        const id = title.includes('BKU') ? 'bkuFilterNoBukti'
+            : title.includes('REALISASI') ? 'realisasiFilterNoBukti'
+            : title.includes('PAJAK') ? 'pajakFilterNoBukti' : null;
+        const v = id ? document.getElementById(id)?.value : '';
+        return v && v !== 'all' ? v : '';
+    }
+
     function updatePrintInfo(tableId, title) {
         const box = document.getElementById('printPeriodeInfo');
         if (!box) return;
@@ -3770,6 +3820,11 @@
             rows = data;
             label = 'Semua data (Periode LPJ belum diatur)';
         }
+        const noBuktiCetak = getNoBuktiAktif(title);
+        if (noBuktiCetak) {
+            rows = rows.filter(r => String(r.noBukti || '').trim() === noBuktiCetak);
+            label += `, No. Bukti ${noBuktiCetak}`;
+        }
         const hidden = document.getElementById(tableId)?.classList.contains('data-hidden');
         let html = `<i class="fas fa-calendar-check me-1"></i><strong>Akan dicetak:</strong> ${label}`;
         let warn = false;
@@ -3781,7 +3836,7 @@
             if (rows.length === 0) {
                 html += `. <strong>Tidak ada data pada rentang ini.</strong> Ubah filter bulan, atau sesuaikan di tab Periode &amp; Tahap LPJ.`;
                 warn = true;
-            } else if (month === 'all' && periodeLpj && rows.length < data.length) {
+            } else if (month === 'all' && !noBuktiCetak && periodeLpj && rows.length < data.length) {
                 html += ` dari ${data.length.toLocaleString('id-ID')} total (sisanya di luar Periode LPJ).`;
             }
         }
@@ -3845,16 +3900,20 @@
                 dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(pajakData, periodeAktif));
             }
         }
+        const noBuktiCetak = getNoBuktiAktif(title);
+        if (noBuktiCetak) dataToPrint = dataToPrint.filter(r => String(r.noBukti || '').trim() === noBuktiCetak);
         const monthText = periodeAktif ? formatRentangPeriode(periodeAktif) : getMonthFilterText(selectedMonth);
+        const periodeCetak = noBuktiCetak ? `${monthText}, No. Bukti ${noBuktiCetak}` : monthText;
         const dataDisembunyikan = document.getElementById(tableId)?.classList.contains('data-hidden');
         if (dataDisembunyikan) dataToPrint = [];
-        const tableHtml = generateTableHtml(dataToPrint, title, saldoAwalUntukCetak, dataDisembunyikan);
+        const tableHtml = generateTableHtml(dataToPrint, title, saldoAwalUntukCetak, dataDisembunyikan, !!noBuktiCetak);
         const signatureHtml = generateSignatureHtml(periodeAktif ? `${periodeAktif.akhir}-${periodeAktif.tahun}` : selectedMonth);
         const orientationCSS = pageOrientation === 'landscape'
             ? '@page { margin: 0.8cm 1cm; size: A4 landscape; }'
             : '@page { margin: 1cm; size: A4 portrait; }';
 
         let saldoAwalHtml = '';
+        if (noBuktiCetak && title.includes('BKU')) showSaldoAwal = false;
         if (showSaldoAwal) {
             let label = 'Saldo Awal Tahun';
             if (periodeAktif && periodeAktif.awal > 1) {
@@ -3901,7 +3960,7 @@
             ${watermarkHtml}
             <div class="print-container">
                 <h3>${esc(title)}</h3>
-                <div class="title-period">Periode: ${monthText}</div>
+                <div class="title-period">Periode: ${periodeCetak}</div>
                 <div class="print-identity">
                     <table>
                         <tr><td width="180">Nama Pondok Pesantren</td><td width="10">:</td><td>${esc(ttdData.pondokNama || 'PPS. Ibnul Jauzy')}</td></tr>
@@ -3920,7 +3979,7 @@
         writePrintWindow(html);
     }
 
-    function generateTableHtml(data, title, saldoAwalUntukCetak, blank = false) {
+    function generateTableHtml(data, title, saldoAwalUntukCetak, blank = false, tanpaSaldo = false) {
         const td = (v, style = '') => `<td${style ? ` style="${style}"` : ''}>${esc(v ?? '')}</td>`;
         const money = (v) => `<td style="text-align:right">${formatRupiah(v)}</td>`;
         const empty = (cols) => blank
@@ -3932,7 +3991,8 @@
             let html = '<table class="print-table"><thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Komponen</th><th>Uraian</th><th>Penerimaan</th><th>Pengeluaran</th><th>Saldo</th></tr></thead><tbody>';
             html += data.length === 0 ? empty(9) : data.map((item, idx) => {
                 running += (item.penerimaan || 0) - (item.pengeluaran || 0);
-                return `<tr>${td(idx + 1, 'text-align:center')}${td(item.tanggal)}${td(item.noKode)}${td(item.noBukti)}${td(item.komponen)}${td(item.uraian)}${money(item.penerimaan)}${money(item.pengeluaran)}${money(running)}</tr>`;
+                const sel = tanpaSaldo ? '<td style="text-align:right">-</td>' : money(running);
+                return `<tr>${td(idx + 1, 'text-align:center')}${td(item.tanggal)}${td(item.noKode)}${td(item.noBukti)}${td(item.komponen)}${td(item.uraian)}${money(item.penerimaan)}${money(item.pengeluaran)}${sel}</tr>`;
             }).join('');
             return html + '</tbody></table>';
         }
@@ -6037,7 +6097,13 @@ window.downloadTemplateGaji = function() {
         if (!input) return;
         const max = [...bkuData, ...realisasiData, ...pajakData].reduce((m, r) => Math.max(m, nomorBkuUrut(r.noBukti)), 0);
         const sama = document.getElementById('noBuktiSama')?.checked;
-        const n = sama ? Math.max(max, 1) : max + 1;
+        const pilihan = document.getElementById('noBuktiTujuan');
+        if (pilihan) {
+            pilihan.classList.toggle('d-none', !sama);
+            if (sama) refreshPilihanBukti();
+        }
+        const tujuan = sama && pilihan?.value ? nomorBkuUrut(pilihan.value) : 0;
+        const n = sama ? Math.max(tujuan || max, 1) : max + 1;
         const nomor = `BKU-${String(n).padStart(3, '0')}`;
         const berubah = input.value !== nomor;
         input.value = nomor;
@@ -6060,14 +6126,33 @@ window.downloadTemplateGaji = function() {
         el.addEventListener('keydown', e => { if (el.readOnly && e.key !== 'Tab') e.preventDefault(); });
         el.addEventListener('mousedown', e => { if (el.readOnly) e.preventDefault(); });
     });
-    // Tanggal dan komponen diambil dari baris sebelumnya (baris dengan no. bukti tertinggi)
+    // Daftar no. bukti yang sudah ada, dipakai untuk menambah item ke bukti lama (default: bukti tertinggi)
+    function refreshPilihanBukti() {
+        const sel = document.getElementById('noBuktiTujuan');
+        if (!sel) return;
+        const sebelumnya = sel.value;
+        const peta = new Map();
+        [...bkuData, ...realisasiData, ...pajakData].forEach(r => {
+            const nama = String(r.noBukti || '').trim();
+            if (nama && !peta.has(nama)) peta.set(nama, r);
+        });
+        const urut = [...peta.keys()].sort((a, b) => nomorBkuUrut(b) - nomorBkuUrut(a));
+        sel.innerHTML = urut.map(nama => {
+            const r = peta.get(nama);
+            return `<option value="${esc(nama)}">${esc(nama)} · ${esc(r.tanggal || '-')} · ${esc(r.komponen || '-')}</option>`;
+        }).join('');
+        sel.value = peta.has(sebelumnya) ? sebelumnya : (urut[0] || '');
+    }
+    document.getElementById('noBuktiTujuan')?.addEventListener('change', () => refreshNoBukti());
+
+    // Tanggal dan komponen diambil dari bukti yang sedang dipilih (nomor bukti di kolom No. Bukti)
     function isiDariBarisSebelumnya() {
-        const max = [...bkuData, ...realisasiData, ...pajakData].reduce((m, r) => Math.max(m, nomorBkuUrut(r.noBukti)), 0);
-        if (!max) return;
-        const terakhir = list => list.filter(r => nomorBkuUrut(r.noBukti) === max).pop();
-        const bku = terakhir(bkuData);
-        const realisasi = terakhir(realisasiData);
-        const acuan = bku || realisasi || terakhir(pajakData);
+        const noBukti = String(document.getElementById('noBukti').value || '').trim();
+        if (!noBukti) return;
+        const cari = list => list.filter(r => String(r.noBukti || '').trim() === noBukti).pop();
+        const bku = cari(bkuData);
+        const realisasi = cari(realisasiData);
+        const acuan = bku || realisasi || cari(pajakData);
         if (!acuan) return;
         document.getElementById('tanggal').value = acuan.tanggal || '';
         document.getElementById('komponen').value = (bku || realisasi)?.komponen || '';
