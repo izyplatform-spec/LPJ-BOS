@@ -2485,7 +2485,7 @@
                 <div id="cekPerbandinganSaldo" class="card mb-3"></div>
                 <div class="table-responsive">
                     <table class="table table-bordered table-hover">
-                        <thead><tr><th class="text-center" style="width:70px">Hitung</th><th>No. Bukti</th><th>Tanggal</th><th>Komponen</th><th class="text-center">Jumlah baris</th><th class="text-end">Penerimaan</th><th class="text-end">Pengeluaran</th><th>Alamat Arsip</th></tr></thead>
+                        <thead><tr><th class="text-center" style="width:70px">Hitung</th><th>No. Bukti</th><th>Tanggal</th><th>Komponen</th><th class="text-center">Jumlah baris</th><th class="text-end">Penerimaan</th><th class="text-end">Pengeluaran</th><th>Alamat Arsip</th><th class="text-center">Hapus</th></tr></thead>
                         <tbody id="cekBuktiBody"></tbody>
                     </table>
                 </div>
@@ -3821,8 +3821,11 @@
                 <td class="text-end">${formatRupiah(x.penerimaan)}</td>
                 <td class="text-end">${formatRupiah(x.pengeluaran)}</td>
                 <td>${alamat ? esc(alamat) : '<span class="text-muted">-</span>'}</td>
+                <td class="text-center">${tidak
+                    ? `<button class="btn btn-sm btn-outline-danger" type="button" data-nobukti="${esc(x.noBukti)}" onclick="hapusNoBuktiCek(this.dataset.nobukti)" title="Hapus No. Bukti ini"><i class="fas fa-trash"></i></button>`
+                    : '<span class="text-muted small" title="Kosongkan centang dulu untuk bisa menghapus">dicentang</span>'}</td>
             </tr>`;
-        }).join('') : `<tr><td colspan="8" class="text-center text-muted py-4">${daftar.length ? 'Tidak ada No. Bukti pada filter ini' : 'Belum ada data BKU'}</td></tr>`;
+        }).join('') : `<tr><td colspan="9" class="text-center text-muted py-4">${daftar.length ? 'Tidak ada No. Bukti pada filter ini' : 'Belum ada data BKU'}</td></tr>`;
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         set('cekJumlahBukti', daftar.length);
         set('cekJumlahDicentang', dihitung.length);
@@ -3898,6 +3901,53 @@
         cekBuktiTampil().forEach(x => { if (on) cekBuktiTidakDihitung.delete(x.noBukti); else cekBuktiTidakDihitung.add(x.noBukti); });
         renderCekBukti();
         simpanCekBukti();
+    };
+
+    // Menghapus seluruh data No. Bukti: baris BKU, Realisasi, Pajak, file bukti, dan alamat arsipnya
+    window.hapusNoBuktiCek = async function(noBukti) {
+        if (!cekBuktiTidakDihitung.has(noBukti)) {
+            notify('Kosongkan centang No. Bukti ini dulu sebelum menghapus.', 'danger');
+            return;
+        }
+        const bku = bkuData.filter(r => String(r.noBukti || '').trim() === noBukti);
+        const realisasi = realisasiData.filter(r => String(r.noBukti || '').trim() === noBukti);
+        const pajak = pajakData.filter(r => String(r.noBukti || '').trim() === noBukti);
+        const bukti = buktiData[safeId(noBukti)];
+        const jumlahFile = Array.isArray(bukti?.files) ? bukti.files.length : 0;
+        const ok = await askConfirm({
+            title: 'Hapus No. Bukti',
+            message: `Hapus No. Bukti ${noBukti}? Akan dihapus ${bku.length} baris BKU, ${realisasi.length} baris Realisasi, ${pajak.length} baris Pajak, ${jumlahFile} file bukti, dan alamat arsipnya. Tindakan ini tidak dapat dibatalkan.`,
+            confirmText: 'Ya, hapus',
+            variant: 'danger'
+        });
+        if (!ok) return;
+        showLoading();
+        try {
+            let batch = writeBatch(db);
+            let n = 0;
+            const commit = async () => { if (n) { await batch.commit(); batch = writeBatch(db); n = 0; } };
+            const daftarHapus = [['bku', bku], ['realisasi', realisasi], ['pajak', pajak]];
+            for (const [koleksi, list] of daftarHapus) {
+                for (const r of list) {
+                    batch.delete(doc(db, koleksi, r.id));
+                    n++;
+                    if (n >= 450) await commit();
+                }
+            }
+            if (bukti) {
+                batch.delete(doc(db, 'bukti', safeId(noBukti)));
+                n++;
+            }
+            await commit();
+            cekBuktiTidakDihitung.delete(noBukti);
+            simpanCekBukti();
+            notify(`No. Bukti ${noBukti} berhasil dihapus.`);
+        } catch (error) {
+            notify('Gagal menghapus No. Bukti: ' + error.message, 'danger');
+            console.error(error);
+        } finally {
+            hideLoading();
+        }
     };
 
     window.cekBuktiSetDefault = function() {
