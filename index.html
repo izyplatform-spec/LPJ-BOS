@@ -2371,7 +2371,7 @@
                         <label class="form-label fw-bold"><i class="fas fa-money-bill-wave text-primary me-1"></i>Harga Satuan</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light">Rp</span>
-                            <input type="number" id="hargaSatuan" class="form-control" value="0" step="any" min="0" oninput="hitungPengeluaranOtomatis()">
+                            <input type="text" inputmode="decimal" id="hargaSatuan" class="form-control" value="0" autocomplete="off" oninput="formatHargaSatuanInput(this); hitungPengeluaranOtomatis()">
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -4904,7 +4904,7 @@ window.deleteData = async function(type, id) {
         }
         const volume = parseFloat(document.getElementById('volume').value) || 1;
         const satuan = document.getElementById('satuan').value || "Unit";
-        const hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value) || 0;
+        const hargaSatuan = angkaHargaSatuan();
         const penerimaan = parseFloat(document.getElementById('penerimaan').value) || 0;
         const pengeluaran = parseFloat(document.getElementById('pengeluaran').value) || 0;
 
@@ -6357,7 +6357,7 @@ window.downloadTemplateGaji = function() {
     // ===== FUNGSI HITUNG OTOMATIS =====
     window.hitungPengeluaranOtomatis = function() {
         const volume = parseFloat(document.getElementById('volume').value) || 0;
-        const hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value) || 0;
+        const hargaSatuan = angkaHargaSatuan();
         const total = volume * hargaSatuan;
         document.getElementById('pengeluaran').value = total;
         hitungTotalTransaksi();
@@ -6660,6 +6660,22 @@ window.downloadTemplateGaji = function() {
         const match = /^BKU-(\d+)$/i.exec(String(nilai || '').trim());
         return match ? parseInt(match[1], 10) : 0;
     }
+    // Harga satuan: titik pemisah ribuan (1.500.000), koma untuk desimal
+    window.formatHargaSatuanInput = function(el) {
+        const raw = String(el.value || '').replace(/[^0-9,]/g, '');
+        const bagian = raw.split(',');
+        const bulat = (bagian[0] || '').replace(/^0+(?=\d)/, '');
+        const desimal = bagian.length > 1 ? bagian.slice(1).join('').slice(0, 2) : null;
+        const terformat = bulat.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        el.value = desimal !== null ? `${terformat},${desimal}` : terformat;
+    };
+
+    // Mengubah teks harga satuan (1.500.000 atau 1.500,5) menjadi angka
+    function angkaHargaSatuan() {
+        const teks = String(document.getElementById('hargaSatuan')?.value || '').replace(/\./g, '').replace(',', '.');
+        return parseFloat(teks) || 0;
+    }
+
     // Satu No. Bukti hanya boleh satu alamat arsip. Jika sudah ada, field terkunci dan terisi otomatis.
     function prefillAlamatTransaksi() {
         const el = document.getElementById('alamatArsipTransaksi');
