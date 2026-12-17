@@ -1835,6 +1835,12 @@
         .saldo-awal-card { border-radius: 10px !important; }
         .saldo-awal-card strong { font-size: 1.02rem; }
     }
+
+    /* Modal edit: bagian isi yang discroll, footer (Batal / Simpan Perubahan) selalu terlihat */
+    .modal-content-edit { display: flex; flex-direction: column; min-height: 0; }
+    #editForm { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    .edit-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .edit-footer { flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -2334,6 +2340,14 @@
                 </div>
 
                 <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold"><i class="fas fa-map-marker-alt text-primary me-1"></i>Alamat Arsip Kuitansi <small class="text-muted fw-normal">(opsional)</small></label>
+                        <input type="text" id="alamatArsipTransaksi" class="form-control" placeholder="contoh: 1.1 Juli" maxlength="60">
+                        <div class="form-text">Berlaku untuk seluruh baris pada No. Bukti ini. Terisi otomatis jika No. Bukti sudah punya alamat.</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
                     <div class="col-12">
                         <label class="form-label fw-bold"><i class="fas fa-align-left text-primary me-1"></i>Uraian</label>
                         <textarea id="uraian" class="form-control" rows="3" placeholder="Deskripsi transaksi secara detail..." required></textarea>
@@ -2439,9 +2453,45 @@
                                 <i class="fas fa-receipt me-1"></i> Buku Pembantu Pajak
                             </button>
                         </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-cek-bukti">
+                                <i class="fas fa-check-double me-1"></i> Cek No. Bukti
+                            </button>
+                        </li>
                     </ul>
 
                     <div class="tab-content subtab-content">
+                        <!-- SUBTAB CEK NO. BUKTI (hanya pengecekan, tidak disimpan) -->
+                        <div class="tab-pane fade" id="sub-cek-bukti">
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="btn btn-outline-secondary" type="button" onclick="cekBuktiCentangSemua(true)"><i class="fas fa-check"></i> Centang semua</button>
+                    <button class="btn btn-outline-secondary" type="button" onclick="cekBuktiCentangSemua(false)"><i class="fas fa-xmark"></i> Kosongkan</button>
+                    <button class="btn btn-outline-secondary" type="button" onclick="cekBuktiSetDefault()"><i class="fas fa-rotate-left"></i> Kembali default</button>
+                    <select id="cekBuktiFilterStatus" class="form-select w-auto ms-auto" onchange="renderCekBukti()">
+                        <option value="all">Tampilkan: semua</option>
+                        <option value="dicentang">Hanya yang dicentang</option>
+                        <option value="tidak">Hanya yang tidak dicentang</option>
+                    </select>
+                </div>
+                <div class="card mb-3">
+                    <div class="card-body d-flex flex-wrap gap-4 small">
+                        <div>Jumlah No. Bukti: <strong id="cekJumlahBukti">0</strong></div>
+                        <div>No. Bukti dihitung: <strong id="cekJumlahDicentang">0</strong></div>
+                        <div>Total penerimaan (dihitung): <strong id="cekTotalPenerimaan">Rp 0</strong></div>
+                        <div>Total pengeluaran (dihitung): <strong id="cekTotalPengeluaran">Rp 0</strong></div>
+                    </div>
+                </div>
+                <div id="cekPerbandinganSaldo" class="card mb-3"></div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead><tr><th class="text-center" style="width:70px">Hitung</th><th>No. Bukti</th><th>Tanggal</th><th>Komponen</th><th class="text-center">Jumlah baris</th><th class="text-end">Penerimaan</th><th class="text-end">Pengeluaran</th><th>Alamat Arsip</th></tr></thead>
+                        <tbody id="cekBuktiBody"></tbody>
+                    </table>
+                </div>
+                <div class="small text-muted mt-2">Centang ini hanya untuk pengecekan. Tidak disimpan dan tidak mengubah BKU, laporan, maupun saldo. Kondisi centang disimpan otomatis dan akan tampil kembali saat login. Jika No. Bukti tidak dicentang, seluruh transaksi pada No. Bukti tersebut tidak ikut dihitung.</div>
+                        </div>
+
                         <!-- SUBTAB BKU -->
                         <div class="tab-pane fade show active" id="sub-bku">
                             <div class="filter-card card no-print">
@@ -2549,6 +2599,9 @@
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#sub-kwt-massal"><i class="fas fa-layer-group me-1"></i> Cetak Massal</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#sub-kwt-monitor"><i class="fas fa-map-marker-alt me-1"></i> Monitoring Alamat</button>
                         </li>
                     </ul>
                     <div class="tab-content subtab-content">
@@ -2658,13 +2711,51 @@
                     </div>
 
                         </div>
-<div id="buktiPreviewArea" class="mb-3 no-print" style="display: none;">
+<div class="row mb-3 no-print">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold"><i class="fas fa-map-marker-alt me-2"></i>Alamat Arsip Kuitansi</label>
+                            <div class="input-group">
+                                <input type="text" id="alamatArsipInput" class="form-control bg-light" placeholder="terisi otomatis dari input transaksi" readonly>
+                            </div>
+                            <div class="form-text">Terisi otomatis dari input transaksi dan terkunci. Untuk mengubah, gunakan tombol Edit pada tab BKU, Realisasi, atau Pajak.</div>
+                        </div>
+                    </div>
+                    <div id="buktiPreviewArea" class="mb-3 no-print" style="display: none;">
                         <div class="alert alert-info">
                             <strong><i class="fas fa-paperclip"></i> Bukti Terupload:</strong>
                             <div id="buktiPreview"></div>
                         </div>
                     </div>
                     <div id="receiptList"></div>
+                        </div>
+                        <div class="tab-pane fade" id="sub-kwt-monitor" role="tabpanel">
+                    <div class="card mb-3 no-print"><div class="card-body">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold"><i class="fas fa-search me-1"></i>Cari No. Bukti atau alamat arsip</label>
+                                <input type="text" id="monAlamatCari" class="form-control" placeholder="contoh: 1.1 Juli" oninput="renderMonitoringKuitansi()">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="fas fa-filter me-1"></i>Status</label>
+                                <select id="monAlamatStatus" class="form-select" onchange="renderMonitoringKuitansi()">
+                                    <option value="all">Semua</option>
+                                    <option value="ada">Sudah ada alamat</option>
+                                    <option value="kosong">Belum ada alamat</option>
+                                    <option value="file">Sudah ada file bukti</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 toolbar-actions">
+                                <button class="btn btn-outline-secondary" onclick="resetMonitoringKuitansi()"><i class="fas fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div></div>
+                    <div id="monitorRingkasan" class="card saldo-awal-card mb-3 no-print"></div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover" id="monitorKuitansiTable">
+                            <thead><tr><th>No</th><th>No. Bukti</th><th>Tanggal</th><th>Komponen</th><th class="text-center">File Bukti</th><th>Alamat Arsip</th></tr></thead>
+                            <tbody id="monitorKuitansiBody"></tbody>
+                        </table>
+                    </div>
                         </div>
                         <div class="tab-pane fade" id="sub-kwt-massal" role="tabpanel">
 <div class="row mb-4 no-print mt-4">
@@ -3256,6 +3347,30 @@
         }
     }
 
+    function normAlamatArsip(a) { return String(a || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+    // Mengembalikan No. Bukti lain yang sudah memakai alamat arsip ini (kosong jika tidak ada)
+    function cariAlamatDipakaiBukti(alamat, noBuktiSaatIni) {
+        const n = normAlamatArsip(alamat);
+        if (!n) return '';
+        for (const b of Object.values(buktiData)) {
+            const nb = String(b?.noBukti || '').trim();
+            if (nb && nb !== noBuktiSaatIni && normAlamatArsip(b.alamatArsip) === n) return nb;
+        }
+        return '';
+    }
+
+    // Mengembalikan No. Bukti lain yang sudah memuat file dengan nama yang sama (kosong jika tidak ada)
+    function cariFileDipakaiBukti(namaFile, noBuktiSaatIni) {
+        const n = String(namaFile || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        for (const b of Object.values(buktiData)) {
+            const nb = String(b?.noBukti || '').trim();
+            if (!nb || nb === noBuktiSaatIni || !Array.isArray(b.files)) continue;
+            if (b.files.some(f => String(f?.name || '').replace(/\s+/g, ' ').trim().toLowerCase() === n)) return nb;
+        }
+        return '';
+    }
+
     function getBuktiFiles(noBukti) {
         const d = buktiData[safeId(noBukti)];
         return (d && Array.isArray(d.files)) ? d.files : [];
@@ -3367,6 +3482,7 @@
         if (unsubscribeLogo) unsubscribeLogo();
         if (unsubscribeLoginBg) unsubscribeLoginBg();
         if (unsubscribeKomponen) unsubscribeKomponen();
+        if (unsubscribeCekBukti) unsubscribeCekBukti();
         if (unsubscribeFavicon) unsubscribeFavicon();
         if (unsubscribeBukti) unsubscribeBukti();
         if (unsubscribeKode) unsubscribeKode();
@@ -3589,6 +3705,207 @@
         applyCurrentFilters();
     };
 
+    // ==================== ALAMAT ARSIP KUITANSI ====================
+    // Lokasi penyimpanan berkas fisik kuitansi, contoh "1.1 Juli". Disimpan per No. Bukti di koleksi bukti.
+    // Kolom alamat mengikuti No. Bukti yang dipilih di tab Kuitansi
+    function prefillAlamatArsip() {
+        const input = document.getElementById('alamatArsipInput');
+        if (!input) return;
+        const noBukti = document.getElementById('receiptSelect')?.value;
+        input.value = noBukti ? String(buktiData[safeId(noBukti)]?.alamatArsip || '') : '';
+    }
+    document.getElementById('receiptSelect')?.addEventListener('change', prefillAlamatArsip);
+
+    // Semua No. Bukti dari BKU, Realisasi, Pajak, dan bukti yang sudah diupload
+    function getDaftarNoBuktiMonitor() {
+        const peta = new Map();
+        [...bkuData, ...realisasiData, ...pajakData].forEach(r => {
+            const nama = String(r.noBukti || '').trim();
+            if (nama && !peta.has(nama)) peta.set(nama, { noBukti: nama, tanggal: r.tanggal || '', komponen: r.komponen || '' });
+        });
+        Object.values(buktiData).forEach(b => {
+            const nama = String(b?.noBukti || '').trim();
+            if (nama && !peta.has(nama)) peta.set(nama, { noBukti: nama, tanggal: '', komponen: '' });
+        });
+        return [...peta.values()].sort((a, b) => nomorBkuUrut(a.noBukti) - nomorBkuUrut(b.noBukti) || a.noBukti.localeCompare(b.noBukti, 'id', { numeric: true }));
+    }
+
+    window.resetMonitoringKuitansi = function() {
+        const cari = document.getElementById('monAlamatCari');
+        const status = document.getElementById('monAlamatStatus');
+        if (cari) cari.value = '';
+        if (status) status.value = 'all';
+        renderMonitoringKuitansi();
+    };
+
+    window.renderMonitoringKuitansi = function() {
+        const body = document.getElementById('monitorKuitansiBody');
+        if (!body) return;
+        const semua = getDaftarNoBuktiMonitor().map(r => {
+            const b = buktiData[safeId(r.noBukti)] || {};
+            const files = Array.isArray(b.files) ? b.files : [];
+            const alamat = String(b.alamatArsip || '').trim();
+            return { ...r, alamat, jumlahFile: files.length, ukuran: files.reduce((s, f) => s + (f.size || 0), 0), ganda: alamat ? cariAlamatDipakaiBukti(alamat, r.noBukti) : '' };
+        });
+        const cari = (document.getElementById('monAlamatCari')?.value || '').trim().toLowerCase();
+        const status = document.getElementById('monAlamatStatus')?.value || 'all';
+        const tampil = semua.filter(r => {
+            if (status === 'ada' && !r.alamat) return false;
+            if (status === 'kosong' && r.alamat) return false;
+            if (status === 'file' && !r.jumlahFile) return false;
+            if (cari && !(r.noBukti.toLowerCase().includes(cari) || r.alamat.toLowerCase().includes(cari))) return false;
+            return true;
+        });
+        const jumlahAlamat = semua.filter(r => r.alamat).length;
+        const jumlahFile = semua.filter(r => r.jumlahFile > 0).length;
+        const ringkas = document.getElementById('monitorRingkasan');
+        if (ringkas) ringkas.innerHTML = `<div class="card-body py-2 d-flex flex-wrap gap-4 small">
+            <div>Total No. Bukti: <strong>${semua.length}</strong></div>
+            <div>Sudah ada alamat: <strong>${jumlahAlamat}</strong></div>
+            <div>Belum ada alamat: <strong class="text-danger">${semua.length - jumlahAlamat}</strong></div>
+            <div>Sudah ada file: <strong>${jumlahFile}</strong></div>
+            <div>Alamat ganda: <strong class="text-danger">${semua.filter(r => r.ganda).length}</strong></div>
+        </div>`;
+        body.innerHTML = tampil.length ? tampil.map((r, i) => `<tr>
+            <td class="text-center">${i + 1}</td>
+            <td>${esc(r.noBukti)}</td>
+            <td>${esc(r.tanggal || '-')}</td>
+            <td>${esc(r.komponen || '-')}</td>
+            <td class="text-center">${r.jumlahFile ? `${r.jumlahFile} file · ${formatSize(r.ukuran)}` : '<span class="text-muted">Belum ada</span>'}</td>
+            <td>${r.alamat ? `<strong>${esc(r.alamat)}</strong>${r.ganda ? ` <span class="text-danger fw-semibold">· ganda dengan ${esc(r.ganda)}</span>` : ''}` : '<span class="text-danger">Belum diisi</span>'}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data yang cocok</td></tr>';
+    };
+
+    // ==================== CEK NO. BUKTI (hanya pengecekan, tidak disimpan) ====================
+    // Berisi No. Bukti yang TIDAK dihitung. Default kosong = semua No. Bukti dihitung.
+    let cekBuktiTidakDihitung = new Set();
+
+    // Ringkasan per No. Bukti dari BKU
+    function ringkasNoBuktiCek() {
+        const peta = new Map();
+        bkuData.forEach(r => {
+            const nama = String(r.noBukti || '').trim();
+            if (!nama) return;
+            if (!peta.has(nama)) peta.set(nama, { noBukti: nama, tanggal: r.tanggal || '', komponen: r.komponen || '', jumlahBaris: 0, penerimaan: 0, pengeluaran: 0 });
+            const x = peta.get(nama);
+            x.jumlahBaris += 1;
+            x.penerimaan += r.penerimaan || 0;
+            x.pengeluaran += r.pengeluaran || 0;
+        });
+        return [...peta.values()].sort((a, b) => nomorBkuUrut(a.noBukti) - nomorBkuUrut(b.noBukti));
+    }
+
+    window.openCekBukti = function() {
+        cekBuktiTidakDihitung = new Set();
+        renderCekBukti();
+    };
+
+    // Setiap kali sub-tab dibuka, tampilkan kondisi centang terakhir
+    document.querySelector('[data-bs-target="#sub-cek-bukti"]')?.addEventListener('shown.bs.tab', () => renderCekBukti());
+
+    window.renderCekBukti = function() {
+        const body = document.getElementById('cekBuktiBody');
+        if (!body) return;
+        const daftar = ringkasNoBuktiCek();
+        const dihitung = daftar.filter(x => !cekBuktiTidakDihitung.has(x.noBukti));
+        const tampil = cekBuktiTampil();
+        body.innerHTML = tampil.length ? tampil.map(x => {
+            const tidak = cekBuktiTidakDihitung.has(x.noBukti);
+            const alamat = String(buktiData[safeId(x.noBukti)]?.alamatArsip || '').trim();
+            return `<tr class="${tidak ? 'table-secondary text-muted' : ''}">
+                <td class="text-center"><input type="checkbox" class="form-check-input" ${tidak ? '' : 'checked'} data-nobukti="${esc(x.noBukti)}" onchange="toggleCekBukti(this)"></td>
+                <td><strong>${esc(x.noBukti)}</strong></td>
+                <td>${esc(x.tanggal || '-')}</td>
+                <td>${esc(x.komponen || '-')}</td>
+                <td class="text-center">${x.jumlahBaris}</td>
+                <td class="text-end">${formatRupiah(x.penerimaan)}</td>
+                <td class="text-end">${formatRupiah(x.pengeluaran)}</td>
+                <td>${alamat ? esc(alamat) : '<span class="text-muted">-</span>'}</td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="8" class="text-center text-muted py-4">${daftar.length ? 'Tidak ada No. Bukti pada filter ini' : 'Belum ada data BKU'}</td></tr>`;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('cekJumlahBukti', daftar.length);
+        set('cekJumlahDicentang', dihitung.length);
+        set('cekTotalPenerimaan', formatRupiah(dihitung.reduce((s, x) => s + x.penerimaan, 0)));
+        const totalKeluar = dihitung.reduce((s, x) => s + x.pengeluaran, 0);
+        set('cekTotalPengeluaran', formatRupiah(totalKeluar));
+        renderPerbandinganSaldoCek(totalKeluar);
+    };
+
+    // Membandingkan total pengeluaran yang dihitung dengan saldo awal dana BOS
+    function renderPerbandinganSaldoCek(totalKeluar) {
+        const box = document.getElementById('cekPerbandinganSaldo');
+        if (!box) return;
+        const saldo = Number(saldoAwalBos) || 0;
+        const selisih = saldo - totalKeluar;
+        const persen = saldo > 0 ? Math.round((totalKeluar / saldo) * 1000) / 10 : null;
+        let status, warna, ikon;
+        if (Math.abs(selisih) < 0.5) {
+            status = 'Pengeluaran <strong>sama dengan</strong> saldo awal dana BOS.';
+            warna = 'text-primary'; ikon = 'fa-circle-check';
+        } else if (selisih > 0) {
+            status = `Pengeluaran <strong>lebih kecil</strong> dari saldo awal. Sisa saldo: <strong>${formatRupiah(selisih)}</strong>.`;
+            warna = 'text-success'; ikon = 'fa-circle-arrow-down';
+        } else {
+            status = `Pengeluaran <strong>lebih besar</strong> dari saldo awal. Kelebihan: <strong>${formatRupiah(-selisih)}</strong>.`;
+            warna = 'text-danger'; ikon = 'fa-circle-exclamation';
+        }
+        box.innerHTML = `<div class="card-body small">
+            <div class="d-flex flex-wrap gap-4 mb-2">
+                <div>Saldo awal dana BOS: <strong>${formatRupiah(saldo)}</strong></div>
+                <div>Pengeluaran (dihitung): <strong>${formatRupiah(totalKeluar)}</strong></div>
+                <div>Pemakaian: <strong>${persen === null ? '-' : persen + '%'}</strong></div>
+            </div>
+            <div class="${warna}"><i class="fas ${ikon} me-1"></i>${status}</div>
+        </div>`;
+    }
+
+    // No. Bukti yang tampil sesuai filter (hanya untuk tampilan, tidak mengubah perhitungan)
+    function cekBuktiTampil() {
+        const status = document.getElementById('cekBuktiFilterStatus')?.value || 'all';
+        return ringkasNoBuktiCek().filter(x => {
+            const tidak = cekBuktiTidakDihitung.has(x.noBukti);
+            if (status === 'dicentang') return !tidak;
+            if (status === 'tidak') return tidak;
+            return true;
+        });
+    }
+
+    let cekBuktiAntrianSimpan = Promise.resolve();
+    function simpanCekBukti() {
+        cekBuktiAntrianSimpan = cekBuktiAntrianSimpan.then(async () => {
+            try {
+                const nilai = [...cekBuktiTidakDihitung];
+                const q = await getDocs(query(collection(db, "settings"), where("key", "==", "cekBuktiTidakDihitung")));
+                if (!q.empty) await updateDoc(doc(db, "settings", q.docs[0].id), { value: nilai });
+                else await addDoc(collection(db, "settings"), { key: "cekBuktiTidakDihitung", value: nilai });
+            } catch (error) {
+                console.error(error);
+                notify("Gagal menyimpan kondisi centang: " + error.message, 'danger');
+            }
+        });
+        return cekBuktiAntrianSimpan;
+    }
+
+    window.toggleCekBukti = function(el) {
+        if (el.checked) cekBuktiTidakDihitung.delete(el.dataset.nobukti);
+        else cekBuktiTidakDihitung.add(el.dataset.nobukti);
+        renderCekBukti();
+        simpanCekBukti();
+    };
+
+    window.cekBuktiCentangSemua = function(on) {
+        cekBuktiTampil().forEach(x => { if (on) cekBuktiTidakDihitung.delete(x.noBukti); else cekBuktiTidakDihitung.add(x.noBukti); });
+        renderCekBukti();
+        simpanCekBukti();
+    };
+
+    window.cekBuktiSetDefault = function() {
+        cekBuktiTidakDihitung = new Set();
+        renderCekBukti();
+        simpanCekBukti();
+    };
+
     // Opsi No. Bukti mengikuti bulan yang dipilih; pilihan lama tetap dipertahankan jika masih ada
     function fillNoBuktiSelect(select, rows) {
         if (!select) return;
@@ -3684,6 +4001,8 @@
         );
         renderPajakTable();
         renderRingkasanBukti('pajakRingkasanBukti', pajakBukti, filteredPajakData, r => r.jumlah, 'Total Pajak (PPN + PPh)');
+        renderMonitoringKuitansi();
+        renderCekBukti();
         updateFilterButtons();
     }
 
@@ -3744,6 +4063,13 @@
                 refreshKomponenList();
             }, onSnapshotError('Komponen pembiayaan'));
 
+            unsubscribeCekBukti = onSnapshot(query(collection(db, "settings"), where("key", "==", "cekBuktiTidakDihitung")), (snapshot) => {
+                if (snapshot.metadata && snapshot.metadata.hasPendingWrites) return;
+                const v = snapshot.empty ? [] : (snapshot.docs[0].data().value || []);
+                cekBuktiTidakDihitung = new Set(Array.isArray(v) ? v.map(String) : []);
+                renderCekBukti();
+            }, onSnapshotError('Cek No. Bukti'));
+
             unsubscribeLoginBg = onSnapshot(query(collection(db, "settings"), where("key", "==", "loginBackground")), (snapshot) => {
                 const v = snapshot.empty ? '' : (snapshot.docs[0].data().value || '');
                 cacheLoginBg(v);
@@ -3786,6 +4112,8 @@
                 buktiData = {};
                 snapshot.forEach(d => { buktiData[d.id] = d.data(); });
                 if (document.getElementById('receiptSelect')?.value) window.generateReceipt();
+                prefillAlamatArsip();
+                renderMonitoringKuitansi();
             }, onSnapshotError('Bukti'));
 
             unsubscribeKode = onSnapshot(collection(db, "kodeRekening"), (snapshot) => {
@@ -4239,6 +4567,7 @@ window.openEditModal = function(type, id) {
             input('PPh 23 (2%)', 'pph23', item.pph23 || 0, num);
     }
 
+    fieldsHtml += input('Alamat Arsip Kuitansi (berlaku untuk seluruh baris No. Bukti ini)', 'alamatArsip', buktiData[safeId(item.noBukti)]?.alamatArsip || '', 'type="text" maxlength="60"').replace('class="edit-field"', 'class="edit-field edit-full"');
     document.getElementById('editId').value = id;
     document.getElementById('editType').value = type;
     document.getElementById('editSubtitle').innerText = `No. Bukti ${item.noBukti || '-'} · ${item.tanggal || '-'}`;
@@ -4267,6 +4596,10 @@ window.saveEditData = async function(event) {
         formObj[key] = NUMERIC_FIELDS.includes(key) ? (parseFloat(value) || 0) : String(value).trim();
     });
 
+    // Alamat arsip disimpan di dokumen bukti, bukan di dokumen transaksi
+    const alamatArsipEdit = String(formObj.alamatArsip ?? '').trim().replace(/\s+/g, ' ');
+    delete formObj.alamatArsip;
+
     formObj.komponen = normalizeKomponen(formObj.komponen);
     if (formObj.komponen && !kodeKomponen(formObj.komponen)) {
         formObj.noKode = await tambahKomponenBaru(formObj.komponen);
@@ -4274,6 +4607,23 @@ window.saveEditData = async function(event) {
         formObj.noKode = kodeKomponen(formObj.komponen);
     }
     const transactionIdBaru = `${formObj.noBukti}|${formObj.noKode}`;
+    const itemAsal = [...bkuData, ...realisasiData, ...pajakData].find(r => r.id === id);
+    const alamatAsal = String(buktiData[safeId(itemAsal?.noBukti)]?.alamatArsip || '').trim();
+    const alamatUbah = alamatArsipEdit !== alamatAsal;
+    if (alamatUbah && alamatArsipEdit) {
+        const dipakai = cariAlamatDipakaiBukti(alamatArsipEdit, formObj.noBukti);
+        if (dipakai) {
+            notify(`Alamat arsip "${alamatArsipEdit}" sudah dipakai No. Bukti ${dipakai}. Satu kuitansi hanya boleh untuk satu No. Bukti.`, 'danger');
+            return;
+        }
+    }
+    if (alamatUbah && formObj.noBukti !== itemAsal?.noBukti) {
+        const alamatTujuan = String(buktiData[safeId(formObj.noBukti)]?.alamatArsip || '').trim();
+        if (alamatTujuan && alamatTujuan !== alamatArsipEdit) {
+            notify(`No. Bukti ${formObj.noBukti} sudah punya alamat arsip "${alamatTujuan}". Satu No. Bukti hanya boleh satu alamat.`, 'danger');
+            return;
+        }
+    }
     const tanggalLainEdit = bkuData.find(r => r.id !== id && String(r.noBukti || '').trim() === formObj.noBukti && r.tanggal !== formObj.tanggal);
     if (tanggalLainEdit) {
         const lanjut = await askConfirm({
@@ -4331,6 +4681,9 @@ window.saveEditData = async function(event) {
             pesan = 'Data Pajak berhasil diperbarui!';
         }
         await batch.commit();
+        if (alamatUbah) {
+            await setDoc(doc(db, "bukti", safeId(formObj.noBukti)), { noBukti: formObj.noBukti, alamatArsip: alamatArsipEdit, updatedAt: new Date().toISOString() }, { merge: true });
+        }
         notify(pesan);
         closeEditModal();
     } catch (error) {
@@ -4488,6 +4841,17 @@ window.deleteData = async function(type, id) {
         const noBukti = document.getElementById('noBukti').value.trim();
         const komponen = normalizeKomponen(document.getElementById('komponen').value);
         const uraian = document.getElementById('uraian').value.trim();
+        const alamatArsipBaru = String(document.getElementById('alamatArsipTransaksi')?.value || '').trim().replace(/\s+/g, ' ');
+        const alamatTersimpan = String(buktiData[safeId(noBukti)]?.alamatArsip || '').trim();
+        const alamatDipakai = cariAlamatDipakaiBukti(alamatArsipBaru, noBukti);
+        if (alamatArsipBaru && alamatDipakai) {
+            notify(`Alamat arsip "${alamatArsipBaru}" sudah dipakai No. Bukti ${alamatDipakai}. Satu kuitansi hanya boleh untuk satu No. Bukti.`, 'danger');
+            return;
+        }
+        if (alamatArsipBaru && alamatTersimpan && alamatArsipBaru !== alamatTersimpan) {
+            notify(`No. Bukti ${noBukti} sudah punya alamat arsip "${alamatTersimpan}". Satu No. Bukti hanya boleh satu alamat.`, 'danger');
+            return;
+        }
         const volume = parseFloat(document.getElementById('volume').value) || 1;
         const satuan = document.getElementById('satuan').value || "Unit";
         const hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value) || 0;
@@ -4541,6 +4905,10 @@ window.deleteData = async function(type, id) {
             batch.set(doc(db, "bku", docId), { ...baseData });
             batch.set(doc(db, "pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
             await batch.commit();
+            // Alamat arsip disimpan per No. Bukti (hanya jika diisi, supaya alamat lama tidak terhapus)
+            if (alamatArsipBaru) {
+                await setDoc(doc(db, "bukti", safeId(noBukti)), { noBukti, alamatArsip: alamatArsipBaru, updatedAt: new Date().toISOString() }, { merge: true });
+            }
 
             notify("Data berhasil disimpan!");
             document.getElementById('transaksiForm').reset();
@@ -5096,6 +5464,25 @@ window.uploadMultipleBukti = async function() {
     const input = document.getElementById('buktiUpload');
     const files = input.files;
     if (!files || files.length === 0) { notify("Silakan pilih file bukti terlebih dahulu!"); return; }
+    // Alamat arsip wajib diisi dan tidak boleh dipakai No. Bukti lain
+    const alamatArsip = String(buktiData[safeId(noBukti)]?.alamatArsip || '').trim();
+    if (!alamatArsip) {
+        notify(`Upload ditolak. Isi dulu Alamat Arsip Kuitansi untuk No. Bukti ${noBukti} di form input transaksi.`, 'danger');
+        input.value = '';
+        return;
+    }
+    const alamatDipakai = cariAlamatDipakaiBukti(alamatArsip, noBukti);
+    if (alamatDipakai) {
+        notify(`Upload ditolak. Alamat arsip "${alamatArsip}" sudah dipakai No. Bukti ${alamatDipakai}. Satu kuitansi hanya boleh untuk satu No. Bukti.`, 'danger');
+        input.value = '';
+        return;
+    }
+    const fileGanda = Array.from(files).map(f => ({ nama: f.name, bukti: cariFileDipakaiBukti(f.name, noBukti) })).filter(x => x.bukti);
+    if (fileGanda.length) {
+        notify(`Upload ditolak. Kuitansi yang sama sudah diupload pada No. Bukti lain: ${fileGanda.map(x => `${x.nama} (${x.bukti})`).join(', ')}`, 'danger');
+        input.value = '';
+        return;
+    }
 
     showLoading();
     try {
@@ -5144,7 +5531,7 @@ window.deleteSingleBukti = async function(noBukti, fileIndex) {
         if (buktiDoc.exists()) {
             const files = buktiDoc.data().files || [];
             files.splice(fileIndex, 1);
-            if (files.length === 0 && !buktiDoc.data().orientation) await deleteDoc(buktiRef);
+            if (files.length === 0 && !buktiDoc.data().orientation && !buktiDoc.data().alamatArsip) await deleteDoc(buktiRef);
             else await updateDoc(buktiRef, { files, updatedAt: new Date().toISOString() });
             notify("File bukti berhasil dihapus!");
             generateReceipt();
@@ -5219,7 +5606,7 @@ const MODE_LABEL = { full: 'Full Halaman', half: 'Setengah Halaman', same: 'Satu
             const orientation = field === 'orientation' ? val : (data.orientation ?? null);
             const displayMode = field === 'displayMode' ? val : (data.displayMode ?? null);
 
-            if (!files.length && !orientation && !displayMode) {
+            if (!files.length && !orientation && !displayMode && !data.alamatArsip) {
                 if (buktiDoc.exists()) await deleteDoc(buktiRef);
             } else {
                 await setDoc(buktiRef, { noBukti, files, orientation, displayMode, updatedAt: new Date().toISOString() }, { merge: true });
@@ -6223,6 +6610,21 @@ window.downloadTemplateGaji = function() {
         const match = /^BKU-(\d+)$/i.exec(String(nilai || '').trim());
         return match ? parseInt(match[1], 10) : 0;
     }
+    // Satu No. Bukti hanya boleh satu alamat arsip. Jika sudah ada, field terkunci dan terisi otomatis.
+    function prefillAlamatTransaksi() {
+        const el = document.getElementById('alamatArsipTransaksi');
+        if (!el) return;
+        const noBukti = document.getElementById('noBukti')?.value || '';
+        const tersimpan = noBukti ? String(buktiData[safeId(noBukti)]?.alamatArsip || '').trim() : '';
+        el.value = tersimpan;
+        el.readOnly = !!tersimpan;
+        el.classList.toggle('bg-light', !!tersimpan);
+        const hint = el.parentElement?.querySelector('.form-text');
+        if (hint) hint.textContent = tersimpan
+            ? 'Sudah ditetapkan untuk No. Bukti ini. Untuk mengubahnya, gunakan sub-menu Cetak Kuitansi.'
+            : 'Satu alamat untuk seluruh baris No. Bukti ini. Setelah disimpan, alamat akan terkunci untuk No. Bukti ini.';
+    }
+
     function refreshNoBukti() {
         const input = document.getElementById('noBukti');
         if (!input) return;
@@ -6238,6 +6640,7 @@ window.downloadTemplateGaji = function() {
         const nomor = `BKU-${String(n).padStart(3, '0')}`;
         const berubah = input.value !== nomor;
         input.value = nomor;
+        if (berubah) prefillAlamatTransaksi();
         kunciBarisSebelumnya(!!sama);
         if (sama && berubah) isiDariBarisSebelumnya();
     }
@@ -6321,6 +6724,7 @@ window.downloadTemplateGaji = function() {
     // Komponen tambahan dari database: [{ nama, kode }]. Sinkron lewat settings key "komponenPembiayaan".
     let komponenCustom = [];
     let unsubscribeKomponen = null;
+    let unsubscribeCekBukti = null;
 
     function normalizeKomponen(v) {
         const bersih = String(v || '').replace(/\s+/g, ' ').trim();
