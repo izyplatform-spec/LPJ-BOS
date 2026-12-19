@@ -2164,6 +2164,14 @@
                 <div id="periodePreview" class="fw-bold fs-5 mt-1"></div>
             </div>
             <hr class="my-4">
+            <h6 class="fw-bold mb-1"><i class="fas fa-table-list me-1"></i> Bulan Tanpa Transaksi</h6>
+            <p class="text-muted small mb-3">Centang hanya memengaruhi <strong>Cetak LPJ</strong>: bulan tanpa transaksi yang tidak dicentang dilewati, lalu tekan Simpan Periode &amp; Kas. Bulan yang punya transaksi selalu dicetak. Filter bulan di tab Output Transaksi tidak terpengaruh dan selalu memuat semua bulan.</p>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="periodeTampilPajak" checked>
+                <label class="form-check-label small" for="periodeTampilPajak">Tampilkan Rekap Pajak di cetak LPJ</label>
+            </div>
+            <div id="bulanKosongBox" class="table-responsive mb-2"></div>
+            <hr class="my-4">
             <h6 class="fw-bold mb-1"><i class="fas fa-coins me-1"></i> Keadaan Kas Akhir Periode</h6>
             <p class="text-muted small mb-3">Isi saldo kas pada akhir bulan periode. Selisih dihitung dari saldo BKU dikurangi jumlah kas, dan penjelasan selisih dicetak di bagian IV LPJ.</p>
             <div class="row g-3">
@@ -3597,18 +3605,35 @@
         updateDashboard(); 
     }
 
-    function getSortedMonthOptions() {
-        const map = new Map();
-        bkuData.forEach(item => {
-            if (!item.tanggal) return;
-            const d = parseTanggal(item.tanggal);
-            if (isNaN(d)) return;
-            const value = `${d.getMonth() + 1}-${d.getFullYear()}`;
-            if (!map.has(value)) {
-                map.set(value, { value, key: d.getFullYear() * 12 + d.getMonth(), text: d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) });
+    // Opsi bulan untuk filter output. Dengan includeEmpty, semua bulan dalam rentang transaksi
+    // dan Periode LPJ ikut dimunculkan, termasuk bulan tanpa transaksi (diberi keterangan).
+    function getSortedMonthOptions(includeEmpty = false) {
+        const keysDari = list => list
+            .map(item => (item.tanggal ? parseTanggal(item.tanggal) : null))
+            .filter(d => d && !isNaN(d))
+            .map(d => d.getFullYear() * 12 + d.getMonth());
+        const adaBku = new Set(keysDari(bkuData));
+        const adaSemua = new Set([...adaBku, ...keysDari(realisasiData), ...keysDari(pajakData)]);
+        let keys = [...adaBku];
+        if (includeEmpty) {
+            const semua = [...adaSemua];
+            if (periodeLpj) for (let m = periodeLpj.awal; m <= periodeLpj.akhir; m++) semua.push(periodeLpj.tahun * 12 + m - 1);
+            keys = [];
+            if (semua.length) {
+                const min = Math.min(...semua), max = Math.max(...semua);
+                for (let k = min; k <= max; k++) keys.push(k);
             }
+        }
+        return keys.sort((a, b) => a - b).map(k => {
+            const teks = new Date(Math.floor(k / 12), k % 12, 1)
+                .toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            const kosong = includeEmpty && !adaSemua.has(k);
+            return {
+                value: `${k % 12 + 1}-${Math.floor(k / 12)}`,
+                key: k,
+                text: kosong ? `${teks} (tanpa transaksi)` : teks
+            };
         });
-        return [...map.values()].sort((a, b) => a.key - b.key);
     }
 
     // Mengisi ulang opsi bulan TANPA menghilangkan pilihan yang sedang aktif
@@ -3621,9 +3646,12 @@
     }
 
     function populateBulanFilters() {
+        renderBulanKosongBox();
         const months = getSortedMonthOptions();
-        ['bkuFilterBulan', 'realisasiFilterBulan', 'pajakFilterBulan', 'massReceiptFilterBulan']
-            .forEach(id => fillMonthSelect(document.getElementById(id), months));
+        const monthsOutput = getSortedMonthOptions(true);
+        ['bkuFilterBulan', 'realisasiFilterBulan', 'pajakFilterBulan']
+            .forEach(id => fillMonthSelect(document.getElementById(id), monthsOutput));
+        fillMonthSelect(document.getElementById('massReceiptFilterBulan'), months);
     }
 
     function updateMassReceiptFilter() {
@@ -4178,6 +4206,7 @@
                 if (snapshot.empty) { periodeLpj = null; periodeDocId = null; }
                 else { periodeDocId = snapshot.docs[0].id; periodeLpj = snapshot.docs[0].data().value || null; }
                 loadPeriodeToForm();
+                populateBulanFilters();
             }, onSnapshotError('Periode LPJ'));
 
             updateSaldoFromData();
@@ -4343,7 +4372,9 @@
             warn = true;
         } else {
             html += `<br>${rows.length.toLocaleString('id-ID')} transaksi`;
-            if (rows.length === 0) {
+            if (rows.length === 0 && month !== 'all') {
+                html += `. <strong>Bulan ini tidak punya transaksi.</strong> Cetakan tetap dibuat dengan tabel kosong.`;
+            } else if (rows.length === 0) {
                 html += `. <strong>Tidak ada data pada rentang ini.</strong> Ubah filter bulan, atau sesuaikan di tab Periode &amp; Tahap LPJ.`;
                 warn = true;
             } else if (month === 'all' && !noBuktiCetak && periodeLpj && rows.length < data.length) {
@@ -5941,20 +5972,23 @@ window.downloadTemplateGaji = function() {
         summary.jumlahKasAkhir = kasTunai + kasBank;
 
         // Tabel pembukuan: tiga bulan terakhir
-        const dataPembukuan = monthsRange.map(({ bulan, tahun }, i) => {
+        const tanpaCetakBku = new Set(periode.tanpaCetakBku || []);
+        const tanpaCetakPajak = new Set(periode.tanpaCetakPajak || []);
+        const dataPembukuan = monthsRange.map(({ bulan, tahun }) => {
             const dataBulan = getDataByMonthAndYear(bulan, tahun);
             const saldoAwal = getSaldoAwalUntukBulanDanTahun(bulan, tahun);
             const penambahan = dataBulan.reduce((sum, item) => sum + (item.penerimaan || 0), 0);
             const pengurangan = dataBulan.reduce((sum, item) => sum + (item.pengeluaran || 0), 0);
             return {
-                no: i + 1,
+                bulan,
+                adaData: dataBulan.length > 0,
                 label: tahun === tahunLaporan ? monthNames[bulan - 1] : `${monthNames[bulan - 1]} ${tahun}`,
                 saldoAwal,
                 penambahan,
                 pengurangan,
                 saldoAkhir: saldoAwal + penambahan - pengurangan
             };
-        });
+        }).filter(r => r.adaData || !tanpaCetakBku.has(r.bulan)).map((r, i) => ({ ...r, no: i + 1 }));
         const totalPenambahan = dataPembukuan.reduce((s, r) => s + r.penambahan, 0);
         const totalPengurangan = dataPembukuan.reduce((s, r) => s + r.pengurangan, 0);
 
@@ -5994,7 +6028,30 @@ window.downloadTemplateGaji = function() {
                 <td class="r">${rp(r.penambahan)}</td>
                 <td class="r">${rp(r.pengurangan)}</td>
                 <td class="r">${rp(r.saldoAkhir)}</td>
+            </tr>`).join('');
+
+        // Rekap pajak per bulan dalam periode; bulan tanpa transaksi mengikuti pilihan cetak
+        const dataPajakRekap = monthsRange.map(({ bulan, tahun }) => {
+            const rows = pajakData.filter(item => {
+                if (!item.tanggal) return false;
+                const d = parseTanggal(item.tanggal);
+                return !isNaN(d) && (d.getMonth() + 1) === bulan && d.getFullYear() === tahun;
+            });
+            const sum = k => rows.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+            return { bulan, label: monthNames[bulan - 1], adaData: rows.length > 0, ppn: sum('ppn'), pph21: sum('pph21'), pph22: sum('pph22'), pph23: sum('pph23'), jumlah: sum('jumlah') };
+        }).filter(r => r.adaData || !tanpaCetakPajak.has(r.bulan)).map((r, i) => ({ ...r, no: i + 1 }));
+        const totalPajak = k => dataPajakRekap.reduce((s, r) => s + r[k], 0);
+        const tampilRekapPajak = periode.tampilRekapPajak !== false;
+        const pajakRekapRows = dataPajakRekap.map(r => `
+            <tr>
                 <td class="nb"></td>
+                <td class="c">${r.no}</td>
+                <td>${esc(r.label)}</td>
+                <td class="r">${rp(r.ppn)}</td>
+                <td class="r">${rp(r.pph21)}</td>
+                <td class="r">${rp(r.pph22)}</td>
+                <td class="r">${rp(r.pph23)}</td>
+                <td class="r">${rp(r.jumlah)}</td>
             </tr>`).join('');
 
         const ttdKepala = ttdData.kepalaTtd ? `<img src="${ttdData.kepalaTtd}" class="ttd">` : '';
@@ -6016,10 +6073,10 @@ window.downloadTemplateGaji = function() {
                 td, th { padding: 2px 4px; vertical-align: middle; }
                 .nb { border: none !important; }
                 .c { text-align: center; }
-                .r { text-align: right; }
+                .r { text-align: right !important; font-variant-numeric: tabular-nums; }
                 .b { font-weight: bold; }
                 table.grid th, table.grid td { border: 1px solid #000; }
-                table.grid th { font-weight: bold; text-align: center; background: #fff; }
+                table.grid th { font-weight: bold; text-align: center !important; background: #fff; }
                 .sub th, .sub td { font-size: 9px; font-weight: normal; text-align: center; padding: 1px 4px; }
 
                 /* Kop: Form | Judul | Tahun */
@@ -6089,11 +6146,11 @@ window.downloadTemplateGaji = function() {
                     <colgroup>
                         <col style="width:4%"><col style="width:6%"><col style="width:27%">
                         <col style="width:14%"><col style="width:14%"><col style="width:14%">
-                        <col style="width:16%"><col style="width:5%">
+                        <col style="width:21%">
                     </colgroup>
-                    <tr class="nb-row"><td class="nb b">I.</td><td class="nb" colspan="7">Keadaan pembukuan bulan pelaporan dengan saldo akhir BKU sebesar ${rp(saldoAkhirBKU)}</td></tr>
-                    <tr><td class="nb"></td><th>No</th><th>Jenis Buku Umum</th><th>Saldo Awal</th><th>Penambahan</th><th>Pengurangan</th><th>Saldo Akhir</th><td class="nb"></td></tr>
-                    <tr class="sub"><td class="nb"></td><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><td class="nb"></td></tr>
+                    <tr class="nb-row"><td class="nb b">I.</td><td class="nb" colspan="6">Keadaan pembukuan bulan pelaporan dengan saldo akhir BKU sebesar ${rp(saldoAkhirBKU)}</td></tr>
+                    <tr><td class="nb"></td><th>No</th><th>Jenis Buku Umum</th><th>Saldo Awal</th><th>Penambahan</th><th>Pengurangan</th><th>Saldo Akhir</th></tr>
+                    <tr class="sub"><td class="nb"></td><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th></tr>
                     ${pembukuanRows}
                     <tr class="tot">
                         <td class="nb"></td>
@@ -6101,10 +6158,30 @@ window.downloadTemplateGaji = function() {
                         <td class="r" style="border:1px solid #000"></td>
                         <td class="r" style="border:1px solid #000">${rp(totalPenambahan)}</td>
                         <td class="r" style="border:1px solid #000">${rp(totalPengurangan)}</td>
-                        <td class="r" style="border:1px solid #000">${rp(dataPembukuan.length ? dataPembukuan[dataPembukuan.length - 1].saldoAkhir : 0)}</td>
-                        <td class="nb"></td>
+                        <td class="r" style="border:1px solid #000">${rp(saldoAkhirBKU)}</td>
                     </tr>
                 </table>
+
+                <!-- REKAP PAJAK PER BULAN -->
+                ${tampilRekapPajak ? `<table class="sec grid">
+                    <colgroup>
+                        <col style="width:4%"><col style="width:6%"><col style="width:20%">
+                        <col style="width:13%"><col style="width:13%"><col style="width:13%">
+                        <col style="width:13%"><col style="width:18%">
+                    </colgroup>
+                    <tr><td class="nb"></td><td class="nb b" colspan="7">Rekap Pajak (PPN dan PPh) per Bulan</td></tr>
+                    <tr><td class="nb"></td><th>No</th><th>Bulan</th><th>PPN</th><th>PPh 21</th><th>PPh 22</th><th>PPh 23</th><th>Jumlah</th></tr>
+                    ${pajakRekapRows || '<tr><td class="nb"></td><td colspan="7" class="c">Tidak ada bulan yang dicetak</td></tr>'}
+                    <tr class="tot">
+                        <td class="nb"></td>
+                        <td class="r" colspan="2" style="border:1px solid #000">Jumlah</td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPajak('ppn'))}</td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPajak('pph21'))}</td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPajak('pph22'))}</td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPajak('pph23'))}</td>
+                        <td class="r" style="border:1px solid #000">${rp(totalPajak('jumlah'))}</td>
+                    </tr>
+                </table>` : ''}
 
                 <!-- II. KAS -->
                 <table class="sec">
@@ -6698,12 +6775,49 @@ window.downloadTemplateGaji = function() {
         } else {
             updatePeriodePreview();
         }
+        const tampilPajakEl = document.getElementById('periodeTampilPajak');
+        if (tampilPajakEl) tampilPajakEl.checked = p.tampilRekapPajak !== false;
+        renderBulanKosongBox(true);
     }
 
     ['periodeTahun', 'periodeAwal', 'periodeAkhir', 'periodeTahap'].forEach(id => {
-        document.getElementById(id)?.addEventListener('input', updatePeriodePreview);
-        document.getElementById(id)?.addEventListener('change', updatePeriodePreview);
+        document.getElementById(id)?.addEventListener('input', () => { updatePeriodePreview(); renderBulanKosongBox(); });
+        document.getElementById(id)?.addEventListener('change', () => { updatePeriodePreview(); renderBulanKosongBox(); });
     });
+
+    // Daftar bulan dalam periode: pilih cetak atau tidak untuk bulan tanpa transaksi (Pembukuan dan Rekap Pajak)
+    function renderBulanKosongBox(reset = false) {
+        const box = document.getElementById('bulanKosongBox');
+        if (!box) return;
+        const tahun = parseInt(document.getElementById('periodeTahun')?.value, 10);
+        const awal = parseInt(document.getElementById('periodeAwal')?.value, 10);
+        const akhir = parseInt(document.getElementById('periodeAkhir')?.value, 10);
+        if (!tahun || !awal || !akhir || awal > akhir) {
+            box.innerHTML = '<span class="text-muted small">Isi periode dengan benar terlebih dahulu.</span>';
+            return;
+        }
+        // Pilihan yang sudah diubah di layar dipertahankan, kecuali saat form dimuat ulang dari database
+        const pilihanLayar = {};
+        if (!reset) box.querySelectorAll('input[type="checkbox"]').forEach(cb => { pilihanLayar[cb.dataset.sec + cb.dataset.bulan] = cb.checked; });
+        const tanpaBku = new Set(periodeLpj?.tanpaCetakBku || []);
+        const tanpaPajak = new Set(periodeLpj?.tanpaCetakPajak || []);
+        const adaData = (list, m) => list.some(item => {
+            if (!item.tanggal) return false;
+            const d = parseTanggal(item.tanggal);
+            return !isNaN(d) && (d.getMonth() + 1) === m && d.getFullYear() === tahun;
+        });
+        const kolom = (list, sec, m, tanpa) => {
+            if (adaData(list, m)) return '<span class="small text-muted">Ada transaksi, selalu dicetak</span>';
+            const key = sec + m;
+            const cetak = key in pilihanLayar ? pilihanLayar[key] : !tanpa.has(m);
+            return `<input type="checkbox" class="form-check-input me-1" data-sec="${sec}" data-bulan="${m}" ${cetak ? 'checked' : ''}> <span class="small">Cetak di LPJ</span>`;
+        };
+        let rows = '';
+        for (let m = awal; m <= akhir; m++) {
+            rows += `<tr><td>${NAMA_BULAN[m - 1]} ${tahun}</td><td class="text-center">${kolom(bkuData, 'bku', m, tanpaBku)}</td><td class="text-center">${kolom(pajakData, 'pajak', m, tanpaPajak)}</td></tr>`;
+        }
+        box.innerHTML = `<table class="table table-sm align-middle mb-0"><thead><tr><th>Bulan</th><th class="text-center">Pembukuan (BKU)</th><th class="text-center">Rekap Pajak</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
 
     window.simpanPeriode = async function() {
         const tahun = parseInt(document.getElementById('periodeTahun').value, 10);
@@ -6717,7 +6831,14 @@ window.downloadTemplateGaji = function() {
         const kasTunai = Math.max(0, Number(document.getElementById('periodeKasTunai')?.value) || 0);
         const kasBank = Math.max(0, Number(document.getElementById('periodeKasBank')?.value) || 0);
         const penjelasan = (document.getElementById('periodePenjelasan')?.value || '').trim();
-        const value = { tahun, awal, akhir, tahap, kasTunai, kasBank, penjelasan };
+        // Bulan yang tidak dicentang (dan tidak punya transaksi) tidak dicetak
+        const tanpaCetakBku = [], tanpaCetakPajak = [];
+        document.querySelectorAll('#bulanKosongBox input[type="checkbox"]').forEach(cb => {
+            if (cb.checked) return;
+            (cb.dataset.sec === 'bku' ? tanpaCetakBku : tanpaCetakPajak).push(parseInt(cb.dataset.bulan, 10));
+        });
+        const tampilRekapPajak = document.getElementById('periodeTampilPajak')?.checked !== false;
+        const value = { tahun, awal, akhir, tahap, kasTunai, kasBank, penjelasan, tanpaCetakBku, tanpaCetakPajak, tampilRekapPajak };
         showLoading();
         try {
             if (periodeDocId) await updateDoc(doc(db, 'settings', periodeDocId), { value });
@@ -6727,6 +6848,7 @@ window.downloadTemplateGaji = function() {
             }
             periodeLpj = value;
             loadPeriodeToForm();
+            populateBulanFilters();
             notify(`Periode cetak disimpan: ${formatRentangPeriode(value)}`);
         } catch (error) {
             notify('Gagal menyimpan periode: ' + error.message, 'danger');
