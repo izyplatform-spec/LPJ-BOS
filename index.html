@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <meta name="theme-color" content="#008069">
-    <title>LPJ BOS - Sistem Informasi Keuangan Pondok Pesantren</title>
+    <title>LPJ BOS - Sistem Informasi Keuangan BOS</title>
     <!-- Favicon: bawaan (gedung sekolah), otomatis diganti logo yang diupload -->
     <script>
         (function () {
@@ -1842,6 +1842,31 @@
     .edit-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
     .edit-footer { flex-shrink: 0; }
     </style>
+    <style>
+        /* Susunan tombol header: pemisah, grup ekspor, dan item Keluar di menu Akun */
+        .nav-actions { flex-wrap: nowrap; }
+        .nav-actions .nav-sep { width: 1px; height: 26px; background: rgba(255,255,255,.25); margin: 0 .2rem; align-self: center; }
+        .nav-actions .dropdown-header { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6b7f8f; padding: .4rem .75rem .2rem; }
+        .nav-actions .dropdown-divider { margin: .35rem .25rem; }
+        .nav-actions .dropdown-item-keluar { color: #b91c1c; }
+        .nav-actions .dropdown-item-keluar i { color: #b91c1c !important; }
+        [data-bs-theme="dark"] .nav-actions .dropdown-header { color: #9fb3c3; }
+        @media (max-width: 991.98px) { .nav-actions .nav-sep { display: none; } }
+
+        /* Satu baris di layar lebar: kontainer tidak boleh membungkus, nama aplikasi dipotong bila sempit */
+        @media (min-width: 769px) {
+            .navbar > .container { flex-wrap: nowrap !important; gap: .75rem; }
+            .navbar > .container > .d-flex:first-child { flex: 1 1 auto; min-width: 0; }
+            .navbar-brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+            .nav-actions { flex-wrap: nowrap !important; flex-shrink: 0; width: auto; }
+            .nav-actions .lbl { font-weight: inherit; }
+        }
+        /* Layar menengah: tombol tampil sebagai ikon saja agar muat satu baris */
+        @media (min-width: 769px) and (max-width: 1399.98px) {
+            .nav-actions .lbl { display: none; }
+            .nav-actions .btn { padding: .42rem .6rem; }
+        }
+    </style>
 </head>
 <body>
 
@@ -1871,18 +1896,21 @@
         <div class="logo">
             <button type="button" onclick="toggleTheme()" class="btn btn-sm btn-outline-secondary theme-login-btn" title="Ganti mode terang/gelap" aria-label="Ganti mode terang atau gelap"><i class="fas fa-moon"></i></button>
             <span id="loginLogo"><i class="fas fa-school"></i></span>
-            <script>
-                (function () {
-                    try {
-                        var b64 = localStorage.getItem('lpjLogoBase64');
-                        if (b64) document.getElementById('loginLogo').innerHTML = '<img class="login-logo-img" alt="Logo" src="' + b64 + '">';
-                    } catch (e) {}
-                })();
-            </script>
             <h2>LPJ BOS</h2>
-            <p>Sistem Informasi Keuangan Pondok Pesantren</p>
+            <p>Sistem Informasi Keuangan BOS</p>
         </div>
-        <form id="loginForm">
+        <div id="stepJenjang">
+            <p class="fw-bold text-center mb-3">Pilih jenjang yang akan dibuka</p>
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-outline-primary btn-lg" onclick="window.pilihJenjangLogin('smp')"><i class="fas fa-school me-2"></i>SMP</button>
+                <button type="button" class="btn btn-outline-primary btn-lg" onclick="window.pilihJenjangLogin('sma')"><i class="fas fa-school me-2"></i>SMA</button>
+            </div>
+        </div>
+        <form id="loginForm" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-primary fs-6" id="jenjangPilihanLabel">SMP</span>
+                <button type="button" class="btn btn-link btn-sm p-0" onclick="window.kembaliPilihJenjang()">Ganti jenjang</button>
+            </div>
             <div class="mb-3">
                 <label class="form-label fw-bold"><i class="fas fa-envelope me-2"></i>Email</label>
                 <input type="email" id="loginEmail" class="form-control" placeholder="admin@pondok.com" required>
@@ -1890,6 +1918,9 @@
             <div class="mb-3">
                 <label class="form-label fw-bold"><i class="fas fa-lock me-2"></i>Password</label>
                 <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+            </div>
+            <div class="text-end mb-2">
+                <button type="button" class="btn btn-link btn-sm p-0" onclick="window.lupaPassword()">Lupa password?</button>
             </div>
             <div id="loginError" class="login-error">
                 <i class="fas fa-exclamation-circle me-1"></i> <span id="errorMessage">Email atau password salah</span>
@@ -1988,29 +2019,48 @@
                 <input type="file" id="logoInput" accept="image/*" style="display: none;" onchange="uploadLogo()">
             </label>
             <span class="navbar-brand mb-0 ms-3">Sistem LPJ BOS - PPS. IBNUL JAUZY</span>
+            <span id="badgeJenjangAktif" class="badge bg-warning text-dark ms-2" style="display: none; font-size: .85rem;"></span>
         </div>
         <button id="navMenuBtn" class="btn btn-outline-light nav-menu-btn" type="button" aria-label="Menu aksi" aria-expanded="false" aria-controls="navActions" title="Menu aksi"><i class="fas fa-ellipsis-vertical"></i></button>
         <div class="nav-actions" id="navActions">
-            <button id="fullscreenBtn" class="btn btn-outline-light" type="button" title="Layar penuh" aria-label="Layar penuh"><i class="fas fa-expand"></i></button>
-            <button id="themeToggleBtn" class="btn btn-outline-light" type="button" onclick="toggleTheme()" title="Ganti mode terang/gelap" aria-label="Ganti mode terang atau gelap"><i class="fas fa-moon"></i></button>
-            <button class="btn btn-light" onclick="showLPJPortal()"><i class="fas fa-print"></i> Cetak LPJ</button>
+            <div class="d-flex align-items-center gap-1">
+                <button id="fullscreenBtn" class="btn btn-outline-light" type="button" title="Layar penuh" aria-label="Layar penuh"><i class="fas fa-expand"></i></button>
+                <button id="themeToggleBtn" class="btn btn-outline-light" type="button" onclick="toggleTheme()" title="Ganti mode terang/gelap" aria-label="Ganti mode terang atau gelap"><i class="fas fa-moon"></i></button>
+            </div>
+            <span class="nav-sep" aria-hidden="true"></span>
+            <button class="btn btn-light" onclick="showLPJPortal()" title="Cetak LPJ"><i class="fas fa-print"></i> <b class="lbl">Cetak LPJ</b></button>
             <div class="dropdown">
-                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-excel"></i> Export Excel</button>
+                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ekspor Excel dan PDF"><i class="fas fa-file-export"></i> <b class="lbl">Ekspor</b></button>
                 <ul class="dropdown-menu dropdown-menu-end">
+                    <li><h6 class="dropdown-header">Excel</h6></li>
                     <li><button class="dropdown-item" onclick="exportToExcel('bkuTable', 'BKU')"><i class="fas fa-book"></i> Buku Kas Umum (BKU)</button></li>
                     <li><button class="dropdown-item" onclick="exportToExcel('realisasiTable', 'Realisasi')"><i class="fas fa-chart-pie"></i> Realisasi BOS</button></li>
                     <li><button class="dropdown-item" onclick="exportToExcel('pajakTable', 'Pajak')"><i class="fas fa-receipt"></i> Buku Pembantu Pajak</button></li>
-                </ul>
-            </div>
-            <div class="dropdown">
-                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-pdf"></i> Export PDF</button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><hr class="dropdown-divider"></li>
+                    <li><h6 class="dropdown-header">PDF</h6></li>
                     <li><button class="dropdown-item" onclick="exportToPdf('bkuTable', 'BKU', 'Buku Kas Umum (BKU)')"><i class="fas fa-book"></i> Buku Kas Umum (BKU)</button></li>
                     <li><button class="dropdown-item" onclick="exportToPdf('realisasiTable', 'Realisasi', 'Realisasi BOS')"><i class="fas fa-chart-pie"></i> Realisasi BOS</button></li>
                     <li><button class="dropdown-item" onclick="exportToPdf('pajakTable', 'Pajak', 'Buku Pembantu Pajak')"><i class="fas fa-receipt"></i> Buku Pembantu Pajak</button></li>
                 </ul>
             </div>
-            <button class="btn btn-outline-light nav-logout" onclick="logoutAdmin()" title="Keluar dari aplikasi"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+            <button class="btn btn-outline-light" onclick="window.jalankanPemeriksaan()" title="Periksa konsistensi data BKU, realisasi, dan pajak"><i class="fas fa-clipboard-check"></i> <b class="lbl">Pemeriksaan</b></button>
+            <div class="dropdown">
+                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Backup dan pemulihan data"><i class="fas fa-database"></i> <b class="lbl">Backup</b></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button class="dropdown-item" onclick="window.unduhBackup()"><i class="fas fa-download"></i> Unduh backup</button></li>
+                    <li><button class="dropdown-item" onclick="document.getElementById('restoreInput').click()"><i class="fas fa-upload"></i> Pulihkan dari file</button></li>
+                </ul>
+                <input type="file" id="restoreInput" accept="application/json,.json" style="display: none;" onchange="window.prosesPulihkan(this)">
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Akun: ganti password dan email, keluar"><i class="fas fa-user-cog"></i> <b class="lbl">Akun</b></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button class="dropdown-item" onclick="window.bukaGantiPassword()"><i class="fas fa-key"></i> Ganti password</button></li>
+                    <li><button class="dropdown-item" onclick="window.bukaGantiEmail()"><i class="fas fa-envelope"></i> Ganti email</button></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><button class="dropdown-item dropdown-item-keluar" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Keluar</button></li>
+                </ul>
+            </div>
         </div>
     </div>
 </nav>
@@ -2257,6 +2307,7 @@
                         <!-- PONDOK PESANTREN -->
                         <div class="tab-pane fade" id="sub-ttd-pondok">
                             <div class="row mb-3">
+                                <div class="col-md-6"><label>Jenis Lembaga</label><select id="jenjang" class="form-select"><option value="pesantren">Pondok Pesantren</option><option value="smp">SMP</option><option value="sma">SMA</option></select></div>
                                 <div class="col-md-6"><label>Nama Lembaga</label><input type="text" id="pondokNama" class="form-control" placeholder="PPS. Ibnul Jauzy" required></div>
                                 <div class="col-md-6"><label>Desa / Kecamatan</label><input type="text" id="alamatDesa" class="form-control" placeholder="Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai" required></div>
                                 <div class="col-md-4 mt-3"><label>Kabupaten</label><input type="text" id="kabupaten" class="form-control" placeholder="Langkat" required></div>
@@ -2897,7 +2948,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, orderBy, where, Timestamp, setDoc, onSnapshot, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     
     // ==================== NOTIFIKASI & KONFIRMASI ====================
     const NOTIFY_META = {
@@ -2989,6 +3040,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
+    // Semua data LPJ disimpan di bawah data/{uid}, sehingga tiap akun hanya mengakses datanya sendiri
+    const uidAkun = () => auth.currentUser.uid;
+    const colRef = (nama) => collection(db, 'data', uidAkun(), nama);
+    const docRef = (nama, id) => doc(db, 'data', uidAkun(), nama, id);
+    // Akun pemilik data lama (sebelum pemisahan per akun). Isi dengan email akun SMP.
+    const EMAIL_PEMILIK_DATA_LAMA = '';   // migrasi sudah selesai; dikosongkan agar tidak berjalan lagi
+    const KOLEKSI_DATA_LAMA = ['bku', 'realisasi', 'pajak', 'bukti', 'kodeRekening', 'ttd', 'settings'];
     // Login hanya bertahan selama tab/browser terbuka; tutup browser = wajib login ulang
     try {
         await setPersistence(auth, browserSessionPersistence);
@@ -3007,11 +3065,45 @@
     let filteredBkuData = [];
     let filteredRealisasiData = [];
     let filteredPajakData = [];
+    let jenjangAktif = null;          // jenjang akun yang sedang login (dari data/{uid}/meta/profil)
+    let jenjangPilihanLogin = null;   // jenjang yang dipilih di halaman login
+    // ==================== JENIS LEMBAGA ====================
+    // Teks cetakan per jenis lembaga. Nama kementerian dan unit SMP/SMA perlu dicek ke nomenklatur resmi.
+    const JENIS_LEMBAGA = {
+        pesantren: {
+            namaJenis: 'Pondok Pesantren',
+            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS PESANTREN',
+            kementerian: 'Kementerian Agama',
+            unitOrganisasi: 'Ditjen Pendidikan Islam',
+            danaLabel: 'Dana BOS pesantren yang diterima',
+            bendaharaLabel: 'Bendahara BOS Pondok'
+        },
+        smp: {
+            namaJenis: 'SMP',
+            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS SMP',
+            kementerian: 'Kementerian Pendidikan Dasar dan Menengah',
+            unitOrganisasi: 'Ditjen Pendidikan Dasar dan Menengah',
+            danaLabel: 'Dana BOS SMP yang diterima',
+            bendaharaLabel: 'Bendahara BOS SMP'
+        },
+        sma: {
+            namaJenis: 'SMA',
+            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS SMA',
+            kementerian: 'Kementerian Pendidikan Dasar dan Menengah',
+            unitOrganisasi: 'Ditjen Pendidikan Dasar dan Menengah',
+            danaLabel: 'Dana BOS SMA yang diterima',
+            bendaharaLabel: 'Bendahara BOS SMA'
+        }
+    };
+    function jenisAktif() { const j = jenjangAktif || ttdData?.jenjang; return JENIS_LEMBAGA[j] ? j : 'pesantren'; }
+    function teksJenis() { return JENIS_LEMBAGA[jenisAktif()]; }
+    function applyJenisLembaga() { document.title = `LPJ BOS - ${teksJenis().namaJenis} - Sistem Informasi Keuangan BOS`; }
+
     let ttdData = {
         kepalaNama: '', kepalaNik: '', kepalaHp: '', kepalaTtd: '',
         bendaharaNama: '', bendaharaNik: '', bendaharaHp: '', bendaharaTtd: '',
         pondokNama: '', alamatDesa: '', kabupaten: '', provinsi: '', 
-        pondokTelp: ''
+        pondokTelp: '', jenjang: 'pesantren'
     };
     let unsubscribeBku = null;
     let unsubscribeRealisasi = null;
@@ -3687,6 +3779,8 @@
         document.getElementById('kabupaten').value = ttdData.kabupaten || '';
         document.getElementById('provinsi').value = ttdData.provinsi || '';
         document.getElementById('pondokTelp').value = ttdData.pondokTelp || '';
+        document.getElementById('jenjang').value = jenisAktif();
+        applyJenisLembaga();
         renderTtdPreview('kepala');
         renderTtdPreview('bendahara');
     }
@@ -3907,9 +4001,9 @@
         cekBuktiAntrianSimpan = cekBuktiAntrianSimpan.then(async () => {
             try {
                 const nilai = [...cekBuktiTidakDihitung];
-                const q = await getDocs(query(collection(db, "settings"), where("key", "==", "cekBuktiTidakDihitung")));
-                if (!q.empty) await updateDoc(doc(db, "settings", q.docs[0].id), { value: nilai });
-                else await addDoc(collection(db, "settings"), { key: "cekBuktiTidakDihitung", value: nilai });
+                const q = await getDocs(query(colRef("settings"), where("key", "==", "cekBuktiTidakDihitung")));
+                if (!q.empty) await updateDoc(docRef("settings", q.docs[0].id), { value: nilai });
+                else await addDoc(colRef("settings"), { key: "cekBuktiTidakDihitung", value: nilai });
             } catch (error) {
                 console.error(error);
                 notify("Gagal menyimpan kondisi centang: " + error.message, 'danger');
@@ -3957,13 +4051,13 @@
             const daftarHapus = [['bku', bku], ['realisasi', realisasi], ['pajak', pajak]];
             for (const [koleksi, list] of daftarHapus) {
                 for (const r of list) {
-                    batch.delete(doc(db, koleksi, r.id));
+                    batch.delete(docRef(koleksi, r.id));
                     n++;
                     if (n >= 450) await commit();
                 }
             }
             if (bukti) {
-                batch.delete(doc(db, 'bukti', safeId(noBukti)));
+                batch.delete(docRef("bukti", safeId(noBukti)));
                 n++;
             }
             await commit();
@@ -4096,13 +4190,13 @@
 
         try {
             startPrintSettingsSync();
-            const saldoDoc = await getDocs(query(collection(db, "settings"), where("key", "==", "saldoAwal")));
+            const saldoDoc = await getDocs(query(colRef("settings"), where("key", "==", "saldoAwal")));
             if (!saldoDoc.empty) {
                 saldoAwalBos = Number(saldoDoc.docs[0].data().value) || 0;
                 document.getElementById('saldoAwal').value = saldoAwalBos;
             }
 
-            unsubscribeBku = onSnapshot(query(collection(db, "bku"), orderBy("tanggal", "asc")), (snapshot) => {
+            unsubscribeBku = onSnapshot(query(colRef("bku"), orderBy("tanggal", "asc")), (snapshot) => {
                 bkuData = sortDataByDateAndNoBukti(mapDocs(snapshot));
                 updateSaldoFromData();
                 populateBulanFilters();
@@ -4112,21 +4206,21 @@
                 renderPemeriksaan();
             }, onSnapshotError('BKU'));
 
-            unsubscribeRealisasi = onSnapshot(collection(db, "realisasi"), (snapshot) => {
+            unsubscribeRealisasi = onSnapshot(colRef("realisasi"), (snapshot) => {
                 realisasiData = sortDataByDateAndNoBukti(mapDocs(snapshot));
                 applyCurrentFilters();
                 renderPemeriksaan();
             refreshNoBukti();
             }, onSnapshotError('Realisasi'));
 
-            unsubscribePajak = onSnapshot(collection(db, "pajak"), (snapshot) => {
+            unsubscribePajak = onSnapshot(colRef("pajak"), (snapshot) => {
                 pajakData = sortDataByDateAndNoBukti(mapDocs(snapshot));
                 applyCurrentFilters();
                 renderPemeriksaan();
             refreshNoBukti();
             }, onSnapshotError('Pajak'));
 
-            unsubscribeTtd = onSnapshot(collection(db, "ttd"), (snapshot) => {
+            unsubscribeTtd = onSnapshot(colRef("ttd"), (snapshot) => {
                 if (!snapshot.empty) {
                     const ttdDoc = snapshot.docs[0];
                     ttdDocId = ttdDoc.id;
@@ -4136,29 +4230,30 @@
                 }
             }, onSnapshotError('Tanda Tangan'));
 
-            unsubscribeKomponen = onSnapshot(query(collection(db, "settings"), where("key", "==", "komponenPembiayaan")), (snapshot) => {
+            unsubscribeKomponen = onSnapshot(query(colRef("settings"), where("key", "==", "komponenPembiayaan")), (snapshot) => {
                 const v = snapshot.empty ? [] : (snapshot.docs[0].data().value || []);
                 komponenCustom = (Array.isArray(v) ? v : []).filter(k => k && typeof k.nama === 'string' && typeof k.kode === 'string');
                 refreshKomponenList();
             }, onSnapshotError('Komponen pembiayaan'));
 
-            unsubscribeCekBukti = onSnapshot(query(collection(db, "settings"), where("key", "==", "cekBuktiTidakDihitung")), (snapshot) => {
+            unsubscribeCekBukti = onSnapshot(query(colRef("settings"), where("key", "==", "cekBuktiTidakDihitung")), (snapshot) => {
                 if (snapshot.metadata && snapshot.metadata.hasPendingWrites) return;
                 const v = snapshot.empty ? [] : (snapshot.docs[0].data().value || []);
                 cekBuktiTidakDihitung = new Set(Array.isArray(v) ? v.map(String) : []);
                 renderCekBukti();
             }, onSnapshotError('Cek No. Bukti'));
 
-            unsubscribeLoginBg = onSnapshot(query(collection(db, "settings"), where("key", "==", "loginBackground")), (snapshot) => {
+            unsubscribeLoginBg = onSnapshot(query(colRef("settings"), where("key", "==", "loginBackground")), (snapshot) => {
                 const v = snapshot.empty ? '' : (snapshot.docs[0].data().value || '');
                 cacheLoginBg(v);
                 setLoginBackground(v);
                 renderLoginBgPreview(v);
             }, onSnapshotError('Background login'));
 
-            unsubscribeLogo = onSnapshot(query(collection(db, "settings"), where("key", "==", "logo")), (snapshot) => {
+            unsubscribeLogo = onSnapshot(query(colRef("settings"), where("key", "==", "logo")), (snapshot) => {
                 const logoBase64 = snapshot.empty ? '' : (snapshot.docs[0].data().value || '');
                 currentLogoBase64 = logoBase64;
+                if (!snapshot.metadata.fromCache) sinkronkanLogoPublik(logoBase64);
                 if (logoBase64) {
                     document.getElementById('logoPreview').innerHTML = `<img src="${logoBase64}" style="width:100%; height:100%; object-fit:cover;">`;
                     cacheLogo(logoBase64);
@@ -4173,7 +4268,7 @@
                 }
             }, onSnapshotError('Logo'));
 
-            unsubscribeFavicon = onSnapshot(query(collection(db, "settings"), where("key", "==", "favicon")), (snapshot) => {
+            unsubscribeFavicon = onSnapshot(query(colRef("settings"), where("key", "==", "favicon")), (snapshot) => {
                 const favData = snapshot.empty ? {} : snapshot.docs[0].data();
                 // Dokumen lama (persegi, tanpa shape 'circle') diabaikan lalu dibuat ulang dari logo
                 const fav = favData.shape === 'circle' ? (favData.value || '') : '';
@@ -4187,7 +4282,7 @@
                 }
             }, onSnapshotError('Favicon'));
 
-            unsubscribeBukti = onSnapshot(collection(db, "bukti"), (snapshot) => {
+            unsubscribeBukti = onSnapshot(colRef("bukti"), (snapshot) => {
                 buktiData = {};
                 snapshot.forEach(d => { buktiData[d.id] = d.data(); });
                 if (document.getElementById('receiptSelect')?.value) window.generateReceipt();
@@ -4195,14 +4290,14 @@
                 renderMonitoringKuitansi();
             }, onSnapshotError('Bukti'));
 
-            unsubscribeKode = onSnapshot(collection(db, "kodeRekening"), (snapshot) => {
+            unsubscribeKode = onSnapshot(colRef("kodeRekening"), (snapshot) => {
                 kodeData = snapshot.docs
                     .map(d => ({ id: d.id, ...d.data() }))
                     .sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
                 renderKodeTable();
             }, onSnapshotError('Kode Rekening'));
 
-            unsubscribePeriode = onSnapshot(query(collection(db, "settings"), where("key", "==", "periodeLpj")), (snapshot) => {
+            unsubscribePeriode = onSnapshot(query(colRef("settings"), where("key", "==", "periodeLpj")), (snapshot) => {
                 if (snapshot.empty) { periodeLpj = null; periodeDocId = null; }
                 else { periodeDocId = snapshot.docs[0].id; periodeLpj = snapshot.docs[0].data().value || null; }
                 loadPeriodeToForm();
@@ -4281,7 +4376,7 @@
         if (unsubscribePrintSettings) unsubscribePrintSettings();
         printSettingsReady = false;
         unsubscribePrintSettings = onSnapshot(
-            query(collection(db, "settings"), where("key", "==", "cetakBukti")),
+            query(colRef("settings"), where("key", "==", "cetakBukti")),
             (snapshot) => {
                 if (snapshot.empty) {
                     // Belum pernah disimpan: simpan nilai saat ini sebagai awal
@@ -4469,7 +4564,7 @@
             ? `<div class="watermark"><img src="${currentLogoBase64}" alt="Logo Pondok Pesantren"></div>` : '';
 
         const html = `<!DOCTYPE html><html><head>
-            <title>${esc(title)} - ${esc(ttdData.pondokNama || 'Pondok Pesantren')}</title>
+            <title>${esc(title)} - ${esc(ttdData.pondokNama || teksJenis().namaJenis)}</title>
             <meta charset="UTF-8">
             <style>
                 *{margin:0;padding:0;box-sizing:border-box}
@@ -4504,7 +4599,7 @@
                 <div class="title-period">Periode: ${periodeCetak}</div>
                 <div class="print-identity">
                     <table>
-                        <tr><td width="180">Nama Pondok Pesantren</td><td width="10">:</td><td>${esc(ttdData.pondokNama || 'PPS. Ibnul Jauzy')}</td></tr>
+                        <tr><td width="180">Nama ${esc(teksJenis().namaJenis)}</td><td width="10">:</td><td>${esc(ttdData.pondokNama || 'PPS. Ibnul Jauzy')}</td></tr>
                         <tr><td width="180">Desa / Kecamatan</td><td width="10">:</td><td>${esc(ttdData.alamatDesa || 'Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai')}</td></tr>
                         <tr><td width="180">Kabupaten / Kota</td><td width="10">:</td><td>${esc(ttdData.kabupaten || 'Langkat')}</td></tr>
                         <tr><td width="180">Provinsi</td><td width="10">:</td><td>${esc(ttdData.provinsi || 'Sumatera Utara')}</td></tr>
@@ -4737,13 +4832,13 @@ window.saveEditData = async function(event) {
             formObj.volume = formObj.volume || 1;
             const total = round2(formObj.volume * (formObj.hargaSatuan || 0));
             Object.assign(formObj, { totalPengeluaran: total, pengeluaran: total, transactionId: transactionIdBaru });
-            batch.update(doc(db, 'realisasi', id), formObj);
-            if (hasBku) batch.update(doc(db, 'bku', id), { ...basic, komponen: formObj.komponen, pengeluaran: total });
-            if (hasPajak) batch.update(doc(db, 'pajak', id), { ...basic, ...hitungPajak(total) });
+            batch.update(docRef("realisasi", id), formObj);
+            if (hasBku) batch.update(docRef("bku", id), { ...basic, komponen: formObj.komponen, pengeluaran: total });
+            if (hasPajak) batch.update(docRef("pajak", id), { ...basic, ...hitungPajak(total) });
             pesan = 'Data Realisasi berhasil diperbarui!\nData BKU dan Pajak terkait juga ikut menyesuaikan.';
         } else if (type === 'bku') {
             formObj.transactionId = transactionIdBaru;
-            batch.update(doc(db, 'bku', id), formObj);
+            batch.update(docRef("bku", id), formObj);
             if (oldReal) {
                 const upd = { ...basic, komponen: formObj.komponen, penerimaan: formObj.penerimaan, pengeluaran: formObj.pengeluaran, totalPengeluaran: formObj.pengeluaran };
                 // volume x harga harus tetap cocok dengan nilai pengeluaran
@@ -4752,21 +4847,21 @@ window.saveEditData = async function(event) {
                     upd.volume = vol;
                     upd.hargaSatuan = round2(formObj.pengeluaran / vol);
                 }
-                batch.update(doc(db, 'realisasi', id), upd);
+                batch.update(docRef("realisasi", id), upd);
             }
-            if (hasPajak) batch.update(doc(db, 'pajak', id), { ...basic, ...hitungPajak(formObj.pengeluaran, oldPph22) });
+            if (hasPajak) batch.update(docRef("pajak", id), { ...basic, ...hitungPajak(formObj.pengeluaran, oldPph22) });
             pesan = 'Data BKU berhasil diperbarui!\nData Realisasi dan Pajak terkait juga ikut menyesuaikan.';
         } else if (type === 'pajak') {
             formObj.transactionId = transactionIdBaru;
             formObj.jumlah = round2((formObj.ppn || 0) + (formObj.pph21 || 0) + (formObj.pph22 || 0) + (formObj.pph23 || 0));
-            batch.update(doc(db, 'pajak', id), formObj);
-            if (hasBku) batch.update(doc(db, 'bku', id), basic);
-            if (oldReal) batch.update(doc(db, 'realisasi', id), basic);
+            batch.update(docRef("pajak", id), formObj);
+            if (hasBku) batch.update(docRef("bku", id), basic);
+            if (oldReal) batch.update(docRef("realisasi", id), basic);
             pesan = 'Data Pajak berhasil diperbarui!';
         }
         await batch.commit();
         if (alamatUbah) {
-            await setDoc(doc(db, "bukti", safeId(formObj.noBukti)), { noBukti: formObj.noBukti, alamatArsip: alamatArsipEdit, updatedAt: new Date().toISOString() }, { merge: true });
+            await setDoc(docRef("bukti", safeId(formObj.noBukti)), { noBukti: formObj.noBukti, alamatArsip: alamatArsipEdit, updatedAt: new Date().toISOString() }, { merge: true });
         }
         notify(pesan);
         closeEditModal();
@@ -4789,9 +4884,9 @@ window.deleteData = async function(type, id) {
     try {
         const batch = writeBatch(db);
         if (type === 'pajak') {
-            batch.delete(doc(db, 'pajak', id));
+            batch.delete(docRef("pajak", id));
         } else {
-            ['realisasi', 'bku', 'pajak'].forEach(col => batch.delete(doc(db, col, id)));
+            ['realisasi', 'bku', 'pajak'].forEach(col => batch.delete(docRef(col, id)));
         }
         await batch.commit();
         notify(type === 'pajak' ? 'Data Pajak berhasil dihapus!' : 'Data Realisasi, BKU, dan Pajak berhasil dihapus!');
@@ -4808,9 +4903,9 @@ window.deleteData = async function(type, id) {
         saldoAwalBos = newSaldo;
         showLoading();
         try {
-            const saldoQuery = await getDocs(query(collection(db, "settings"), where("key", "==", "saldoAwal")));
-            if (!saldoQuery.empty) await updateDoc(doc(db, "settings", saldoQuery.docs[0].id), { value: saldoAwalBos });
-            else await addDoc(collection(db, "settings"), { key: "saldoAwal", value: saldoAwalBos });
+            const saldoQuery = await getDocs(query(colRef("settings"), where("key", "==", "saldoAwal")));
+            if (!saldoQuery.empty) await updateDoc(docRef("settings", saldoQuery.docs[0].id), { value: saldoAwalBos });
+            else await addDoc(colRef("settings"), { key: "saldoAwal", value: saldoAwalBos });
             updateSaldoFromData();
             applyCurrentFilters();
             notify(`Saldo awal berhasil diubah menjadi ${formatRupiah(saldoAwalBos)}`);
@@ -4822,13 +4917,13 @@ window.deleteData = async function(type, id) {
         if (await askConfirm({ title: 'Reset Semua Data', message: 'Ini akan menghapus SEMUA data transaksi. Tindakan ini tidak dapat dibatalkan.', confirmText: 'Ya, hapus semua', variant: 'danger' })) {
             showLoading();
             try {
-                const bkuSnapshot = await getDocs(collection(db, "bku"));
+                const bkuSnapshot = await getDocs(colRef("bku"));
                 for (const doc of bkuSnapshot.docs) await deleteDoc(doc.ref);
-                const realisasiSnapshot = await getDocs(collection(db, "realisasi"));
+                const realisasiSnapshot = await getDocs(colRef("realisasi"));
                 for (const doc of realisasiSnapshot.docs) await deleteDoc(doc.ref);
-                const pajakSnapshot = await getDocs(collection(db, "pajak"));
+                const pajakSnapshot = await getDocs(colRef("pajak"));
                 for (const doc of pajakSnapshot.docs) await deleteDoc(doc.ref);
-                const buktiSnapshot = await getDocs(collection(db, "bukti"));
+                const buktiSnapshot = await getDocs(colRef("bukti"));
                 for (const doc of buktiSnapshot.docs) await deleteDoc(doc.ref);
                 notify("Semua data transaksi telah dihapus!");
             } catch (error) { notify("Gagal mereset data: " + error.message);
@@ -4839,7 +4934,7 @@ window.deleteData = async function(type, id) {
     const TTD_SECTION_FIELDS = {
         kepala: ['kepalaNama', 'kepalaNik', 'kepalaHp', 'kepalaTtd'],
         bendahara: ['bendaharaNama', 'bendaharaNik', 'bendaharaHp', 'bendaharaTtd'],
-        pondok: ['pondokNama', 'alamatDesa', 'kabupaten', 'provinsi', 'pondokTelp']
+        pondok: ['pondokNama', 'alamatDesa', 'kabupaten', 'provinsi', 'pondokTelp', 'jenjang']
     };
     const TTD_SECTION_LABEL = {
         kepala: 'Kepala Sekolah',
@@ -4862,10 +4957,10 @@ window.deleteData = async function(type, id) {
 
         showLoading();
         try {
-            if (ttdDocId) await updateDoc(doc(db, 'ttd', ttdDocId), payload);
+            if (ttdDocId) await updateDoc(docRef("ttd", ttdDocId), payload);
             else {
-                const docRef = await addDoc(collection(db, 'ttd'), payload);
-                ttdDocId = docRef.id;
+                const refTtdBaru = await addDoc(colRef("ttd"), payload);
+                ttdDocId = refTtdBaru.id;
             }
             ttdData = { ...ttdData, ...payload };
             notify(`Data ${TTD_SECTION_LABEL[section]} berhasil disimpan!`);
@@ -4891,7 +4986,7 @@ window.deleteData = async function(type, id) {
         showLoading();
         try {
             // Hapus langsung dari data tersimpan, tanpa mengubah isian lain di form
-            if (ttdDocId) await updateDoc(doc(db, 'ttd', ttdDocId), { [key]: '', updatedAt: new Date().toISOString() });
+            if (ttdDocId) await updateDoc(docRef("ttd", ttdDocId), { [key]: '', updatedAt: new Date().toISOString() });
             ttdData[key] = '';
             const fileInput = document.getElementById(`${jabatan}Ttd`);
             if (fileInput) fileInput.value = '';
@@ -5026,7 +5121,7 @@ window.deleteData = async function(type, id) {
 
         const transactionId = `${noBukti}|${noKode}`;
         // ID dokumen dibuat unik per transaksi, jadi baris dengan no. bukti & kode sama tidak saling menimpa
-        const docId = doc(collection(db, "realisasi")).id;
+        const docId = doc(colRef("realisasi")).id;
 
         const tanggalLain = bkuData.find(r => String(r.noBukti || '').trim() === noBukti && r.tanggal !== tanggal);
         if (tanggalLain) {
@@ -5050,13 +5145,13 @@ window.deleteData = async function(type, id) {
 
             // Ketiga tabel ditulis atomik: berhasil semua atau gagal semua
             const batch = writeBatch(db);
-            batch.set(doc(db, "realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
-            batch.set(doc(db, "bku", docId), { ...baseData });
-            batch.set(doc(db, "pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
+            batch.set(docRef("realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
+            batch.set(docRef("bku", docId), { ...baseData });
+            batch.set(docRef("pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
             await batch.commit();
             // Alamat arsip disimpan per No. Bukti (hanya jika diisi, supaya alamat lama tidak terhapus)
             if (alamatArsipBaru) {
-                await setDoc(doc(db, "bukti", safeId(noBukti)), { noBukti, alamatArsip: alamatArsipBaru, updatedAt: new Date().toISOString() }, { merge: true });
+                await setDoc(docRef("bukti", safeId(noBukti)), { noBukti, alamatArsip: alamatArsipBaru, updatedAt: new Date().toISOString() }, { merge: true });
             }
 
             notify("Data berhasil disimpan!");
@@ -5135,9 +5230,9 @@ window.deleteData = async function(type, id) {
         });
     }
     async function saveSetting(key, value, extra = {}) {
-        const q = await getDocs(query(collection(db, "settings"), where("key", "==", key)));
-        if (!q.empty) await updateDoc(doc(db, "settings", q.docs[0].id), { value, ...extra });
-        else await addDoc(collection(db, "settings"), { key, value, ...extra });
+        const q = await getDocs(query(colRef("settings"), where("key", "==", key)));
+        if (!q.empty) await updateDoc(docRef("settings", q.docs[0].id), { value, ...extra });
+        else await addDoc(colRef("settings"), { key, value, ...extra });
     }
     let faviconDocExists = null;   // null = belum diketahui
     let faviconEnsureStarted = false;
@@ -5267,9 +5362,10 @@ window.deleteData = async function(type, id) {
             setLoginLogo(base64);
             currentLogoBase64 = base64;
             try { await buatFaviconDariLogo(base64); } catch (e) { console.warn('Gagal membuat favicon:', e); refreshFavicon(); }
-            const logoQuery = await getDocs(query(collection(db, "settings"), where("key", "==", "logo")));
-            if (!logoQuery.empty) await updateDoc(doc(db, "settings", logoQuery.docs[0].id), { value: base64 });
-            else await addDoc(collection(db, "settings"), { key: "logo", value: base64 });
+            const logoQuery = await getDocs(query(colRef("settings"), where("key", "==", "logo")));
+            if (!logoQuery.empty) await updateDoc(docRef("settings", logoQuery.docs[0].id), { value: base64 });
+            else await addDoc(colRef("settings"), { key: "logo", value: base64 });
+            await sinkronkanLogoPublik(base64);
             notify("Logo berhasil diupload!");
         } catch (error) {
             notify("Gagal upload logo: " + error.message, 'danger');
@@ -5303,8 +5399,8 @@ function buildReceiptInner(transaction, totalAmount, uraianHtml, showUraian = tr
             </table>
         </div>
         <table class="receipt-main-table">
-            <tr><td class="label-left">Sudah terima dari</td><td class="colon">:</td><td class="content">Bendahara BOS Pondok</td></tr>
-            <tr><td class="label-left">Pondok Pesantren</td><td class="colon">:</td><td class="content">${esc(ttdData.pondokNama || 'PPS Ibnu Jauzy')}</td></tr>
+            <tr><td class="label-left">Sudah terima dari</td><td class="colon">:</td><td class="content">${esc(teksJenis().bendaharaLabel)}</td></tr>
+            <tr><td class="label-left">${esc(teksJenis().namaJenis)}</td><td class="colon">:</td><td class="content">${esc(ttdData.pondokNama || 'PPS Ibnu Jauzy')}</td></tr>
             <tr><td class="label-left">Desa / Kecamatan</td><td class="colon">:</td><td class="content">${esc(ttdData.alamatDesa || 'Perdamaian / Binjai')}</td></tr>
             <tr><td class="label-left">Kabupaten</td><td class="colon">:</td><td class="content">${esc(ttdData.kabupaten || 'Langkat')}</td></tr>
             <tr><td class="label-left">Provinsi</td><td class="colon">:</td><td class="content">${esc(ttdData.provinsi || 'Sumatera Utara')}</td></tr>
@@ -5329,7 +5425,7 @@ function buildReceiptInner(transaction, totalAmount, uraianHtml, showUraian = tr
                     <p class="signature-name-text"><u>${kepNama}</u><br><span class="nik-text">NIK. ${kepNik}</span></p>
                 </div>
                 <div class="text-center" style="width: 45%;">
-                    <p class="jabatan-text"><strong>Bendahara BOS Pondok</strong></p>
+                    <p class="jabatan-text"><strong>${esc(teksJenis().bendaharaLabel)}</strong></p>
                     ${ttdImg(ttdData.bendaharaTtd, 60)}
                     <p class="signature-name-text"><u>${bendNama}</u><br><span class="nik-text">NIK. ${bendNik}</span></p>
                 </div>
@@ -5604,7 +5700,7 @@ window.generateReceipt = function() {
         try {
             const files = includeBukti ? await prepareBuktiFiles(getBuktiFiles(noBukti)) : [];
             const body = buildReceiptPage(receiptHtml, noBukti, files, displayMode, orientation);
-            fillPrintWindow(w, buildPrintDocument(`Kuitansi - ${ttdData.pondokNama || 'Pondok Pesantren'}`, body));
+            fillPrintWindow(w, buildPrintDocument(`Kuitansi - ${ttdData.pondokNama || teksJenis().namaJenis}`, body));
         } catch (err) {
             w.close();
             console.error(err);
@@ -5649,7 +5745,7 @@ window.uploadMultipleBukti = async function() {
 
     showLoading();
     try {
-        const buktiRef = doc(db, "bukti", safeId(noBukti));
+        const buktiRef = docRef("bukti", safeId(noBukti));
         const buktiDoc = await getDoc(buktiRef);
         const existingFiles = (buktiDoc.exists() && Array.isArray(buktiDoc.data().files)) ? buktiDoc.data().files : [];
 
@@ -5689,7 +5785,7 @@ window.deleteSingleBukti = async function(noBukti, fileIndex) {
     if (!(await askConfirm({ title: 'Hapus File Bukti', message: 'File bukti ini akan dihapus.', confirmText: 'Ya, hapus', variant: 'danger' }))) return;
     showLoading();
     try {
-        const buktiRef = doc(db, "bukti", safeId(noBukti));
+        const buktiRef = docRef("bukti", safeId(noBukti));
         const buktiDoc = await getDoc(buktiRef);
         if (buktiDoc.exists()) {
             const files = buktiDoc.data().files || [];
@@ -5762,7 +5858,7 @@ const MODE_LABEL = { full: 'Full Halaman', half: 'Setengah Halaman', same: 'Satu
 
         showLoading();
         try {
-            const buktiRef = doc(db, "bukti", safeId(noBukti));
+            const buktiRef = docRef("bukti", safeId(noBukti));
             const buktiDoc = await getDoc(buktiRef);
             const data = buktiDoc.exists() ? buktiDoc.data() : {};
             const files = Array.isArray(data.files) ? data.files : [];
@@ -5872,7 +5968,7 @@ window.downloadTemplateGaji = function() {
                 const files = includeBukti ? await prepareBuktiFiles(getBuktiFiles(item.noBukti)) : [];
                 body += buildReceiptPage(receiptHtml, item.noBukti, files, getDisplayModeForBukti(item.noBukti, 'massBuktiDisplayMode'), getOrientationForBukti(item.noBukti, 'massBuktiOrientation'));
             }
-            fillPrintWindow(w, buildPrintDocument(`Cetak Kuitansi Massal - ${ttdData.pondokNama || 'Pondok Pesantren'}`, body));
+            fillPrintWindow(w, buildPrintDocument(`Cetak Kuitansi Massal - ${ttdData.pondokNama || teksJenis().namaJenis}`, body));
         } catch (err) {
             w.close();
             console.error(err);
@@ -6116,7 +6212,7 @@ window.downloadTemplateGaji = function() {
                     </colgroup>
                     <tr>
                         <td class="form" colspan="2" rowspan="2">Form LPJ<br>Pengeluaran</td>
-                        <td class="title" colspan="4">LAPORAN PERTANGGUNGJAWABAN BOS PESANTREN</td>
+                        <td class="title" colspan="4">${esc(teksJenis().judulLpj)}</td>
                         <td class="year" colspan="2" rowspan="2">Tahun Anggaran ${esc(tahunAnggaran)}</td>
                     </tr>
                     <tr>
@@ -6131,8 +6227,8 @@ window.downloadTemplateGaji = function() {
                         <col style="width:14%"><col style="width:14%"><col style="width:14%">
                         <col style="width:16%"><col style="width:5%">
                     </colgroup>
-                    <tr><td colspan="3">Kementerian/Lembaga</td><td colspan="5">: Kementerian Agama</td></tr>
-                    <tr><td colspan="3">Unit Organisasi</td><td colspan="5">: Ditjen Pendidikan Islam</td></tr>
+                    <tr><td colspan="3">Kementerian/Lembaga</td><td colspan="5">: ${esc(teksJenis().kementerian)}</td></tr>
+                    <tr><td colspan="3">Unit Organisasi</td><td colspan="5">: ${esc(teksJenis().unitOrganisasi)}</td></tr>
                     <tr><td colspan="3">Provinsi/Kab/Kota</td><td colspan="5">: ${esc(provinsi)} / ${esc(kabupatenKota)}</td></tr>
                     <tr><td colspan="3">Satuan Pendidikan</td><td colspan="5">: ${esc(pondokNama)}</td></tr>
                     <tr><td colspan="3">Alamat dan Telp.</td><td colspan="5">: ${esc(alamatLengkap)}${noTelp ? '/' + esc(noTelp) : ''}</td></tr>
@@ -6204,7 +6300,7 @@ window.downloadTemplateGaji = function() {
                         <col style="width:16%"><col style="width:5%">
                     </colgroup>
                     <tr><td class="b">III.</td><td colspan="7">Selisih Dana</td></tr>
-                    <tr><td class="nb"></td><td class="c">1.</td><td colspan="4">Dana BOS pesantren yang diterima</td><td class="r">${rp(penerimaanKumulatif)}</td><td class="nb"></td></tr>
+                    <tr><td class="nb"></td><td class="c">1.</td><td colspan="4">${esc(teksJenis().danaLabel)}</td><td class="r">${rp(penerimaanKumulatif)}</td><td class="nb"></td></tr>
                     <tr><td class="nb"></td><td class="c">2.</td><td colspan="4">Jumlah dana kas pada akhir bulan ${bulanText}</td><td class="r">${rp(summary.jumlahKasAkhir)}</td><td class="c">(-)</td></tr>
                     <tr class="tot-line"><td class="nb"></td><td class="c">3.</td><td colspan="4">Selisih Kas</td><td class="r">${rp(selisihKas)}</td><td class="nb"></td></tr>
                 </table>
@@ -6391,10 +6487,16 @@ window.downloadTemplateGaji = function() {
         if (await askConfirm({ title: 'Keluar dari Aplikasi', message: 'Apakah Anda yakin ingin logout?', confirmText: 'Ya, logout', variant: 'warning' })) {
             try {
                 try { sessionStorage.removeItem('lpjLoggedIn'); } catch (e) {}
+                try {
+                    localStorage.removeItem(LOGO_CACHE_KEY);
+                    localStorage.removeItem(FAVICON_CACHE_KEY);
+                    localStorage.removeItem(LOGIN_BG_CACHE_KEY);
+                } catch (e) {}
                 await signOut(auth);
                 document.getElementById('appContent').style.display = 'none';
                 document.getElementById('loginPage').style.display = 'flex';
                 document.getElementById('loginForm').reset();
+                window.kembaliPilihJenjang();
                 document.getElementById('loginBtn').disabled = false;
                 document.getElementById('loginBtn').innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Masuk';
                 document.getElementById('loginError').style.display = 'none';
@@ -6414,6 +6516,11 @@ window.downloadTemplateGaji = function() {
         const errorMsg = document.getElementById('errorMessage');
         const loginBtn = document.getElementById('loginBtn');
         
+        if (!jenjangPilihanLogin) {
+            errorMsg.textContent = 'Pilih jenjang terlebih dahulu';
+            errorDiv.style.display = 'block';
+            return;
+        }
         if (!email || !password) {
             errorMsg.textContent = 'Email dan password harus diisi!';
             errorDiv.style.display = 'block';
@@ -6449,35 +6556,491 @@ window.downloadTemplateGaji = function() {
         }
     });
 
-    // Pembukaan pertama di perangkat baru (belum ada cache): coba ambil logo dari Firestore.
-    // Hanya berhasil jika aturan Firestore mengizinkan baca "settings" tanpa login; jika tidak, diabaikan.
-    (async function loadLoginLogoFromFirestore() {
-        await migrasiFaviconLokal();
-        let cachedLogo = null, cachedFav = null;
-        try { cachedLogo = localStorage.getItem(LOGO_CACHE_KEY); cachedFav = localStorage.getItem(FAVICON_CACHE_KEY); } catch (e) {}
-        if (!cachedLogo) {
-            try {
-                const snap = await getDocs(query(collection(db, "settings"), where("key", "==", "logo")));
-                const val = snap.empty ? '' : (snap.docs[0].data().value || '');
-                if (val) { cacheLogo(val); setLoginLogo(val); refreshFavicon(); }
-            } catch (e) { /* belum login / tidak diizinkan: tidak apa-apa */ }
-        }
-        if (!cachedFav) {
-            try {
-                const snap = await getDocs(query(collection(db, "settings"), where("key", "==", "favicon")));
-                const d = snap.empty ? {} : snap.docs[0].data();
-                const val = d.shape === 'circle' ? (d.value || '') : '';
-                if (val) { cacheFavicon(val); refreshFavicon(); }
-            } catch (e) { /* abaikan */ }
-        }
+    // Logo dan favicon bersifat per akun, sehingga sebelum login hanya memakai cache lokal perangkat.
+    (async function pakaiCacheLogoLokal() {
         await migrasiFaviconLokal();   // bila belum ada favicon lingkaran, buat dari logo yang sudah tersimpan
     })();
+
+
+    // ==================== MIGRASI DATA LAMA ====================
+    // Hanya dijalankan oleh akun pemilik data lama, sekali saja (ditandai dokumen data/{uid}/meta/migrasi).
+    // Data di koleksi root tidak dihapus, sebagai cadangan.
+    async function migrasiDataLama(user) {
+        if (!user || user.email !== EMAIL_PEMILIK_DATA_LAMA) return;
+        const tanda = await getDoc(docRef('meta', 'migrasi'));
+        if (tanda.exists()) return;
+
+        const salin = [];
+        for (const nama of KOLEKSI_DATA_LAMA) {
+            const snap = await getDocs(collection(db, nama));
+            snap.forEach(d => salin.push([nama, d.id, d.data()]));
+        }
+        for (let i = 0; i < salin.length; i += 400) {
+            const batch = writeBatch(db);
+            salin.slice(i, i + 400).forEach(([nama, id, data]) => batch.set(docRef(nama, id), data));
+            await batch.commit();
+        }
+        await setDoc(docRef('meta', 'migrasi'), { selesai: new Date().toISOString(), jumlahDokumen: salin.length });
+        if (salin.length) notify(`Data lama berhasil dipindahkan ke akun ini (${salin.length} dokumen).`);
+    }
+
+    // ==================== PILIH JENJANG SAAT LOGIN ====================
+    window.pilihJenjangLogin = function(jenjang) {
+        jenjangPilihanLogin = jenjang;
+        document.getElementById('jenjangPilihanLabel').textContent = jenjang.toUpperCase();
+        document.getElementById('stepJenjang').style.display = 'none';
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('loginEmail').focus();
+        tampilkanLogoLogin(jenjang);
+    };
+    window.kembaliPilihJenjang = function() {
+        jenjangPilihanLogin = null;
+        jenjangAktif = null;
+        setLoginLogo('');
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('stepJenjang').style.display = 'block';
+        document.getElementById('loginError').style.display = 'none';
+        const b = document.getElementById('badgeJenjangAktif');
+        if (b) b.style.display = 'none';
+        const sel = document.getElementById('jenjang');
+        if (sel) sel.disabled = false;
+    };
+    // Logo login per jenjang: dibaca dari publik/logo_{jenjang} tanpa perlu login
+    async function tampilkanLogoLogin(jenjang) {
+        setLoginLogo('');
+        try {
+            const snap = await getDoc(doc(db, 'publik', 'logo_' + jenjang));
+            const val = snap.exists() ? (snap.data().value || '') : '';
+            if (jenjangPilihanLogin === jenjang) setLoginLogo(val);
+        } catch (e) {
+            console.warn('Logo login tidak bisa dimuat:', e);
+        }
+    }
+    // Menyalin logo akun ke publik/logo_{jenjang} agar bisa tampil di halaman login
+    async function sinkronkanLogoPublik(logoBase64) {
+        if (!jenjangAktif) return;
+        const ref = doc(db, 'publik', 'logo_' + jenjangAktif);
+        try {
+            const snap = await getDoc(ref);
+            const sekarang = snap.exists() ? (snap.data().value || '') : '';
+            if (sekarang !== (logoBase64 || '')) {
+                await setDoc(ref, { value: logoBase64 || '', diperbarui: new Date().toISOString() });
+            }
+        } catch (e) {
+            console.warn('Gagal menyinkronkan logo login:', e);
+        }
+    }
+    function tampilkanJenjang(jenjang) {
+        const b = document.getElementById('badgeJenjangAktif');
+        if (b) { b.textContent = 'Jenjang: ' + JENIS_LEMBAGA[jenjang].namaJenis; b.style.display = 'inline-block'; }
+        const sel = document.getElementById('jenjang');
+        if (sel) { sel.value = jenjang; sel.disabled = true; }
+        applyJenisLembaga();
+    }
+    async function gagalLogin(pesan) {
+        await signOut(auth);
+        document.getElementById('errorMessage').textContent = pesan;
+        document.getElementById('loginError').style.display = 'block';
+        return false;
+    }
+    async function cekJenjangAkun(user) {
+        let jenjang = null;
+        try {
+            const profil = await getDoc(docRef('meta', 'profil'));
+            jenjang = profil.exists() ? profil.data().jenjang : null;
+        } catch (e) {
+            console.error('Gagal membaca profil jenjang:', e);
+            return gagalLogin('Gagal memeriksa jenjang akun. Periksa koneksi lalu coba lagi.');
+        }
+        if (jenjang !== 'smp' && jenjang !== 'sma') {
+            return gagalLogin('Akun ini belum memiliki jenjang. Hubungi admin.');
+        }
+        if (jenjangPilihanLogin && jenjangPilihanLogin !== jenjang) {
+            return gagalLogin(`Akun ini untuk ${jenjang.toUpperCase()}. Pilih ${jenjang.toUpperCase()} atau gunakan akun ${jenjangPilihanLogin.toUpperCase()}.`);
+        }
+        jenjangAktif = jenjang;
+        tampilkanJenjang(jenjang);
+        return true;
+    }
+
+    // ==================== BACKUP, PEMULIHAN, PEMERIKSAAN ====================
+    const KOLEKSI_BACKUP = ['bku', 'realisasi', 'pajak', 'bukti', 'kodeRekening', 'ttd', 'settings'];
+
+    async function buatDanUnduhBackup() {
+        const paket = { format: 'lpj-bos-backup', versi: 1, jenjang: jenjangAktif, dibuatPada: new Date().toISOString(), jumlah: {}, data: {} };
+        for (const nama of KOLEKSI_BACKUP) {
+            const snap = await getDocs(colRef(nama));
+            paket.data[nama] = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+            paket.jumlah[nama] = snap.size;
+        }
+        const blob = new Blob([JSON.stringify(paket)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-lpj-bos-${jenjangAktif}-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        return paket;
+    }
+
+    window.unduhBackup = async function() {
+        showLoading();
+        try {
+            await buatDanUnduhBackup();
+            notify('Backup berhasil diunduh.');
+        } catch (e) {
+            notify('Gagal membuat backup: ' + e.message, 'danger');
+        } finally { hideLoading(); }
+    };
+
+    window.prosesPulihkan = async function(input) {
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        let paket;
+        try { paket = JSON.parse(await file.text()); }
+        catch (e) { notify('File tidak bisa dibaca sebagai JSON.', 'danger'); return; }
+        if (!paket || paket.format !== 'lpj-bos-backup' || !paket.data) { notify('Bukan file backup LPJ BOS.', 'danger'); return; }
+        if (paket.jenjang !== jenjangAktif) {
+            notify(`Backup ini milik ${String(paket.jenjang || '-').toUpperCase()}. Tidak bisa dipulihkan ke akun ${jenjangAktif.toUpperCase()}.`, 'danger');
+            return;
+        }
+        const ringkas = KOLEKSI_BACKUP.map(k => `- ${k}: ${(paket.data[k] || []).length} dokumen`).join('\n');
+        const ya = confirm(`Pulihkan data ${jenjangAktif.toUpperCase()} dari backup tanggal ${String(paket.dibuatPada).slice(0, 10)}?\n\n${ringkas}\n\nSeluruh data yang ada sekarang akan DIGANTI. Sebelum itu, data saat ini diunduh otomatis sebagai pengaman.`);
+        if (!ya) return;
+
+        showLoading();
+        try {
+            await buatDanUnduhBackup();   // pengaman: jika gagal, pemulihan tidak dilanjutkan
+            for (const nama of KOLEKSI_BACKUP) {
+                const lama = await getDocs(colRef(nama));
+                for (let i = 0; i < lama.docs.length; i += 400) {
+                    const b = writeBatch(db);
+                    lama.docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+                    await b.commit();
+                }
+                const baru = paket.data[nama] || [];
+                for (let i = 0; i < baru.length; i += 400) {
+                    const b = writeBatch(db);
+                    baru.slice(i, i + 400).forEach(x => b.set(docRef(nama, x.id), x.data));
+                    await b.commit();
+                }
+            }
+            notify('Data berhasil dipulihkan dari backup.');
+        } catch (e) {
+            console.error(e);
+            notify('Pemulihan terhenti: ' + e.message + '. Gunakan file pengaman yang baru diunduh untuk mengembalikan data.', 'danger');
+        } finally { hideLoading(); }
+    };
+
+    window.jalankanPemeriksaan = function() {
+        const perlu = [], info = [], sesuai = [];
+        const tambah = (arr, judul, detail = []) => arr.push({ judul, detail });
+        const rp = (n) => formatRupiah(n);
+        const beda = (a, b) => Math.abs((Number(a) || 0) - (Number(b) || 0)) > 0.5;
+
+        // 1. Saldo awal
+        if (!(Number(saldoAwalBos) > 0)) tambah(perlu, 'Saldo awal belum diisi atau nol', ['Periksa saldo awal BOS di pengaturan.']);
+        else tambah(sesuai, 'Saldo awal sudah diisi', [`Saldo awal ${rp(saldoAwalBos)}`]);
+
+        // 2. Kelengkapan dan nilai setiap baris BKU
+        const rusak = [];
+        bkuData.forEach(r => {
+            const kosong = ['tanggal', 'noBukti', 'noKode', 'uraian'].filter(f => !String(r[f] ?? '').trim());
+            if (kosong.length) rusak.push(`${r.noBukti || '(tanpa no. bukti)'}: kosong ${kosong.join(', ')}`);
+            const pen = Number(r.penerimaan) || 0, peng = Number(r.pengeluaran) || 0;
+            if (pen < 0 || peng < 0) rusak.push(`${r.noBukti}: nilai negatif`);
+            else if (pen > 0 && peng > 0) rusak.push(`${r.noBukti}: penerimaan dan pengeluaran sama-sama terisi`);
+            else if (pen === 0 && peng === 0) rusak.push(`${r.noBukti}: nilai nol`);
+        });
+        if (rusak.length) tambah(perlu, 'Baris BKU belum lengkap atau nilainya janggal', rusak);
+        else tambah(sesuai, 'Kelengkapan baris BKU', [`${bkuData.length} baris lengkap`]);
+
+        // 3. Pasangan BKU, realisasi, dan pajak (ID dokumen sama)
+        const idBku = new Set(bkuData.map(r => r.id));
+        const mapReal = new Map(realisasiData.map(r => [r.id, r]));
+        const mapPajak = new Map(pajakData.map(r => [r.id, r]));
+        const yatim = [];
+        bkuData.forEach(r => {
+            if (!mapReal.has(r.id)) yatim.push(`${r.noBukti}: ada di BKU, tidak ada di realisasi`);
+            if (!mapPajak.has(r.id)) yatim.push(`${r.noBukti}: ada di BKU, tidak ada di pajak`);
+        });
+        realisasiData.forEach(r => { if (!idBku.has(r.id)) yatim.push(`${r.noBukti}: ada di realisasi, tidak ada di BKU`); });
+        pajakData.forEach(r => { if (!idBku.has(r.id)) yatim.push(`${r.noBukti}: ada di pajak, tidak ada di BKU`); });
+        if (yatim.length) tambah(perlu, 'Transaksi tidak berpasangan antara BKU, realisasi, dan pajak', yatim);
+        else tambah(sesuai, 'Pasangan BKU, realisasi, dan pajak', ['Semua transaksi berpasangan']);
+
+        // 4. Nilai realisasi harus sama dengan BKU
+        const nilaiBeda = [];
+        bkuData.forEach(r => {
+            const x = mapReal.get(r.id);
+            if (x && (beda(r.pengeluaran, x.pengeluaran) || beda(r.penerimaan, x.penerimaan))) {
+                nilaiBeda.push(`${r.noBukti} | ${r.noKode}: BKU ${rp(r.pengeluaran)}, realisasi ${rp(x.pengeluaran)}`);
+            }
+        });
+        if (nilaiBeda.length) tambah(perlu, 'Nilai realisasi berbeda dengan BKU', nilaiBeda);
+        else tambah(sesuai, 'Nilai realisasi', ['Sama dengan BKU']);
+
+        // 5. Pajak sesuai tarif otomatis (PPN 11%, PPh21 2%, PPh23 2%)
+        const pajakBeda = [];
+        bkuData.forEach(r => {
+            const p = mapPajak.get(r.id);
+            if (!p) return;
+            const dasar = Number(r.pengeluaran) || 0;
+            const ppn = round2(dasar * 0.11), pph21 = round2(dasar * 0.02), pph23 = round2(dasar * 0.02);
+            const jumlahSeharusnya = round2((Number(p.ppn) || 0) + (Number(p.pph21) || 0) + (Number(p.pph22) || 0) + (Number(p.pph23) || 0));
+            if (beda(p.ppn, ppn) || beda(p.pph21, pph21) || beda(p.pph23, pph23) || beda(p.jumlah, jumlahSeharusnya)) {
+                pajakBeda.push(`${r.noBukti} | ${r.noKode}: pajak tidak sesuai tarif 11% / 2% / 2% dari pengeluaran`);
+            }
+        });
+        if (pajakBeda.length) tambah(perlu, 'Pajak tidak sesuai tarif otomatis', [...pajakBeda, 'Jika memang dikecualikan, abaikan temuan ini.']);
+        else tambah(sesuai, 'Pajak', ['Sesuai tarif otomatis']);
+
+        // 6. Saldo BKU tidak boleh negatif
+        let saldo = Number(saldoAwalBos) || 0;
+        const minus = [];
+        bkuData.forEach(r => {
+            saldo += (Number(r.penerimaan) || 0) - (Number(r.pengeluaran) || 0);
+            if (saldo < 0) minus.push(`${r.tanggal} ${r.noBukti}: saldo menjadi ${rp(saldo)}`);
+        });
+        if (minus.length) tambah(perlu, 'Saldo BKU sempat minus', minus);
+        else tambah(sesuai, 'Saldo BKU', ['Tidak pernah minus']);
+
+        // 7. No. bukti: dipakai di tanggal berbeda dan urutan BKU-###
+        const tanggalPerBukti = new Map();
+        const angka = [];
+        bkuData.forEach(r => {
+            const nb = String(r.noBukti || '').trim();
+            if (!tanggalPerBukti.has(nb)) tanggalPerBukti.set(nb, new Set());
+            tanggalPerBukti.get(nb).add(r.tanggal);
+            const m = /^BKU-(\d+)$/.exec(nb);
+            if (m) angka.push(parseInt(m[1], 10));
+        });
+        const dobel = [];
+        tanggalPerBukti.forEach((tgl, nb) => { if (tgl.size > 1) dobel.push(`${nb} dipakai di ${tgl.size} tanggal berbeda`); });
+        if (dobel.length) tambah(perlu, 'No. bukti dipakai di tanggal berbeda', dobel);
+        else tambah(sesuai, 'No. bukti', ['Tiap no. bukti dipakai di satu tanggal']);
+
+        const unik = [...new Set(angka)].sort((a, b) => a - b);
+        const bolong = [];
+        if (unik.length) {
+            const set = new Set(unik);
+            for (let i = 1; i <= unik[unik.length - 1]; i++) {
+                if (!set.has(i)) bolong.push(`BKU-${String(i).padStart(3, '0')}`);
+            }
+        }
+        if (bolong.length) tambah(info, 'Nomor bukti yang terlewat', [...bolong, 'Bisa wajar jika transaksi pernah dihapus.']);
+
+        // Ringkasan
+        const totalPenerimaan = bkuData.reduce((t, r) => t + (Number(r.penerimaan) || 0), 0);
+        const totalPengeluaran = bkuData.reduce((t, r) => t + (Number(r.pengeluaran) || 0), 0);
+        const totalRealisasi = realisasiData.reduce((t, r) => t + (Number(r.pengeluaran) || 0), 0);
+        const totalPajak = pajakData.reduce((t, r) => t + (Number(r.jumlah) || 0), 0);
+        tambah(info, 'Ringkasan', [
+            `Saldo awal ${rp(saldoAwalBos)}`,
+            `Total penerimaan ${rp(totalPenerimaan)}`,
+            `Total pengeluaran BKU ${rp(totalPengeluaran)}`,
+            `Saldo akhir ${rp((Number(saldoAwalBos) || 0) + totalPenerimaan - totalPengeluaran)}`,
+            `Total realisasi ${rp(totalRealisasi)}`,
+            `Total pajak ${rp(totalPajak)}`,
+            `${bkuData.length} baris BKU`
+        ]);
+
+        const kelompok = (judul, warna, daftar) => daftar.length
+            ? `<h6 style="color:${warna};margin-top:14px">${esc(judul)}</h6>` + daftar.map(x => `
+                <div style="margin-bottom:10px"><b>${esc(x.judul)}</b>
+                <ul style="margin:4px 0 0 18px;font-size:.9rem">${x.detail.slice(0, 50).map(d => `<li>${esc(d)}</li>`).join('')}${x.detail.length > 50 ? `<li>… dan ${x.detail.length - 50} lainnya</li>` : ''}</ul></div>`).join('')
+            : '';
+
+        let el = document.getElementById('modalPemeriksaan');
+        if (!el) { el = document.createElement('div'); el.id = 'modalPemeriksaan'; document.body.appendChild(el); }
+        const perluKosong = perlu.length === 0 ? '<p style="color:#15803d;font-weight:600;margin-top:12px">Tidak ada temuan yang perlu diperiksa.</p>' : '';
+        el.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.remove()">
+            <div style="background:#fff;color:#111;max-width:760px;width:100%;max-height:85vh;overflow:auto;border-radius:12px;padding:20px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <h5 style="margin:0">Pemeriksaan data ${esc(jenjangAktif.toUpperCase())}</h5>
+                    <button onclick="document.getElementById('modalPemeriksaan').remove()" class="btn btn-sm btn-outline-secondary">Tutup</button>
+                </div>
+                <p style="font-size:.85rem;margin:8px 0 0;color:#555">Pemeriksaan ini hanya memberi peringatan. Data tidak diubah.</p>
+                ${perluKosong}
+                ${kelompok('Perlu diperiksa', '#b45309', perlu)}
+                ${kelompok('Informasi', '#1d4ed8', info)}
+                ${kelompok('Sudah sesuai', '#15803d', sesuai)}
+            </div></div>`;
+    };
+
+    // ==================== PASSWORD ====================
+    // Lupa password: Firebase mengirim tautan reset ke email akun
+    window.lupaPassword = async function() {
+        const email = document.getElementById('loginEmail').value.trim();
+        if (!email) {
+            alert('Isi dulu kolom email, lalu klik "Lupa password?" lagi.');
+            document.getElementById('loginEmail').focus();
+            return;
+        }
+        try {
+            await sendPasswordResetEmail(auth, email);
+        } catch (e) {
+            if (e.code === 'auth/invalid-email') { alert('Format email tidak valid.'); return; }
+            if (e.code === 'auth/too-many-requests') { alert('Terlalu banyak permintaan. Coba lagi nanti.'); return; }
+            if (e.code === 'auth/network-request-failed') { alert('Gagal terhubung. Periksa koneksi internet.'); return; }
+        }
+        // Pesan dibuat sama untuk semua email, agar tidak memberi tahu siapa yang terdaftar
+        alert('Jika email tersebut terdaftar, tautan untuk mengatur ulang password sudah dikirim. Periksa juga folder spam.');
+    };
+
+    window.bukaGantiPassword = function() {
+        if (!auth.currentUser) return;
+        let el = document.getElementById('modalGantiPassword');
+        if (!el) { el = document.createElement('div'); el.id = 'modalGantiPassword'; document.body.appendChild(el); }
+        el.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px">
+            <div style="background:#fff;color:#111;max-width:420px;width:100%;border-radius:12px;padding:20px">
+                <h5 style="margin:0 0 12px">Ganti password</h5>
+                <label style="font-weight:600;font-size:.9rem">Password saat ini</label>
+                <div class="input-group mb-2"><input type="password" id="gpLama" class="form-control" autocomplete="current-password"><button type="button" class="btn btn-outline-secondary" onclick="window.toggleMataPassword('gpLama', this)" title="Tampilkan password" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div>
+                <label style="font-weight:600;font-size:.9rem">Password baru (minimal 6 karakter)</label>
+                <div class="input-group mb-2"><input type="password" id="gpBaru" class="form-control" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary" onclick="window.toggleMataPassword('gpBaru', this)" title="Tampilkan password" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div>
+                <label style="font-weight:600;font-size:.9rem">Ulangi password baru</label>
+                <div class="input-group mb-2"><input type="password" id="gpUlang" class="form-control" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary" onclick="window.toggleMataPassword('gpUlang', this)" title="Tampilkan password" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div>
+                <div id="gpError" style="color:#b91c1c;font-size:.9rem;display:none;margin-top:6px"></div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.tutupGantiPassword()">Batal</button>
+                    <button type="button" id="gpSimpan" class="btn btn-primary" onclick="window.simpanGantiPassword()">Simpan</button>
+                </div>
+            </div></div>`;
+        document.getElementById('gpLama').focus();
+    };
+
+    window.tutupGantiPassword = function() {
+        const el = document.getElementById('modalGantiPassword');
+        if (el) el.remove();
+    };
+
+    window.simpanGantiPassword = async function() {
+        const user = auth.currentUser;
+        if (!user) return;
+        const lama = document.getElementById('gpLama').value;
+        const baru = document.getElementById('gpBaru').value;
+        const ulang = document.getElementById('gpUlang').value;
+        const errEl = document.getElementById('gpError');
+        const tampilError = (pesan) => { errEl.textContent = pesan; errEl.style.display = 'block'; };
+
+        if (!lama || !baru || !ulang) return tampilError('Semua kolom harus diisi.');
+        if (baru.length < 6) return tampilError('Password baru minimal 6 karakter.');
+        if (baru !== ulang) return tampilError('Ulangi password baru belum sama.');
+        if (baru === lama) return tampilError('Password baru harus berbeda dari password saat ini.');
+
+        const tombol = document.getElementById('gpSimpan');
+        tombol.disabled = true;
+        tombol.textContent = 'Menyimpan...';
+        errEl.style.display = 'none';
+        try {
+            // Verifikasi password lama dulu, lalu ganti
+            await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, lama));
+            await updatePassword(user, baru);
+            window.tutupGantiPassword();
+            notify('Password berhasil diganti.');
+        } catch (e) {
+            console.error('Ganti password gagal:', e);
+            const kode = e.code || '';
+            if (kode === 'auth/invalid-credential' || kode === 'auth/wrong-password') tampilError('Password saat ini salah.');
+            else if (kode === 'auth/weak-password') tampilError('Password baru terlalu lemah. Gunakan minimal 6 karakter.');
+            else if (kode === 'auth/requires-recent-login') tampilError('Sesi sudah terlalu lama. Logout, login lagi, lalu coba ulang.');
+            else if (kode === 'auth/too-many-requests') tampilError('Terlalu banyak percobaan. Coba lagi nanti.');
+            else if (kode === 'auth/network-request-failed') tampilError('Gagal terhubung. Periksa koneksi internet.');
+            else tampilError('Gagal mengganti password: ' + (e.message || kode));
+        } finally {
+            tombol.disabled = false;
+            tombol.textContent = 'Simpan';
+        }
+    };
+
+    // ==================== GANTI EMAIL ====================
+    window.bukaGantiEmail = function() {
+        const user = auth.currentUser;
+        if (!user) return;
+        let el = document.getElementById('modalGantiEmail');
+        if (!el) { el = document.createElement('div'); el.id = 'modalGantiEmail'; document.body.appendChild(el); }
+        el.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px">
+            <div style="background:#fff;color:#111;max-width:420px;width:100%;border-radius:12px;padding:20px">
+                <h5 style="margin:0 0 6px">Ganti email</h5>
+                <p style="font-size:.85rem;color:#555;margin:0 0 12px">Email saat ini: <b>${esc(user.email || '-')}</b></p>
+                <label style="font-weight:600;font-size:.9rem">Password saat ini</label>
+                <div class="input-group mb-2"><input type="password" id="gePassword" class="form-control" autocomplete="current-password"><button type="button" class="btn btn-outline-secondary" onclick="window.toggleMataPassword('gePassword', this)" title="Tampilkan password" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div>
+                <label style="font-weight:600;font-size:.9rem">Email baru</label>
+                <input type="email" id="geEmailBaru" class="form-control mb-2" autocomplete="email">
+                <p style="font-size:.8rem;color:#555;margin:6px 0 0">Tautan konfirmasi akan dikirim ke email baru. Email baru berlaku setelah tautan itu diklik.</p>
+                <div id="geError" style="color:#b91c1c;font-size:.9rem;display:none;margin-top:6px"></div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.tutupGantiEmail()">Batal</button>
+                    <button type="button" id="geSimpan" class="btn btn-primary" onclick="window.simpanGantiEmail()">Kirim tautan</button>
+                </div>
+            </div></div>`;
+        document.getElementById('gePassword').focus();
+    };
+
+    window.tutupGantiEmail = function() {
+        const el = document.getElementById('modalGantiEmail');
+        if (el) el.remove();
+    };
+
+    window.simpanGantiEmail = async function() {
+        const user = auth.currentUser;
+        if (!user) return;
+        const password = document.getElementById('gePassword').value;
+        const emailBaru = document.getElementById('geEmailBaru').value.trim();
+        const errEl = document.getElementById('geError');
+        const tampilError = (pesan) => { errEl.textContent = pesan; errEl.style.display = 'block'; };
+
+        if (!password || !emailBaru) return tampilError('Password dan email baru harus diisi.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBaru)) return tampilError('Format email baru tidak valid.');
+        if (emailBaru.toLowerCase() === String(user.email || '').toLowerCase()) return tampilError('Email baru sama dengan email saat ini.');
+
+        const tombol = document.getElementById('geSimpan');
+        tombol.disabled = true;
+        tombol.textContent = 'Mengirim...';
+        errEl.style.display = 'none';
+        try {
+            // Verifikasi password dulu, lalu kirim tautan konfirmasi ke email baru
+            await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+            await verifyBeforeUpdateEmail(user, emailBaru);
+            window.tutupGantiEmail();
+            alert(`Tautan konfirmasi sudah dikirim ke ${emailBaru}.\n\nBuka email itu dan klik tautannya. Sampai tautan diklik, email login masih yang lama. Periksa juga folder spam.`);
+        } catch (e) {
+            console.error('Ganti email gagal:', e);
+            const kode = e.code || '';
+            if (kode === 'auth/invalid-credential' || kode === 'auth/wrong-password') tampilError('Password saat ini salah.');
+            else if (kode === 'auth/email-already-in-use') tampilError('Email baru sudah dipakai akun lain.');
+            else if (kode === 'auth/invalid-email') tampilError('Format email baru tidak valid.');
+            else if (kode === 'auth/requires-recent-login') tampilError('Sesi sudah terlalu lama. Logout, login lagi, lalu coba ulang.');
+            else if (kode === 'auth/too-many-requests') tampilError('Terlalu banyak percobaan. Coba lagi nanti.');
+            else if (kode === 'auth/network-request-failed') tampilError('Gagal terhubung. Periksa koneksi internet.');
+            else tampilError('Gagal mengganti email: ' + (e.message || kode));
+        } finally {
+            tombol.disabled = false;
+            tombol.textContent = 'Kirim tautan';
+        }
+    };
+
+    // Tombol mata: tampilkan atau sembunyikan isi kolom password
+    window.toggleMataPassword = function(id, tombol) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const akanTampil = input.type === 'password';
+        input.type = akanTampil ? 'text' : 'password';
+        const label = akanTampil ? 'Sembunyikan password' : 'Tampilkan password';
+        tombol.innerHTML = akanTampil ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        tombol.title = label;
+        tombol.setAttribute('aria-label', label);
+    };
 
     // ==================== AUTH STATE OBSERVER ====================
     // Sembunyikan form login dulu; tampil hanya setelah status login diketahui (mencegah kedipan)
     document.getElementById('loginPage').style.display = 'none';
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
         const splash = document.getElementById('authSplash');
         if (splash) splash.style.display = 'none';
         let sesiTabIni = false;
@@ -6487,7 +7050,9 @@ window.downloadTemplateGaji = function() {
             signOut(auth);
             user = null;
         }
+        if (user && !(await cekJenjangAkun(user))) return;
         if (user) {
+            migrasiDataLama(user).catch(err => { console.error('Migrasi gagal:', err); notify('Migrasi data lama gagal: ' + err.message, 'danger'); });
             document.getElementById('loginPage').style.display = 'none';
             document.getElementById('appContent').style.display = 'block';
             document.getElementById('loginBtn').disabled = false;
@@ -6591,7 +7156,7 @@ window.downloadTemplateGaji = function() {
         });
         if (!ok) return;
         try {
-            await deleteDoc(doc(db, 'kodeRekening', id));
+            await deleteDoc(docRef("kodeRekening", id));
             notify('Kode rekening dihapus');
         } catch (err) {
             notify('Gagal menghapus kode: ' + err.message, 'danger');
@@ -6606,7 +7171,7 @@ window.downloadTemplateGaji = function() {
         if (kodeData.some(k => k.kode === kode)) { notify(`Kode "${kode}" sudah ada di master!`, 'warning'); return; }
         showLoading();
         try {
-            await addDoc(collection(db, 'kodeRekening'), { kode, uraian, createdAt: new Date().toISOString() });
+            await addDoc(colRef("kodeRekening"), { kode, uraian, createdAt: new Date().toISOString() });
             document.getElementById('kodeForm').reset();
             notify('Kode rekening berhasil ditambahkan');
         } catch (err) {
@@ -6841,9 +7406,9 @@ window.downloadTemplateGaji = function() {
         const value = { tahun, awal, akhir, tahap, kasTunai, kasBank, penjelasan, tanpaCetakBku, tanpaCetakPajak, tampilRekapPajak };
         showLoading();
         try {
-            if (periodeDocId) await updateDoc(doc(db, 'settings', periodeDocId), { value });
+            if (periodeDocId) await updateDoc(docRef("settings", periodeDocId), { value });
             else {
-                const ref = await addDoc(collection(db, 'settings'), { key: 'periodeLpj', value });
+                const ref = await addDoc(colRef("settings"), { key: 'periodeLpj', value });
                 periodeDocId = ref.id;
             }
             periodeLpj = value;
@@ -6990,6 +7555,9 @@ window.downloadTemplateGaji = function() {
         "Pembelian peralatan ibadah": "K13",
         "dll...": "K14"
 };
+    // Kode komponen per jenis lembaga. SMP dan SMA belum diisi: isi sesuai juknis, atau pakai komponen kustom.
+    const KODE_KOMPONEN_PER_JENIS = { pesantren: KODE_KOMPONEN, smp: {}, sma: {} };
+    function getKodeKomponen() { return KODE_KOMPONEN_PER_JENIS[jenisAktif()] || {}; }
 
     // Komponen tambahan dari database: [{ nama, kode }]. Sinkron lewat settings key "komponenPembiayaan".
     let komponenCustom = [];
@@ -7004,14 +7572,14 @@ window.downloadTemplateGaji = function() {
     }
 
     function semuaKomponen() {
-        const daftar = Object.keys(KODE_KOMPONEN).filter(n => n !== 'dll...');
+        const daftar = Object.keys(getKodeKomponen()).filter(n => n !== 'dll...');
         komponenCustom.forEach(k => { if (!daftar.some(n => n.toLowerCase() === k.nama.toLowerCase())) daftar.push(k.nama); });
         return daftar;
     }
 
     function kodeKomponen(nama) {
         const n = normalizeKomponen(nama);
-        const bawaan = n === 'dll...' ? '' : (KODE_KOMPONEN[n] || '');
+        const bawaan = n === 'dll...' ? '' : (getKodeKomponen()[n] || '');
         return bawaan || komponenCustom.find(k => k.nama === n)?.kode || '';
     }
 
@@ -7024,7 +7592,7 @@ window.downloadTemplateGaji = function() {
     function nextKodeKomponen() {
         // K14 (bekas "dll...") dipakai ulang selama tidak ada transaksi yang masih memakainya
         if (!kodeDipakai('K14')) return 'K14';
-        const angka = [...Object.values(KODE_KOMPONEN), ...komponenCustom.map(k => k.kode)]
+        const angka = [...Object.values(getKodeKomponen()), ...komponenCustom.map(k => k.kode)]
             .map(k => parseInt(String(k).replace(/\D/g, ''), 10) || 0);
         return 'K' + String(Math.max(0, ...angka) + 1).padStart(2, '0');
     }
@@ -7202,7 +7770,7 @@ window.downloadTemplateGaji = function() {
                     const lama = String(r.noBukti || '').trim();
                     if (!rencanaNomor.has(lama)) return;
                     const baru = rencanaNomor.get(lama);
-                    ops.push(['update', doc(db, col, r.id), { noBukti: baru, transactionId: `${baru}|${r.noKode}` }]);
+                    ops.push(['update', docRef(col, r.id), { noBukti: baru, transactionId: `${baru}|${r.noKode}` }]);
                 });
             }
 
@@ -7213,12 +7781,12 @@ window.downloadTemplateGaji = function() {
             for (const baru of targets) {
                 const lama = sumberDari.get(baru);
                 const dataLama = lama !== undefined ? buktiData[safeId(lama)] : undefined;
-                if (dataLama) ops.push(['set', doc(db, 'bukti', safeId(baru)), { ...dataLama, noBukti: baru }]);
-                else if (buktiData[safeId(baru)]) ops.push(['delete', doc(db, 'bukti', safeId(baru))]);
+                if (dataLama) ops.push(['set', docRef("bukti", safeId(baru)), { ...dataLama, noBukti: baru }]);
+                else if (buktiData[safeId(baru)]) ops.push(['delete', docRef("bukti", safeId(baru))]);
             }
             for (const lama of rencanaNomor.keys()) {
                 const idLama = safeId(lama);
-                if (buktiData[idLama] && !targets.has(lama)) ops.push(['delete', doc(db, 'bukti', idLama)]);
+                if (buktiData[idLama] && !targets.has(lama)) ops.push(['delete', docRef("bukti", idLama)]);
             }
 
             for (let i = 0; i < ops.length; i += 450) {
