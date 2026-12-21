@@ -1902,13 +1902,13 @@
         <div id="stepJenjang">
             <p class="fw-bold text-center mb-3">Pilih jenjang yang akan dibuka</p>
             <div class="d-grid gap-2">
-                <button type="button" class="btn btn-outline-primary btn-lg" onclick="window.pilihJenjangLogin('smp')"><i class="fas fa-school me-2"></i>SMP</button>
-                <button type="button" class="btn btn-outline-primary btn-lg" onclick="window.pilihJenjangLogin('sma')"><i class="fas fa-school me-2"></i>SMA</button>
+                <button type="button" class="btn btn-outline-primary btn-lg" onclick="window.pilihJenjangLogin('smp')"><i class="fas fa-school me-2"></i>WUSTHA</button>
+                <button type="button" class="btn btn-outline-primary btn-lg" onclick="window.pilihJenjangLogin('sma')"><i class="fas fa-school me-2"></i>ULYA</button>
             </div>
         </div>
         <form id="loginForm" style="display: none;">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="badge bg-primary fs-6" id="jenjangPilihanLabel">SMP</span>
+                <span class="badge bg-primary fs-6" id="jenjangPilihanLabel">WUSTHA</span>
                 <button type="button" class="btn btn-link btn-sm p-0" onclick="window.kembaliPilihJenjang()">Ganti jenjang</button>
             </div>
             <div class="mb-3">
@@ -2307,7 +2307,7 @@
                         <!-- PONDOK PESANTREN -->
                         <div class="tab-pane fade" id="sub-ttd-pondok">
                             <div class="row mb-3">
-                                <div class="col-md-6"><label>Jenis Lembaga</label><select id="jenjang" class="form-select"><option value="pesantren">Pondok Pesantren</option><option value="smp">SMP</option><option value="sma">SMA</option></select></div>
+                                <div class="col-md-6"><label>Jenis Lembaga</label><select id="jenjang" class="form-select"><option value="pesantren">Pondok Pesantren</option><option value="smp">WUSTHA</option><option value="sma">ULYA</option></select></div>
                                 <div class="col-md-6"><label>Nama Lembaga</label><input type="text" id="pondokNama" class="form-control" placeholder="PPS. Ibnul Jauzy" required></div>
                                 <div class="col-md-6"><label>Desa / Kecamatan</label><input type="text" id="alamatDesa" class="form-control" placeholder="Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai" required></div>
                                 <div class="col-md-4 mt-3"><label>Kabupaten</label><input type="text" id="kabupaten" class="form-control" placeholder="Langkat" required></div>
@@ -3068,7 +3068,7 @@
     let jenjangAktif = null;          // jenjang akun yang sedang login (dari data/{uid}/meta/profil)
     let jenjangPilihanLogin = null;   // jenjang yang dipilih di halaman login
     // ==================== JENIS LEMBAGA ====================
-    // Teks cetakan per jenis lembaga. Nama kementerian dan unit SMP/SMA perlu dicek ke nomenklatur resmi.
+    // Teks cetakan per jenis lembaga. WUSTHA dan ULYA memakai kementerian dan unit yang sama dengan pesantren.
     const JENIS_LEMBAGA = {
         pesantren: {
             namaJenis: 'Pondok Pesantren',
@@ -3079,22 +3079,23 @@
             bendaharaLabel: 'Bendahara BOS Pondok'
         },
         smp: {
-            namaJenis: 'SMP',
-            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS SMP',
-            kementerian: 'Kementerian Pendidikan Dasar dan Menengah',
-            unitOrganisasi: 'Ditjen Pendidikan Dasar dan Menengah',
-            danaLabel: 'Dana BOS SMP yang diterima',
-            bendaharaLabel: 'Bendahara BOS SMP'
+            namaJenis: 'WUSTHA',
+            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS WUSTHA',
+            kementerian: 'Kementerian Agama',
+            unitOrganisasi: 'Ditjen Pendidikan Islam',
+            danaLabel: 'Dana BOS WUSTHA yang diterima',
+            bendaharaLabel: 'Bendahara BOS WUSTHA'
         },
         sma: {
-            namaJenis: 'SMA',
-            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS SMA',
-            kementerian: 'Kementerian Pendidikan Dasar dan Menengah',
-            unitOrganisasi: 'Ditjen Pendidikan Dasar dan Menengah',
-            danaLabel: 'Dana BOS SMA yang diterima',
-            bendaharaLabel: 'Bendahara BOS SMA'
+            namaJenis: 'ULYA',
+            judulLpj: 'LAPORAN PERTANGGUNGJAWABAN BOS ULYA',
+            kementerian: 'Kementerian Agama',
+            unitOrganisasi: 'Ditjen Pendidikan Islam',
+            danaLabel: 'Dana BOS ULYA yang diterima',
+            bendaharaLabel: 'Bendahara BOS ULYA'
         }
     };
+    function labelJenjang(kunci) { return JENIS_LEMBAGA[kunci]?.namaJenis || String(kunci || '-').toUpperCase(); }
     function jenisAktif() { const j = jenjangAktif || ttdData?.jenjang; return JENIS_LEMBAGA[j] ? j : 'pesantren'; }
     function teksJenis() { return JENIS_LEMBAGA[jenisAktif()]; }
     function applyJenisLembaga() { document.title = `LPJ BOS - ${teksJenis().namaJenis} - Sistem Informasi Keuangan BOS`; }
@@ -6587,7 +6588,7 @@ window.downloadTemplateGaji = function() {
     // ==================== PILIH JENJANG SAAT LOGIN ====================
     window.pilihJenjangLogin = function(jenjang) {
         jenjangPilihanLogin = jenjang;
-        document.getElementById('jenjangPilihanLabel').textContent = jenjang.toUpperCase();
+        document.getElementById('jenjangPilihanLabel').textContent = labelJenjang(jenjang);
         document.getElementById('stepJenjang').style.display = 'none';
         document.getElementById('loginForm').style.display = 'block';
         document.getElementById('loginEmail').focus();
@@ -6656,7 +6657,7 @@ window.downloadTemplateGaji = function() {
             return gagalLogin('Akun ini belum memiliki jenjang. Hubungi admin.');
         }
         if (jenjangPilihanLogin && jenjangPilihanLogin !== jenjang) {
-            return gagalLogin(`Akun ini untuk ${jenjang.toUpperCase()}. Pilih ${jenjang.toUpperCase()} atau gunakan akun ${jenjangPilihanLogin.toUpperCase()}.`);
+            return gagalLogin(`Akun ini untuk ${labelJenjang(jenjang)}. Pilih ${labelJenjang(jenjang)} atau gunakan akun ${labelJenjang(jenjangPilihanLogin)}.`);
         }
         jenjangAktif = jenjang;
         tampilkanJenjang(jenjang);
@@ -6704,11 +6705,11 @@ window.downloadTemplateGaji = function() {
         catch (e) { notify('File tidak bisa dibaca sebagai JSON.', 'danger'); return; }
         if (!paket || paket.format !== 'lpj-bos-backup' || !paket.data) { notify('Bukan file backup LPJ BOS.', 'danger'); return; }
         if (paket.jenjang !== jenjangAktif) {
-            notify(`Backup ini milik ${String(paket.jenjang || '-').toUpperCase()}. Tidak bisa dipulihkan ke akun ${jenjangAktif.toUpperCase()}.`, 'danger');
+            notify(`Backup ini milik ${labelJenjang(paket.jenjang)}. Tidak bisa dipulihkan ke akun ${labelJenjang(jenjangAktif)}.`, 'danger');
             return;
         }
         const ringkas = KOLEKSI_BACKUP.map(k => `- ${k}: ${(paket.data[k] || []).length} dokumen`).join('\n');
-        const ya = confirm(`Pulihkan data ${jenjangAktif.toUpperCase()} dari backup tanggal ${String(paket.dibuatPada).slice(0, 10)}?\n\n${ringkas}\n\nSeluruh data yang ada sekarang akan DIGANTI. Sebelum itu, data saat ini diunduh otomatis sebagai pengaman.`);
+        const ya = confirm(`Pulihkan data ${labelJenjang(jenjangAktif)} dari backup tanggal ${String(paket.dibuatPada).slice(0, 10)}?\n\n${ringkas}\n\nSeluruh data yang ada sekarang akan DIGANTI. Sebelum itu, data saat ini diunduh otomatis sebagai pengaman.`);
         if (!ya) return;
 
         showLoading();
@@ -6860,7 +6861,7 @@ window.downloadTemplateGaji = function() {
         el.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.remove()">
             <div style="background:#fff;color:#111;max-width:760px;width:100%;max-height:85vh;overflow:auto;border-radius:12px;padding:20px">
                 <div style="display:flex;justify-content:space-between;align-items:center">
-                    <h5 style="margin:0">Pemeriksaan data ${esc(jenjangAktif.toUpperCase())}</h5>
+                    <h5 style="margin:0">Pemeriksaan data ${esc(labelJenjang(jenjangAktif))}</h5>
                     <button onclick="document.getElementById('modalPemeriksaan').remove()" class="btn btn-sm btn-outline-secondary">Tutup</button>
                 </div>
                 <p style="font-size:.85rem;margin:8px 0 0;color:#555">Pemeriksaan ini hanya memberi peringatan. Data tidak diubah.</p>
@@ -7555,8 +7556,8 @@ window.downloadTemplateGaji = function() {
         "Pembelian peralatan ibadah": "K13",
         "dll...": "K14"
 };
-    // Kode komponen per jenis lembaga. SMP dan SMA belum diisi: isi sesuai juknis, atau pakai komponen kustom.
-    const KODE_KOMPONEN_PER_JENIS = { pesantren: KODE_KOMPONEN, smp: {}, sma: {} };
+    // Kode komponen per jenis lembaga. SMP dan SMA memakai daftar yang sama dengan pesantren.
+    const KODE_KOMPONEN_PER_JENIS = { pesantren: KODE_KOMPONEN, smp: KODE_KOMPONEN, sma: KODE_KOMPONEN };
     function getKodeKomponen() { return KODE_KOMPONEN_PER_JENIS[jenisAktif()] || {}; }
 
     // Komponen tambahan dari database: [{ nama, kode }]. Sinkron lewat settings key "komponenPembiayaan".
