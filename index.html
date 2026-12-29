@@ -1986,6 +1986,7 @@
             </div>
             <div class="modal-body">
                 <div id="printPeriodeInfo" class="alert alert-info py-2 small mb-3" style="display:none;"></div>
+                <div id="opsiRekapCetak" class="form-check form-switch mb-3" style="display:none"><input class="form-check-input" type="checkbox" id="cetakRekap" checked><label class="form-check-label" for="cetakRekap">Sertakan tabel Rekapitulasi Realisasi</label></div>
                 <p class="text-muted mb-3">Pilih orientasi halaman untuk mencetak:</p>
                 <div class="row g-3">
                     <div class="col-6">
@@ -2806,6 +2807,7 @@
                                     <tbody class="hidden-note"><tr><td colspan="11"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
                                 </table>
                             </div>
+                            <div id="rekapRealisasi" class="table-responsive mt-3"></div>
                         </div>
 
                         <!-- SUBTAB PAJAK -->
@@ -3839,6 +3841,65 @@
     function renderBkuTable() { renderBkuRows(filteredBkuData, saldoAwalBos); }
     function renderBkuTableDenganSaldoAwal(data, saldoAwalBulan) { renderBkuRows(data, saldoAwalBulan); }
 
+    // ===== REKAPITULASI REALISASI: anggaran (RAB) vs realisasi per komponen =====
+    function htmlRekapRealisasi() {
+        const tahap = periodeLpj?.tahap || '';
+        const bulan = document.getElementById('realisasiFilterBulan')?.value || 'all';
+        let awal = null, akhir = null;
+        if (bulan !== 'all') {
+            const [m, y] = bulan.split('-').map(Number);
+            awal = y * 12 + m; akhir = awal;
+        } else if (periodeLpj) {
+            awal = periodeLpj.tahun * 12 + periodeLpj.awal; akhir = periodeLpj.tahun * 12 + periodeLpj.akhir;
+        }
+        const peta = new Map();
+        const baris = (nama) => {
+            const n = normalizeKomponen(nama) || '(tanpa komponen)';
+            const k = n.toLowerCase();
+            if (!peta.has(k)) peta.set(k, { nama: n, kode: kodeKomponen(n) || '-', rab: 0, lalu: 0, ini: 0 });
+            return peta.get(k);
+        };
+        rkasData.filter(r => !tahap || r.tahap === tahap).forEach(r => { baris(r.komponenNama).rab += Number(r.jumlah) || 0; });
+        dataTahap(realisasiData).forEach(r => {
+            let t = null;
+            if (awal !== null) {
+                const d = parseTanggal(r.tanggal || '');
+                t = d.getFullYear() * 12 + d.getMonth() + 1;
+                if (!(t <= akhir)) return;
+            }
+            baris(r.komponen)[t !== null && t < awal ? 'lalu' : 'ini'] += Number(r.totalPengeluaran) || 0;
+        });
+        const rows = [...peta.values()].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
+        const total = rows.reduce((t, r) => ({ rab: t.rab + r.rab, lalu: t.lalu + r.lalu, ini: t.ini + r.ini }), { rab: 0, lalu: 0, ini: 0 });
+        const pakai = total.lalu + total.ini;
+        const pagu = tahap ? (paguUntukTahap(tahap) || 0) : Object.values(paguTahapMap).reduce((t, v) => t + (Number(v) || 0), 0);
+        const persen = (a, b) => b > 0 ? (a / b * 100).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%' : '-';
+        const ket = (rab, real) => !rab && real ? 'Di luar RAB' : real - rab >= 1 ? 'Melebihi anggaran' : rab - real >= 1 ? (real ? 'Masih ada sisa' : 'Belum direalisasikan') : 'Sesuai';
+        const uang = v => `<td style="text-align:right;white-space:nowrap">${formatRupiah(v)}</td>`;
+        const kolom = (r) => `${uang(r.rab)}${uang(r.lalu)}${uang(r.ini)}${uang(r.lalu + r.ini)}${uang(r.rab - r.lalu - r.ini)}<td style="text-align:right">${persen(r.lalu + r.ini, r.rab)}</td>`;
+
+        let status;
+        if (!pagu) status = 'Pagu belum diisi (menu RAB), sehingga kesesuaian belum dapat dinilai.';
+        else if (pakai - pagu >= 1) status = `TIDAK SESUAI: realisasi melebihi pagu sebesar ${formatRupiah(pakai - pagu)}.`;
+        else if (pagu - pakai >= 1) status = `BELUM HABIS: sisa pagu ${formatRupiah(pagu - pakai)}.`;
+        else status = 'SESUAI: realisasi sama dengan pagu.';
+        const bermasalah = rows.filter(r => r.lalu + r.ini - r.rab >= 1).length;
+        if (bermasalah) status += ` Perhatian: ${bermasalah} komponen melebihi anggaran atau di luar RAB.`;
+        if (pagu && Math.abs(pagu - total.rab) >= 1) status += ` Total RAB (${formatRupiah(total.rab)}) belum sama dengan pagu.`;
+
+        return `<p style="font-weight:bold;margin:12px 0 4px">REKAPITULASI REALISASI PENGGUNAAN DANA BOS${tahap ? ' - ' + esc(tahap) : ' - Semua Tahap'}</p>
+            <p style="margin:0 0 4px">Pagu: <b>${formatRupiah(pagu)}</b> | Realisasi: <b>${formatRupiah(pakai)}</b> | Sisa pagu: <b>${formatRupiah(pagu - pakai)}</b> | Penyerapan: <b>${persen(pakai, pagu)}</b></p>
+            <table class="table table-bordered table-sm"><thead><tr><th>No</th><th>Kode</th><th>Komponen</th><th>Anggaran (RAB)</th><th>Realisasi s.d. periode lalu</th><th>Realisasi periode ini</th><th>Jumlah realisasi</th><th>Sisa anggaran</th><th>%</th><th>Keterangan</th></tr></thead><tbody>
+            ${rows.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(r.kode)}</td><td>${esc(r.nama)}</td>${kolom(r)}<td>${ket(r.rab, r.lalu + r.ini)}</td></tr>`).join('')}
+            <tr style="font-weight:bold"><td colspan="3">JUMLAH</td>${kolom(total)}<td>${ket(total.rab, pakai)}</td></tr></tbody></table>
+            <p style="margin:4px 0 8px"><b>Status:</b> ${status}</p>`;
+    }
+
+    function renderRekapRealisasi() {
+        const el = document.getElementById('rekapRealisasi');
+        if (el) el.innerHTML = htmlRekapRealisasi();
+    }
+
     function renderRealisasiTable() {
         const body = document.getElementById('realisasiBody');
         if (!body) return;
@@ -3862,6 +3923,8 @@
                     <button class="btn btn-sm btn-danger" onclick="deleteData('realisasi',${jsArg(item.id)})"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`).join('');
+        const jumlah = filteredRealisasiData.reduce((t, r) => t + (Number(r.totalPengeluaran) || 0), 0);
+        body.innerHTML += `<tr class="fw-bold table-light"><td colspan="9" class="text-end">TOTAL REALISASI</td><td class="text-end">${formatRupiah(jumlah)}</td><td class="aksi-col"></td></tr>`;
     }
 
     function renderPajakTable() {
@@ -4455,6 +4518,7 @@
             realisasiBukti !== 'all' ? realisasiBulan.filter(r => String(r.noBukti || '').trim() === realisasiBukti) : realisasiBulan
         );
         renderRealisasiTable();
+        renderRekapRealisasi();
         renderRingkasanBukti('realisasiRingkasanBukti', realisasiBukti, filteredRealisasiData, r => r.totalPengeluaran, 'Total Pengeluaran');
 
         const pajakBulan = filterByMonth(dataTahap(pajakData), document.getElementById('pajakFilterBulan')?.value || 'all');
@@ -4832,11 +4896,18 @@
         pendingPrintTableId = tableId;
         pendingPrintTitle = title;
         updatePrintInfo(tableId, title);
+        const adaRekap = title.includes('REALISASI') && !getNoBuktiAktif(title) && !document.getElementById(tableId)?.classList.contains('data-hidden');
+        document.getElementById('opsiRekapCetak').style.display = adaRekap ? '' : 'none';
+        try { document.getElementById('cetakRekap').checked = localStorage.getItem('lpjCetakRekap') !== '0'; } catch (e) {}
         selectedOrientation = null;
         document.querySelectorAll('.orientation-option').forEach(el => el.classList.remove('selected'));
         document.getElementById('btnPrintOrientation').disabled = true;
         bootstrap.Modal.getOrCreateInstance(document.getElementById('orientationModal')).show();
     };
+
+    document.getElementById('cetakRekap')?.addEventListener('change', e => {
+        try { localStorage.setItem('lpjCetakRekap', e.target.checked ? '1' : '0'); } catch (err) {}
+    });
 
     window.executePrintWithOrientation = function() {
         if (!selectedOrientation) {
@@ -4983,7 +5054,9 @@
             let html = '<table class="print-table"><thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Komponen</th><th>Uraian</th><th>Volume</th><th>Satuan</th><th>@Rp</th><th>Total</th></tr></thead><tbody>';
             html += data.length === 0 ? empty(10) : data.map((item, idx) =>
                 `<tr>${td(idx + 1, 'text-align:center')}${td(item.tanggal)}${td(item.noKode)}${td(item.noBukti)}${td(item.komponen)}${td(item.uraian)}${td(item.volume || 0, 'text-align:center')}${td(item.satuan)}${money(item.hargaSatuan)}${money(item.totalPengeluaran)}</tr>`).join('');
-            return html + '</tbody></table>';
+            if (blank) return html + '</tbody></table>';
+            html += `<tr style="font-weight:bold"><td colspan="9" style="text-align:right">TOTAL REALISASI</td>${money(data.reduce((t, r) => t + (Number(r.totalPengeluaran) || 0), 0))}</tr>`;
+            return html + '</tbody></table>' + (tanpaSaldo || !document.getElementById('cetakRekap')?.checked ? '' : htmlRekapRealisasi());
         }
         if (title.includes('PAJAK')) {
             let html = '<table class="print-table"><thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Uraian</th><th>PPN (11%)</th><th>PPh 21 (2%)</th><th>PPh 22</th><th>PPh 23 (2%)</th><th>Jumlah</th></tr></thead><tbody>';
@@ -7779,6 +7852,7 @@ window.downloadTemplateGaji = function() {
         if (!body || !foot) return;
         const tahap = document.getElementById('rkasTahap')?.value || '';
         renderRingkasanPagu(tahap, grupRkas(tahap).reduce((sum, g) => sum + g.total, 0));
+        renderRekapRealisasi();
         if (!tahap) {
             body.innerHTML = '<tr><td colspan="7" class="p-0"><div class="empty-state"><i class="fas fa-circle-info"></i><div>Pilih tahap BOS terlebih dahulu</div></div></td></tr>';
             foot.innerHTML = '';
