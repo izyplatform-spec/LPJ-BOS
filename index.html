@@ -1870,6 +1870,74 @@
             .nav-actions .btn { padding: .42rem .6rem; }
         }
     </style>
+<style>
+    /* Rapikan menu RAB/RKAS di HP */
+    @media screen and (max-width: 768px) {
+        #rabRkas .card-body { padding: 12px; }
+        #rabSubtab.subtab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #rabRkas .rab-aksi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        #rabRkas .rab-aksi .btn:not(.dropdown-item) { width: 100%; height: 100%; min-height: 44px; margin: 0; font-size: 13px; line-height: 1.25; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+        #rkasForm > [class*="col-md-2"], #rkasForm > [class*="col-md-3"] { flex: 0 0 auto; width: 50%; }
+        #rkasForm > div:last-child { width: 100%; }
+        #rabRkas .form-control, #rabRkas .form-select { font-size: 16px; min-height: 42px; }
+        #rabRkas form .btn { min-height: 44px; }
+        #sub-rab-rincian .table-responsive { -webkit-overflow-scrolling: touch; }
+        #sub-rab-rincian table { min-width: 640px; font-size: 12px; }
+        #sub-rab-rincian th, #sub-rab-rincian td { padding: 6px; }
+        #sub-rab-rincian th { width: auto !important; white-space: nowrap; }
+        #sub-rab-rincian td:nth-child(2) { min-width: 170px; }
+    }
+</style>
+<style>
+    #rkasTableBody td:nth-child(2) { white-space: normal; overflow-wrap: break-word; word-break: break-word; }
+</style>
+<style>
+    #rabRkas .rab-panel { border: 1px solid var(--bs-border-color); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    #rabRkas .rab-judul { font-weight: 700; margin-bottom: 8px; }
+    @media screen and (min-width: 992px) {
+        #rabRkas .rab-aksi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+        #rabRkas #rkasTableBody td, #rabRkas thead th { vertical-align: middle; }
+        #rabRkas thead th { text-align: center; }
+    }
+</style>
+<style>
+    /* RAB di laptop: Tahap, Tanggal, Salin, dan dropdown dalam satu baris */
+    @media screen and (min-width: 992px) {
+        #rabRkas .card-body > .row:has(> .rab-aksi) { flex-wrap: nowrap; }
+        #rabRkas .card-body > .row:has(> .rab-aksi) > div:not(.rab-aksi) { flex: 1 1 0; width: auto; min-width: 130px; }
+        #rabRkas .rab-aksi { flex: 0 0 auto; width: auto; flex-wrap: nowrap; align-items: flex-end; gap: 8px; }
+        #rkasTahap, #rabTanggal, #rabRkas .rab-aksi .btn:not(.dropdown-item) { height: 40px; }
+        #rabRkas .rab-aksi .btn { white-space: nowrap; }
+    }
+    @media screen and (min-width: 992px) and (max-width: 1399px) {
+        #rabRkas .rab-aksi .btn:not(.dropdown-item) { font-size: 13px; padding-left: 8px; padding-right: 8px; }
+    }
+<style>
+    /* Tabel rincian RAB/RKAS: header jelas, angka rata kanan, grup dan total terpisah */
+    #rabRkas .rab-tabel { --bs-table-border-color: var(--bs-border-color-translucent); font-size: 13px; margin-bottom: 0; }
+    #rabRkas .rab-tabel thead th { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 9px 8px; }
+    #rabRkas .rab-tabel td { padding: 7px 8px; }
+    #rabRkas .rab-tabel td.rab-kode { font-family: var(--bs-font-monospace); font-size: 12px; white-space: nowrap; color: var(--bs-secondary-color); }
+    #rabRkas .rab-tabel td.rab-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #rabRkas .rab-tabel tr.rab-item td:nth-child(2) { line-height: 1.45; }
+    #rabRkas .rab-tabel tr.rab-grup td { background: var(--bs-secondary-bg); color: var(--bs-emphasis-color); border-top: 2px solid var(--bs-border-color); padding-top: 9px; padding-bottom: 9px; }
+    #rabRkas .rab-tabel tr.rab-subtotal td { font-weight: 600; background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color); }
+    #rabRkas .rab-tabel tr.rab-total td { font-weight: 700; background: var(--bs-tertiary-bg); border-top: 2px solid var(--bs-border-color); padding-top: 9px; padding-bottom: 9px; }
+    #rabRkas .rab-tabel td.text-center .btn { padding: .2rem .45rem; }
+<style>
+    /* Tabel RAB/RKAS: bingkai membulat, header tetap saat digulir, ritme baris lebih nyaman */
+    #rabRkas .rab-tabel-wrap { border: 1px solid var(--bs-border-color-translucent); border-radius: 10px; max-height: 68vh; overflow: auto; }
+    #rabRkas .rab-tabel { border-color: var(--bs-border-color-translucent); }
+    #rabRkas .rab-tabel thead th { position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 var(--bs-border-color); }
+    #rabRkas .rab-tabel tr.rab-item td { padding-top: 8px; padding-bottom: 8px; }
+    #rabRkas .rab-tabel td:nth-child(2) { min-width: 180px; }
+    #rabRkas .rab-tabel td:last-child { text-align: center; }
+    #rabRkas .rab-jml { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--bs-body-bg); color: var(--bs-secondary-color); border: 1px solid var(--bs-border-color-translucent); vertical-align: 1px; }
+    #rabRkas .rab-tabel tr.rab-subtotal td:first-child { padding-left: 16px; }
+    /* Saat disorot kursor: teks tetap kontras (kode tidak lagi abu-abu pudar) */
+    #rabRkas .rab-tabel tr.rab-item:hover td { color: var(--bs-body-color); }
+    #rabRkas .rab-tabel tr.rab-item:hover td.rab-kode { color: var(--bs-emphasis-color); font-weight: 600; }
+</style>
 </head>
 <body>
 
@@ -2397,37 +2465,49 @@
             <p class="text-muted small mb-3">Susun rincian anggaran per komponen untuk tiap tahap BOS. Nomor komponen (01, 02, ...) mengikuti daftar Input Transaksi, dan sub kode (01.1, 01.2, ...) dibuat otomatis.</p>
             <div class="row g-2 align-items-end mb-3">
                 <div class="col-md-4">
-                    <label class="form-label fw-bold">Tahap BOS</label>
-                    <select id="rkasTahap" class="form-select">
-                        <option value="">-- Pilih Tahap BOS --</option>
-                        <option value="Tahap I">Tahap I</option>
-                        <option value="Tahap II">Tahap II</option>
-                        <option value="Tahap III">Tahap III</option>
-                        <option value="Tahap IV">Tahap IV</option>
-                    </select>
+                    <label class="form-label fw-bold" for="rkasTahap">Tahap BOS</label>
+                    <div class="input-group">
+                        <input type="text" id="rkasTahap" class="form-control bg-light" readonly tabindex="-1" placeholder="Belum diatur">
+                        <button type="button" class="btn btn-outline-secondary" onclick="bukaPeriodeTahap()" title="Ubah tahap di Periode &amp; Tahap LPJ"><i class="fas fa-pen"></i> Ubah</button>
+                    </div>
+                    <small class="text-muted">Mengikuti Periode &amp; Tahap LPJ</small>
                 </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold" for="rabTanggal">Tanggal RAB</label>
+                    <input type="date" id="rabTanggal" class="form-control">
+                </div>
+                    <div class="col-12 col-lg rab-aksi">
+                        <button type="button" class="btn btn-outline-secondary" onclick="salinRkasSebelumnya()"><i class="fas fa-copy"></i> Salin RAB Tahap Sebelumnya</button>
+                        <input type="file" id="rkasFileImport" accept=".xls,.xlsx" class="d-none">
+<div class="dropdown">
+<button type="button" class="btn btn-outline-primary dropdown-toggle w-100" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-file-excel"></i> Impor / Ekspor / Cetak</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><button type="button" class="dropdown-item py-2" onclick="imporRkasExcel()"><i class="fas fa-file-import"></i> Impor dari Excel</button></li>
+<li><button type="button" class="dropdown-item py-2" onclick="eksporRkasExcel()"><i class="fas fa-file-excel"></i> Ekspor Excel</button></li>
+<li><button type="button" class="dropdown-item py-2" onclick="cetakRkas()"><i class="fas fa-file-pdf"></i> Cetak / PDF</button></li>
+</ul>
+</div>
+                    </div>
             </div>
-            <ul class="nav subtab-nav no-print" id="rabSubtab" role="tablist">
-                <li class="nav-item">
-                    <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-rab-rincian">
-                        <i class="fas fa-list-ol me-1"></i> Rincian RAB
-                    </button>
-                </li>
-                <li class="nav-item">
-                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-rab-kop">
-                        <i class="fas fa-print me-1"></i> Kop &amp; Cetak
-                    </button>
-                </li>
-            </ul>
+            
             <div class="tab-content subtab-content mt-3">
                 <div class="tab-pane fade show active" id="sub-rab-rincian">
-                    <div class="text-md-end mb-3">
-                        <input type="file" id="rkasFileImport" accept=".xls,.xlsx" class="d-none">
-                        <button type="button" class="btn btn-outline-primary" onclick="imporRkasExcel()"><i class="fas fa-file-import"></i> Impor dari Excel</button>
-                        <button type="button" class="btn btn-outline-success" onclick="eksporRkasExcel()"><i class="fas fa-file-excel"></i> Ekspor Excel</button>
-                        <button type="button" class="btn btn-outline-danger" onclick="cetakRkas()"><i class="fas fa-file-pdf"></i> Cetak / PDF</button>
+<div class="rab-panel">
+<div class="rab-judul">Pagu Dana BOS</div>
+            <form id="paguForm" class="row g-2 align-items-end mb-2">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Pagu Dana BOS (Rp) untuk tahap yang dipilih</label>
+                        <input type="number" id="paguNilai" class="form-control form-control-sm" min="0" step="any" required>
                     </div>
-            <form id="rkasForm" class="row g-2 mb-4">
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-save"></i> Simpan Pagu</button>
+                    </div>
+                </form>
+                <div id="rabRingkasanPagu" class="mt-2"></div>
+</div>
+<div class="rab-panel">
+<div class="rab-judul">Input Rincian Anggaran</div>
+            <form id="rkasForm" class="row g-2">
                 <div class="col-md-4">
                     <label class="form-label small fw-bold">Komponen</label>
                     <select id="rkasKomponen" class="form-select" required></select>
@@ -2457,82 +2537,24 @@
                     <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus"></i> Tambah</button>
                 </div>
             </form>
-            <form id="paguForm" class="row g-2 align-items-end mb-2">
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Pagu Dana BOS (Rp) untuk tahap yang dipilih</label>
-                        <input type="number" id="paguNilai" class="form-control form-control-sm" min="0" step="any" required>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-save"></i> Simpan Pagu</button>
-                    </div>
-                </form>
-                <div id="rabRingkasanPagu" class="mb-3"></div>
-                <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle">
+</div>
+                <div class="table-responsive rab-tabel-wrap">
+                <table class="table table-bordered table-hover align-middle rab-tabel">
                     <thead><tr>
                         <th style="width:90px">Kode</th>
                         <th>Uraian</th>
                         <th style="width:90px">Volume</th>
-                        <th style="width:100px">Satuan</th>
-                        <th style="width:150px">Harga Satuan</th>
-                        <th style="width:160px">Jumlah</th>
-                        <th style="width:70px">Aksi</th>
+                        <th style="width:90px">Satuan</th>
+                        <th style="width:130px">Harga Satuan</th>
+                        <th style="width:150px">Jumlah</th>
+                        <th style="width:96px">Aksi</th>
                     </tr></thead>
                     <tbody id="rkasTableBody"></tbody>
                     <tfoot id="rkasTableFoot"></tfoot>
                 </table>
             </div>
                 </div>
-                <div class="tab-pane fade" id="sub-rab-kop">
-            <form id="rabKopForm" class="card card-body bg-light border-0 mb-4">
-                <div class="fw-bold mb-2"><i class="fas fa-heading me-1"></i> Kop RAB <span class="text-muted small fw-normal">(untuk cetak dan Excel, disimpan per tahap)</span></div>
-                <div class="row g-2">
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold">Jenis Lembaga</label>
-                        <select id="rabJenis" class="form-select form-select-sm" required>
-                            <option value="pesantren">Pesantren</option>
-                            <option value="smp">SMP</option>
-                            <option value="sma">SMA</option>
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label small fw-bold" id="rabLabelNama">Nama Pesantren</label>
-                        <input type="text" id="rabNama" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold">Tahun Anggaran</label>
-                        <input type="number" id="rabTahunKop" class="form-control form-control-sm" min="2000" max="2100" required>
-                    </div>
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-save"></i> Simpan Kop</button>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Kelurahan/Kecamatan</label>
-                        <input type="text" id="rabDesa" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Kabupaten</label>
-                        <input type="text" id="rabKabupaten" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Provinsi</label>
-                        <input type="text" id="rabProvinsi" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Kepala</label>
-                        <input type="text" id="rabKepala" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Bendahara BOS</label>
-                        <input type="text" id="rabBendahara" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold">Tanggal RAB</label>
-                        <input type="date" id="rabTanggal" class="form-control form-control-sm">
-                    </div>
-                </div>
-            </form>
-                </div>
+                
             </div>
         </div>
     </div>
@@ -2565,10 +2587,13 @@
                         <select id="noBuktiTujuan" class="form-select form-select-sm mt-2 d-none" title="Pilih no. bukti yang ingin ditambah item"></select>
                     </div>
                     <div class="col-12">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="isPencairan">
-                            <label class="form-check-label fw-bold text-success" for="isPencairan"><i class="fas fa-arrow-down me-1"></i>Pencairan dana (penerimaan ke rekening, bukan belanja)</label>
-                        </div>
+                        <label class="form-label fw-bold" for="jenisTransaksi">Jenis transaksi</label>
+                            <select class="form-select" id="jenisTransaksi">
+                                <option value="belanja" selected>Belanja</option>
+                                <option value="pencairan">Pencairan dana BOS (penerimaan)</option>
+                                <option value="talangan">Dana talangan (penerimaan)</option>
+                                <option value="pengembalian">Pengembalian talangan (isi jumlah di Harga Satuan)</option>
+                            </select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><i class="fas fa-layer-group text-primary me-1"></i>Tahap BOS</label>
@@ -4673,6 +4698,7 @@
             unsubscribePeriode = onSnapshot(query(colRef("settings"), where("key", "==", "periodeLpj")), (snapshot) => {
                 if (snapshot.empty) { periodeLpj = null; periodeDocId = null; }
                 else { periodeDocId = snapshot.docs[0].id; periodeLpj = snapshot.docs[0].data().value || null; }
+                window.syncRkasTahap?.();
                 isiFormKop();
                 loadPeriodeToForm();
                 populateBulanFilters();
@@ -5562,26 +5588,27 @@ window.deleteData = async function(type, id) {
 
     // Saat pencairan: komponen, volume, satuan, harga, dan pengeluaran dinonaktifkan
     function togglePencairan() {
-        const on = !!document.getElementById('isPencairan')?.checked;
-        ['komponen', 'volume', 'satuan', 'hargaSatuan', 'pengeluaran'].forEach(id => {
+        const jenis = document.getElementById('jenisTransaksi')?.value || 'belanja';
+        const masuk = jenis === 'pencairan' || jenis === 'talangan';
+        const kembali = jenis === 'pengembalian';
+        const atur = (id, mati) => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.disabled = on;
-            // Sembunyikan kolom isian (label dan input) yang tidak perlu untuk pencairan
+            el.disabled = mati;
             const kolom = el.closest('.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-12');
-            if (kolom) kolom.style.display = on ? 'none' : '';
-        });
-        if (on) {
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-            set('komponen', '');
-            set('volume', '0');
-            set('satuan', '');
-            set('hargaSatuan', '0');
-            set('pengeluaran', '0');
-        }
+            if (kolom) kolom.style.display = mati ? 'none' : '';
+        };
+        ['komponen', 'volume', 'satuan'].forEach(id => atur(id, masuk || kembali));
+        ['hargaSatuan', 'pengeluaran'].forEach(id => atur(id, masuk));
+        atur('penerimaan', kembali);
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        if (masuk || kembali) { set('komponen', ''); set('satuan', ''); set('volume', kembali ? '1' : '0'); }
+        else if (!(Number(document.getElementById('volume')?.value) > 0)) set('volume', '1');
+        if (masuk) { set('hargaSatuan', '0'); set('pengeluaran', '0'); }
+        if (kembali) set('penerimaan', '0');
         if (typeof hitungPengeluaranOtomatis === 'function') hitungPengeluaranOtomatis();
     }
-    document.getElementById('isPencairan')?.addEventListener('change', togglePencairan);
+    document.getElementById('jenisTransaksi')?.addEventListener('change', togglePencairan);
     document.getElementById('bkuHanyaRab')?.addEventListener('change', refreshKomponenList);
     document.getElementById('bkuTahap')?.addEventListener('change', refreshKomponenList);
     document.getElementById('komponen')?.addEventListener('focus', refreshKomponenList);
@@ -5608,13 +5635,16 @@ window.deleteData = async function(type, id) {
         const hargaSatuan = angkaHargaSatuan();
         const penerimaan = parseFloat(document.getElementById('penerimaan').value) || 0;
         const pengeluaran = parseFloat(document.getElementById('pengeluaran').value) || 0;
-        const isPencairan = !!document.getElementById('isPencairan')?.checked;
+        const jenis = document.getElementById('jenisTransaksi')?.value || 'belanja';
+        const isPencairan = jenis === 'pencairan' || jenis === 'talangan';
+        const isKembali = jenis === 'pengembalian';
+        const bukanBelanja = isPencairan || isKembali;
 
-        if (!tanggal || !noBukti || !uraian || (!komponen && !isPencairan)) {
+        if (!tanggal || !noBukti || !uraian || (!komponen && !bukanBelanja)) {
             notify("Mohon lengkapi data yang diperlukan!");
             return;
         }
-        if (isPencairan) {
+        if (bukanBelanja) {
             noKode = '';
         } else if (!kodeKomponen(komponen)) {
             noKode = await tambahKomponenBaru(komponen);
@@ -5622,7 +5652,7 @@ window.deleteData = async function(type, id) {
         } else {
             noKode = kodeKomponen(komponen);
         }
-        if (!noKode && !isPencairan) { notify("Mohon lengkapi data yang diperlukan!"); return; }
+        if (!noKode && !bukanBelanja) { notify("Mohon lengkapi data yang diperlukan!"); return; }
         const nilaiPengeluaran = isPencairan ? 0 : (pengeluaran > 0 ? pengeluaran : round2(volume * hargaSatuan));
         if (isPencairan && penerimaan <= 0) { notify("Isi jumlah penerimaan untuk pencairan dana!", 'warning'); return; }
         if (nilaiPengeluaran <= 0 && penerimaan <= 0) {
@@ -5630,15 +5660,20 @@ window.deleteData = async function(type, id) {
             return;
         }
 
+        if (isKembali) {
+            const sisa = bkuData.reduce((t, r) => t + (r.talangan ? Number(r.penerimaan) || 0 : 0) - (r.jenis === 'pengembalian' ? Number(r.pengeluaran) || 0 : 0), 0);
+            if (nilaiPengeluaran - sisa >= 1) { notify(`Pengembalian melebihi sisa talangan (${formatRupiah(sisa)}).`, 'warning'); return; }
+        }
+
         const tahapInput = document.getElementById('bkuTahap')?.value || '';
         if (!tahapInput) { notify("Pilih tahap BOS transaksi terlebih dahulu!", 'warning'); return; }
-        const rabTahapIni = isPencairan ? [] : komponenRabTahap(tahapInput);
+        const rabTahapIni = bukanBelanja ? [] : komponenRabTahap(tahapInput);
         const diLuarRab = rabTahapIni.length > 0 && !rabTahapIni.some(n => n.toLowerCase() === normalizeKomponen(komponen).toLowerCase());
         if (diLuarRab && document.getElementById('bkuHanyaRab')?.checked) {
             notify(`Komponen "${komponen}" tidak ada di RAB ${tahapInput}. Tambahkan dulu ke RAB, atau lepas centang "Hanya komponen dari RAB tahap ini".`, 'warning');
             return;
         }
-        const transactionId = `${noBukti}|${isPencairan ? 'PENCAIRAN' : noKode}`;
+        const transactionId = `${noBukti}|${bukanBelanja ? jenis.toUpperCase() : noKode}`;
         // ID dokumen dibuat unik per transaksi, jadi baris dengan no. bukti & kode sama tidak saling menimpa
         const docId = doc(colRef("realisasi")).id;
 
@@ -5670,16 +5705,16 @@ window.deleteData = async function(type, id) {
         showLoading();
         try {
             const timestamp = new Date().toISOString();
-            const baseData = { tanggal, noKode, noBukti, komponen: isPencairan ? 'Pencairan dana' : komponen, uraian, volume, satuan, hargaSatuan, penerimaan, pengeluaran: nilaiPengeluaran, tahap: tahapInput, jenis: isPencairan ? 'pencairan' : 'belanja', diLuarRab, transactionId, createdAt: timestamp };
+            const baseData = { tanggal, noKode, noBukti, komponen: { pencairan: 'Pencairan dana', talangan: 'Dana talangan', pengembalian: 'Pengembalian talangan' }[jenis] || komponen, uraian, volume, satuan, hargaSatuan, penerimaan, pengeluaran: nilaiPengeluaran, tahap: tahapInput, jenis: jenis === 'talangan' ? 'pencairan' : jenis, talangan: jenis === 'talangan', diLuarRab, transactionId, createdAt: timestamp };
             const ppn = round2(nilaiPengeluaran * 0.11);
             const pph21 = round2(nilaiPengeluaran * 0.02);
             const pph23 = round2(nilaiPengeluaran * 0.02);
 
             // Ketiga tabel ditulis atomik: berhasil semua atau gagal semua
             const batch = writeBatch(db);
-            if (!isPencairan) batch.set(docRef("realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
+            if (!bukanBelanja) batch.set(docRef("realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
             batch.set(docRef("bku", docId), { ...baseData, luarRentangSah: sahLuarRentang });
-            if (!isPencairan) batch.set(docRef("pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
+            if (!bukanBelanja) batch.set(docRef("pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
             await batch.commit();
             // Alamat arsip disimpan per No. Bukti (hanya jika diisi, supaya alamat lama tidak terhapus)
             if (alamatArsipBaru) {
@@ -7284,7 +7319,7 @@ window.downloadTemplateGaji = function() {
         // 2. Kelengkapan dan nilai setiap baris BKU
         const rusak = [];
         bkuData.forEach(r => {
-            const kosong = ['tanggal', 'noBukti', 'noKode', 'uraian'].filter(f => !String(r[f] ?? '').trim());
+            const kosong = ['tanggal', 'noBukti', 'noKode', 'uraian'].filter(f => !(f === 'noKode' && (r.jenis === 'pencairan' || r.jenis === 'pengembalian')) && !String(r[f] ?? '').trim());
             if (kosong.length) rusak.push(`${r.noBukti || '(tanpa no. bukti)'}: kosong ${kosong.join(', ')}`);
             const pen = Number(r.penerimaan) || 0, peng = Number(r.pengeluaran) || 0;
             if (pen < 0 || peng < 0) rusak.push(`${r.noBukti}: nilai negatif`);
@@ -7300,7 +7335,7 @@ window.downloadTemplateGaji = function() {
         const mapPajak = new Map(pajakData.map(r => [r.id, r]));
         const yatim = [];
         bkuData.forEach(r => {
-            if (r.jenis === 'pencairan') return;
+            if (r.jenis === 'pencairan' || r.jenis === 'pengembalian') return;
             if (!mapReal.has(r.id)) yatim.push(`${r.noBukti}: ada di BKU, tidak ada di realisasi`);
             if (!mapPajak.has(r.id)) yatim.push(`${r.noBukti}: ada di BKU, tidak ada di pajak`);
         });
@@ -7845,6 +7880,45 @@ window.downloadTemplateGaji = function() {
         </div>`;
     }
 
+    let rkasEditId = null;
+
+    function modeFormRkas(edit) {
+        const tombol = document.querySelector('#rkasForm button[type="submit"]');
+        if (!tombol) return;
+        tombol.innerHTML = edit ? '<i class="fas fa-save"></i> Simpan' : '<i class="fas fa-plus"></i> Tambah';
+        let batal = document.getElementById('rkasBatalEdit');
+        if (!batal) {
+            tombol.parentElement.classList.add('gap-1');
+            tombol.insertAdjacentHTML('afterend', '<button type="button" id="rkasBatalEdit" class="btn btn-outline-secondary" onclick="batalEditRkas()">Batal</button>');
+            batal = document.getElementById('rkasBatalEdit');
+        }
+        batal.classList.toggle('d-none', !edit);
+    }
+
+    window.editRkas = function (id) {
+        const item = rkasData.find(r => r.id === id);
+        if (!item) return;
+        rkasEditId = id;
+        const pilih = document.getElementById('rkasKomponen');
+        if (![...pilih.options].some(o => o.value === item.komponenNama)) pilih.add(new Option(item.komponenNama, item.komponenNama));
+        pilih.value = item.komponenNama;
+        document.getElementById('rkasUraian').value = item.uraian || '';
+        document.getElementById('rkasVolume').value = item.volume ?? '';
+        document.getElementById('rkasSatuan').value = item.satuan || '';
+        document.getElementById('rkasHarga').value = item.hargaSatuan ?? '';
+        hitungJumlahRkas();
+        modeFormRkas(true);
+        document.getElementById('rkasForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('rkasUraian').focus({ preventScroll: true });
+    };
+
+    window.batalEditRkas = function () {
+        rkasEditId = null;
+        ['rkasUraian', 'rkasVolume', 'rkasSatuan', 'rkasHarga'].forEach(id => { document.getElementById(id).value = ''; });
+        hitungJumlahRkas();
+        modeFormRkas(false);
+    };
+
     function renderRkasTable() {
         isiPilihanRkas();
         const body = document.getElementById('rkasTableBody');
@@ -7867,24 +7941,24 @@ window.downloadTemplateGaji = function() {
         let html = '';
         let total = 0;
         grup.forEach(g => {
-            html += `<tr class="table-light"><td class="fw-bold">${esc(g.no)}</td><td colspan="6" class="fw-bold">${esc(g.nama)}</td></tr>`;
+            html += `<tr class="rab-grup"><td class="fw-bold">${esc(g.no)}</td><td class="fw-bold">${esc(g.nama)} <span class="rab-jml">${g.items.length} rincian</span></td>${'<td></td>'.repeat(5)}</tr>`;
             g.items.forEach(r => {
                 html += `
-                <tr>
-                    <td>${esc(r.kodeSub)}</td>
+                <tr class="rab-item">
+                    <td class="rab-kode">${esc(r.kodeSub)}</td>
                     <td>${esc(r.uraian)}</td>
-                    <td class="text-end">${Number(r.volume).toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+                    <td class="text-end rab-num">${Number(r.volume).toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
                     <td>${esc(r.satuan)}</td>
-                    <td class="text-end">${formatRupiah(r.hargaSatuan)}</td>
-                    <td class="text-end">${formatRupiah(r.jumlah)}</td>
-                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="deleteRkas(${jsArg(r.id)})" title="Hapus"><i class="fas fa-trash"></i></button></td>
+                    <td class="text-end rab-num">${formatRupiah(r.hargaSatuan)}</td>
+                    <td class="text-end rab-num">${formatRupiah(r.jumlah)}</td>
+                    <td class="text-center text-nowrap"><button type="button" class="btn btn-sm btn-warning me-1" onclick="editRkas(${jsArg(r.id)})" title="Edit" aria-label="Edit"><i class="fas fa-pen"></i></button><button type="button" class="btn btn-sm btn-danger" onclick="deleteRkas(${jsArg(r.id)})" title="Hapus"><i class="fas fa-trash"></i></button></td>
                 </tr>`;
             });
-            html += `<tr><td colspan="5" class="text-end fw-bold">Jumlah ${esc(g.nama)}</td><td class="text-end fw-bold">${formatRupiah(g.total)}</td><td></td></tr>`;
+            html += `<tr class="rab-subtotal"><td colspan="5" class="text-end">Jumlah ${esc(g.nama)}</td><td class="text-end rab-num">${formatRupiah(g.total)}</td><td></td></tr>`;
             total += g.total;
         });
         body.innerHTML = html;
-        foot.innerHTML = `<tr class="fw-bold"><td colspan="5" class="text-end">TOTAL ${esc(tahap.toUpperCase())}</td><td class="text-end">${formatRupiah(total)}</td><td></td></tr>`;
+        foot.innerHTML = `<tr class="rab-total"><td colspan="5" class="text-end">TOTAL ${esc(tahap.toUpperCase())}</td><td class="text-end rab-num">${formatRupiah(total)}</td><td></td></tr>`;
     }
 
     async function simpanRkas(e) {
@@ -7900,8 +7974,18 @@ window.downloadTemplateGaji = function() {
         if (isNaN(volume) || isNaN(hargaSatuan) || volume < 0 || hargaSatuan < 0) { notify('Volume dan harga satuan harus angka positif!', 'warning'); return; }
 
         const noKomponen = rkasNoKomponen(komponenNama);
+        const lama = rkasData.find(r => r.id === rkasEditId);
+        if (rkasEditId && !lama) { batalEditRkas(); notify('Rincian yang diedit sudah tidak ada.', 'warning'); return; }
         showLoading();
         try {
+            if (lama) {
+                const ubah = { komponenNama, uraian, volume, satuan, hargaSatuan, jumlah: volume * hargaSatuan };
+                if (komponenNama !== lama.komponenNama) Object.assign(ubah, { komponenNo: noKomponen, kodeSub: kodeSubBerikutnya(noKomponen, lama.tahap) });
+                await updateDoc(docRef("rkas", lama.id), ubah);
+                batalEditRkas();
+                notify('Rincian RAB diperbarui.');
+                return;
+            }
             await addDoc(colRef("rkas"), {
                 tahap,
                 komponenNo: noKomponen,
@@ -7954,14 +8038,14 @@ window.downloadTemplateGaji = function() {
     function kopRab(tahap) {
         const t = rabKopData[tahap] || {};
         return {
-            jenis: t.jenjang || jenisAktif(),
-            namaLembaga: t.namaLembaga ?? (ttdData.pondokNama || ''),
-            desa: t.desa ?? (ttdData.alamatDesa || ''),
-            kabupaten: t.kabupaten ?? (ttdData.kabupaten || ''),
-            provinsi: t.provinsi ?? (ttdData.provinsi || ''),
-            kepala: t.kepala ?? (ttdData.kepalaNama || ''),
-            bendahara: t.bendahara ?? (ttdData.bendaharaNama || ''),
-            tahun: t.tahun || periodeLpj?.tahun || new Date().getFullYear(),
+            jenis: 'pesantren',   // RAB selalu berformat BOS Pondok Pesantren
+            namaLembaga: ttdData.pondokNama || '',
+            desa: ttdData.alamatDesa || '',
+            kabupaten: ttdData.kabupaten || '',
+            provinsi: ttdData.provinsi || '',
+            kepala: ttdData.kepalaNama || '',
+            bendahara: ttdData.bendaharaNama || '',
+            tahun: periodeLpj?.tahun || t.tahun || new Date().getFullYear(),
             tanggal: t.tanggal || ''
         };
     }
@@ -8004,72 +8088,27 @@ window.downloadTemplateGaji = function() {
         };
     }
 
-    let kopDiedit = false;
-
     function isiFormKop() {
-        if (kopDiedit) return;
-        const tahap = document.getElementById('rkasTahap')?.value || '';
-        const k = kopRab(tahap);
-        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
-        set('rabJenis', k.jenis);
-        set('rabNama', k.namaLembaga);
-        set('rabTahunKop', k.tahun);
-        set('rabDesa', k.desa);
-        set('rabKabupaten', k.kabupaten);
-        set('rabProvinsi', k.provinsi);
-        set('rabKepala', k.kepala);
-        set('rabBendahara', k.bendahara);
-        set('rabTanggal', k.tanggal);
-        const lbl = document.getElementById('rabLabelNama');
-        if (lbl) lbl.textContent = labelKopNama(k.jenis);
+        const el = document.getElementById('rabTanggal');
+        if (el) el.value = kopRab(document.getElementById('rkasTahap')?.value || '').tanggal;
     }
 
-    async function simpanKopRab(e) {
-        e.preventDefault();
+    async function simpanTanggalRab(e) {
         const tahap = document.getElementById('rkasTahap')?.value || '';
-        if (!tahap) { notify('Pilih tahap BOS terlebih dahulu!', 'warning'); return; }
-        const v = (id) => (document.getElementById(id)?.value || '').trim();
-        const tahun = parseInt(document.getElementById('rabTahunKop')?.value, 10);
-        if (!tahun || tahun < 2000 || tahun > 2100) { notify('Tahun anggaran tidak valid!', 'warning'); return; }
-        const data = {
-            jenjang: document.getElementById('rabJenis')?.value || 'pesantren',
-            namaLembaga: v('rabNama'),
-            desa: v('rabDesa'),
-            kabupaten: v('rabKabupaten'),
-            provinsi: v('rabProvinsi'),
-            kepala: v('rabKepala'),
-            bendahara: v('rabBendahara'),
-            tanggal: v('rabTanggal'),
-            tahun
-        };
-        const value = { ...rabKopData, [tahap]: data };
-        showLoading();
+        if (!tahap) { e.target.value = ''; notify('Pilih tahap BOS terlebih dahulu!', 'warning'); return; }
+        const value = { ...rabKopData, [tahap]: { ...rabKopData[tahap], tanggal: e.target.value } };
         try {
             if (rabKopDocId) await updateDoc(docRef("settings", rabKopDocId), { value });
-            else {
-                const ref = await addDoc(colRef("settings"), { key: 'rabKop', value });
-                rabKopDocId = ref.id;
-            }
+            else rabKopDocId = (await addDoc(colRef("settings"), { key: 'rabKop', value })).id;
             rabKopData = value;
-            kopDiedit = false;
-            isiFormKop();
-            renderRkasTable();
-            notify(`Kop RAB ${tahap} disimpan.`);
+            notify(`Tanggal RAB ${tahap} disimpan.`);
         } catch (err) {
-            notify('Gagal menyimpan kop RAB: ' + err.message, 'danger');
-        } finally {
-            hideLoading();
+            notify('Gagal menyimpan tanggal RAB: ' + err.message, 'danger');
         }
     }
 
-    document.getElementById('rabKopForm')?.addEventListener('submit', simpanKopRab);
-    document.getElementById('rabJenis')?.addEventListener('change', (e) => {
-        const lbl = document.getElementById('rabLabelNama');
-        if (lbl) lbl.textContent = labelKopNama(e.target.value);
-    });
-    document.getElementById('rkasTahap')?.addEventListener('change', () => { kopDiedit = false; isiFormKop(); });
-    document.getElementById('rabKopForm')?.addEventListener('input', () => { kopDiedit = true; });
-    document.querySelector('[data-bs-target="#sub-rab-kop"]')?.addEventListener('click', isiFormKop);
+    document.getElementById('rabTanggal')?.addEventListener('change', simpanTanggalRab);
+    document.getElementById('rkasTahap')?.addEventListener('change', isiFormKop);
 
     window.eksporRkasExcel = function () {
         const tahap = document.getElementById('rkasTahap')?.value || '';
@@ -8122,7 +8161,7 @@ window.downloadTemplateGaji = function() {
         let baris = '';
         let total = 0;
         grup.forEach((g, i) => {
-            baris += `<tr class="kom"><td class="c">${i + 1}</td><td class="c">${esc(g.no)}</td><td colspan="6">${esc(g.nama)}</td></tr>`;
+            baris += `<tr class="kom"><td class="c">${i + 1}</td><td class="c">${esc(g.no)}</td><td>${esc(g.nama)}</td>${'<td></td>'.repeat(5)}</tr>`;
             g.items.forEach(r => {
                 baris += `<tr>
                     <td></td>
@@ -8163,9 +8202,13 @@ window.downloadTemplateGaji = function() {
     .r { text-align: right; }
     .c { text-align: center; }
     tr.kom td { font-weight: bold; }
+    table.rab tbody td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; }
     tr.tot td { font-weight: bold; }
-    table.ttd { width: 62%; margin-top: 24px; margin-left: auto; border-collapse: collapse; }
-    table.ttd td { padding: 2px 6px; vertical-align: top; }
+    .blok-ttd { break-inside: avoid; page-break-inside: avoid; }
+    table.rab { table-layout: fixed; }
+    table.rab.total { margin-top: -1px; }
+    table.ttd { width: 62%; margin-top: 24px; margin-left: auto; border-collapse: collapse; break-inside: avoid; page-break-inside: avoid; }
+    table.ttd td { padding: 0 6px; line-height: 1.2; vertical-align: top; }
 </style></head><body>
 <p class="judul">${esc(id.judul1)}</p>
 <p class="judul2">${esc(id.judul2)}</p>
@@ -8183,16 +8226,16 @@ window.downloadTemplateGaji = function() {
         <th style="width:130px">JUMLAH</th>
     </tr></thead>
     <tbody>${baris}
-    <tr class="tot"><td colspan="7" class="r">TOTAL ANGGARAN ${esc(id.tahapLabel.toUpperCase())}</td><td class="r">${formatRupiah(total)}</td></tr>
     </tbody>
 </table>
+<div class="blok-ttd">
+<table class="rab total"><tr class="tot"><td class="r">TOTAL ANGGARAN ${esc(id.tahapLabel.toUpperCase())}</td><td class="r" style="width:130px">${formatRupiah(total)}</td></tr></table>
 <table class="ttd">
-    <tr><td colspan="2">${esc(id.kabupaten || '....................')}, ${esc(id.tanggal)}</td></tr>
-    <tr><td>Menyetujui,</td><td></td></tr>
+    <tr><td>Menyetujui,</td><td>${esc(id.kabupaten || '....................')}, ${esc(id.tanggal)}</td></tr>
     <tr><td>Kepala ${esc(id.pondok)}</td><td>Bendahara BOS,</td></tr>
     <tr><td style="height:70px;padding:0;vertical-align:top"><div style="height:70px;overflow:hidden;margin-left:-80px">${id.ttdKepala ? `<img src="${id.ttdKepala}" style="display:block;height:100%;width:auto;max-width:100%;">` : ''}</div></td><td style="height:70px;padding:0;vertical-align:top"><div style="height:70px;overflow:hidden">${id.ttdBendahara ? `<img src="${id.ttdBendahara}" style="display:block;height:100%;width:auto;max-width:100%;">` : ''}</div></td></tr>
     <tr><td><b>${esc(id.kepala || '....................')}</b></td><td><b>${esc(id.bendahara || '....................')}</b></td></tr>
-</table>
+</table></div>
 </body></html>`);
         w.document.close();
         w.focus();
@@ -8332,6 +8375,34 @@ window.downloadTemplateGaji = function() {
         }
     }
 
+    window.salinRkasSebelumnya = async function () {
+        const tahap = document.getElementById('rkasTahap')?.value || '';
+        if (!tahap) { notify('Pilih tahap BOS tujuan terlebih dahulu.', 'warning'); return; }
+        const asal = DAFTAR_TAHAP.slice(0, DAFTAR_TAHAP.indexOf(tahap)).reverse().find(t => rkasData.some(r => r.tahap === t));
+        if (!asal) { notify(`Tidak ada RAB pada tahap sebelum ${tahap} yang bisa disalin.`, 'warning'); return; }
+        const rows = rkasData.filter(r => r.tahap === asal).map(({ id, ...isi }) => isi);
+        const ada = rkasData.filter(r => r.tahap === tahap).length;
+        const total = rows.reduce((t, r) => t + (Number(r.jumlah) || 0), 0);
+        const ok = await askConfirm({
+            title: 'Salin RAB',
+            message: `${rows.length} rincian (${formatRupiah(total)}) dari ${asal} akan disalin ke ${tahap}. ` +
+                (ada ? `${ada} rincian ${tahap} yang sudah ada akan DIGANTI.` : `${tahap} masih kosong.`),
+            confirmText: 'Ya, salin',
+            variant: ada ? 'danger' : 'primary'
+        });
+        if (!ok) return;
+        showLoading();
+        try {
+            await gantiRkasTahap(rows, tahap);
+            renderRkasTable();
+            notify(`RAB ${asal} berhasil disalin ke ${tahap}.`);
+        } catch (err) {
+            notify('Gagal menyalin RAB: ' + err.message, 'danger');
+        } finally {
+            hideLoading();
+        }
+    };
+
     document.getElementById('rkasFileImport')?.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         e.target.value = '';
@@ -8352,8 +8423,12 @@ window.downloadTemplateGaji = function() {
         }
 
         if (!hasil.rows.length) { notify('Tidak ada rincian yang bisa dibaca dari file ini.', 'warning'); return; }
-        const tahap = hasil.tahap || document.getElementById('rkasTahap')?.value || '';
-        if (!tahap) { notify('Tahap tidak terbaca dari file. Pilih tahap BOS, lalu impor lagi.', 'warning'); return; }
+        const tahap = periodeLpj?.tahap || '';
+        if (!tahap) { notify('Atur Tahap BOS di Periode & Tahap LPJ terlebih dahulu.', 'warning'); return; }
+        if (hasil.tahap && hasil.tahap !== tahap) {
+            notify(`File berisi ${hasil.tahap}, sedangkan periode LPJ aktif ${tahap}. Impor dibatalkan; ubah periode dulu jika memang ingin mengimpor ${hasil.tahap}.`, 'danger');
+            return;
+        }
 
         const total = hasil.rows.reduce((s, r) => s + r.jumlah, 0);
         const adaSebelumnya = rkasData.filter(r => r.tahap === tahap).length;
@@ -8385,7 +8460,6 @@ window.downloadTemplateGaji = function() {
         showLoading();
         try {
             await gantiRkasTahap(hasil.rows, tahap);
-            document.getElementById('rkasTahap').value = tahap;
             renderRkasTable();
             notify(`Impor selesai: ${hasil.rows.length} rincian ${tahap}.`);
         } catch (err) {
@@ -8396,7 +8470,6 @@ window.downloadTemplateGaji = function() {
     });
 
     document.getElementById('rkasForm')?.addEventListener('submit', simpanRkas);
-    document.getElementById('rkasTahap')?.addEventListener('change', renderRkasTable);
     ['rkasVolume', 'rkasHarga'].forEach(id => document.getElementById(id)?.addEventListener('input', hitungJumlahRkas));
     document.querySelector('[data-tab-target="#rabRkas"]')?.addEventListener('click', isiPilihanRkas);
 
@@ -8719,6 +8792,23 @@ window.downloadTemplateGaji = function() {
         }
         box.innerHTML = `<table class="table table-sm align-middle mb-0"><thead><tr><th>Bulan</th><th class="text-center">Pembukuan (BKU)</th><th class="text-center">Rekap Pajak</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
+
+    // RAB/RKAS: tahap selalu mengikuti Periode & Tahap LPJ (readonly)
+    window.syncRkasTahap = function () {
+        const el = document.getElementById('rkasTahap');
+        if (!el) return;
+        const tahap = periodeLpj?.tahap || '';
+        el.value = tahap;
+        el.placeholder = tahap ? '' : 'Atur di Periode & Tahap LPJ';
+        if (typeof rkasEditId !== 'undefined' && rkasEditId) batalEditRkas();
+        isiInputPagu();
+        isiFormKop();
+        renderRkasTable();
+    };
+
+    window.bukaPeriodeTahap = function () {
+        document.querySelector('[data-tab-target="#periode"]')?.click();
+    };
 
     window.simpanPeriode = async function() {
         const tahun = parseInt(document.getElementById('periodeTahun').value, 10);
