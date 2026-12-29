@@ -622,11 +622,14 @@
     .login-card .logo .login-logo-img {
         display: block;
         margin: 0 auto;
-        max-width: 110px;
-        max-height: 110px;
-        width: auto;
-        height: auto;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
         object-fit: contain;
+        background: #fff;
+        padding: 8px;
+        box-sizing: border-box;
+        overflow: hidden;
     }
     .login-card .logo h2 {
         margin-top: 10px;
@@ -1413,7 +1416,7 @@
             margin-right: 0;
             transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
         }
-        #sidebarToggleBtn { margin-right: .75rem; flex-shrink: 0; }
+        #sidebarToggleBtn { margin-right: 0; flex-shrink: 0; }
         #sidebarToggleBtn:active, #fullscreenBtn:active { transform: scale(.92); }
         #sidebarToggleBtn i, #fullscreenBtn i {
             display: inline-block;
@@ -2013,11 +2016,11 @@
 <nav class="navbar navbar-dark no-print">
     <div class="container">
         <div class="d-flex align-items-center">
-            <button id="sidebarToggleBtn" class="btn btn-outline-light" type="button" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu" aria-controls="appSidebar" aria-expanded="true"><i class="fas fa-bars"></i></button>
             <label class="nav-logo-wrap" title="Klik untuk mengganti logo pondok">
                 <div id="logoPreview" class="nav-logo-box"><i class="fas fa-image"></i></div>
                 <input type="file" id="logoInput" accept="image/*" style="display: none;" onchange="uploadLogo()">
             </label>
+            <button id="sidebarToggleBtn" class="btn btn-outline-light" type="button" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu" aria-controls="appSidebar" aria-expanded="true"><i class="fas fa-bars"></i></button>
             <span class="navbar-brand mb-0 ms-3">Sistem LPJ BOS - PPS. IBNUL JAUZY</span>
             <span id="badgeJenjangAktif" class="badge bg-warning text-dark ms-2" style="display: none; font-size: .85rem;"></span>
         </div>
@@ -2249,6 +2252,19 @@
                     <small class="text-muted d-block mt-1">Setiap baris dicetak sebagai nomor 1., 2., dan seterusnya. Kosongkan jika tidak ada selisih.</small>
                 </div>
             </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h5 class="mb-0"><i class="fas fa-ruler-horizontal me-2"></i> Rentang Bulan per Tahap</h5></div>
+        <div class="card-body">
+            <p class="text-muted small mb-3">Atur bulan awal dan akhir tiap tahap BOS. Saat transaksi diinput atau tanggalnya diubah, tanggal di luar rentang tahapnya akan diberi konfirmasi. Pilih "Tidak diatur" untuk tahap yang tidak perlu dibatasi. Rentang hanya memakai bulan, sedangkan tahunnya mengikuti tanggal transaksi.</p>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Tahap BOS</th><th>Bulan Awal</th><th>Bulan Akhir</th></tr></thead>
+                    <tbody id="rentangTahapBody"></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="simpanRentangTahap()"><i class="fas fa-save"></i> Simpan Rentang Tahap</button>
         </div>
     </div>
 </div>
@@ -2568,6 +2584,11 @@
                         <select class="form-select komponen-pilih mb-2"></select>
                         <input type="text" id="komponen" class="form-control" list="komponenList" placeholder="Pilih atau ketik komponen..." autocomplete="off" required>
                         <datalist id="komponenList"></datalist>
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="checkbox" id="bkuHanyaRab" checked>
+                            <label class="form-check-label small" for="bkuHanyaRab">Hanya komponen dari RAB tahap ini</label>
+                        </div>
+                        <div id="bkuHanyaRabInfo" class="small mt-1"></div>
                         <div class="form-text">Ketik komponen baru untuk menambahkannya. Kode dibuat otomatis.</div>
                     </div>
                 </div>
@@ -3238,6 +3259,9 @@
     let saldoAwalTahapMap = {};    // { 'Tahap I': nilai, ... } dari settings key 'saldoAwalTahap'
     let saldoAwalTahapDocId = null;
     let unsubscribeSaldoTahap = null;
+    let rentangTahapMap = {};      // { 'Tahap I': {awal, akhir} } dari settings key 'rentangTahap'
+    let rentangTahapDocId = null;
+    let unsubscribeRentangTahap = null;
     let ttdDocId = null;
     let buktiData = {};
     let filteredBkuData = [];
@@ -3772,6 +3796,7 @@
         if (unsubscribeSaldoTahap) unsubscribeSaldoTahap();
         if (unsubscribePaguTahap) unsubscribePaguTahap();
         if (unsubscribePeriode) unsubscribePeriode();
+        if (unsubscribeRentangTahap) unsubscribeRentangTahap();
     }
 
     // ==================== RENDER FUNCTIONS ====================
@@ -3798,7 +3823,7 @@
                 <td>${esc(item.tanggal)}</td>
                 <td>${esc(item.noKode)}</td>
                 <td>${esc(item.noBukti)}</td>
-                <td>${esc(item.komponen)}</td>
+                <td>${esc(item.komponen)}${item.diLuarRab ? ' <span class="badge bg-warning text-dark">di luar RAB</span>' : ''}</td>
                 <td data-full="${esc(item.uraian)}" title="${esc(item.uraian)}">${esc(ringkas(item.uraian, 50))}</td>
                 <td class="text-end">${formatRupiah(item.penerimaan)}</td>
                 <td class="text-end">${formatRupiah(item.pengeluaran)}</td>
@@ -3886,6 +3911,15 @@
         renderPeringatanTahapBku();
     }
 
+    // Realisasi dan Pajak pada tahap yang aktif di Periode LPJ. Pajak tidak menyimpan tahap,
+    // jadi dicocokkan lewat id dengan BKU (id ketiga koleksi dibuat dari docId yang sama).
+    function dataTahap(data) {
+        const tahap = periodeLpj?.tahap || '';
+        if (!tahap) return data;
+        const idTahap = new Set(bkuData.filter(item => item.tahap === tahap).map(item => item.id));
+        return data.filter(item => idTahap.has(item.id));
+    }
+
     // Transaksi BKU pada tahap yang aktif di Periode LPJ (kosong = semua transaksi)
     function bkuDataTahap() {
         const tahap = periodeLpj?.tahap || '';
@@ -3941,17 +3975,30 @@
 
     // Opsi bulan untuk filter output. Dengan includeEmpty, semua bulan dalam rentang transaksi
     // dan Periode LPJ ikut dimunculkan, termasuk bulan tanpa transaksi (diberi keterangan).
-    function getSortedMonthOptions(includeEmpty = false) {
+    // Opsi bulan mengikuti tahap yang aktif di Periode LPJ bila ikutiTahap (default: filter output).
+    // Jika tahap punya rentang bulan, daftar memakai rentang itu. Daftar Cetak Kuitansi massal
+    // (tanpa includeEmpty) tetap memakai semua transaksi.
+    function getSortedMonthOptions(includeEmpty = false, ikutiTahap = includeEmpty) {
         const keysDari = list => list
             .map(item => (item.tanggal ? parseTanggal(item.tanggal) : null))
             .filter(d => d && !isNaN(d))
             .map(d => d.getFullYear() * 12 + d.getMonth());
-        const adaBku = new Set(keysDari(bkuData));
-        const adaSemua = new Set([...adaBku, ...keysDari(realisasiData), ...keysDari(pajakData)]);
+        const tahap = ikutiTahap ? (periodeLpj?.tahap || '') : '';
+        const bkuRows = ikutiTahap ? bkuDataTahap() : bkuData;
+        const realisasiRows = ikutiTahap ? dataTahap(realisasiData) : realisasiData;
+        const pajakRows = ikutiTahap ? dataTahap(pajakData) : pajakData;
+        const adaBku = new Set(keysDari(bkuRows));
+        const adaSemua = new Set([...adaBku, ...keysDari(realisasiRows), ...keysDari(pajakRows)]);
         let keys = [...adaBku];
         if (includeEmpty) {
             const semua = [...adaSemua];
-            if (periodeLpj) for (let m = periodeLpj.awal; m <= periodeLpj.akhir; m++) semua.push(periodeLpj.tahun * 12 + m - 1);
+            const rentang = tahap && rentangValid(rentangTahapMap[tahap]) ? rentangTahapMap[tahap] : null;
+            if (periodeLpj && rentang) {
+                // Bulan-bulan tahap ini (tahun dari periode LPJ)
+                for (let m = rentang.awal; m <= rentang.akhir; m++) semua.push(periodeLpj.tahun * 12 + m - 1);
+            } else if (periodeLpj) {
+                for (let m = periodeLpj.awal; m <= periodeLpj.akhir; m++) semua.push(periodeLpj.tahun * 12 + m - 1);
+            }
             keys = [];
             if (semua.length) {
                 const min = Math.min(...semua), max = Math.max(...semua);
@@ -3981,7 +4028,7 @@
 
     function populateBulanFilters() {
         renderBulanKosongBox();
-        const months = getSortedMonthOptions();
+        const months = getSortedMonthOptions(false, true);
         const monthsOutput = getSortedMonthOptions(true);
         ['bkuFilterBulan', 'realisasiFilterBulan', 'pajakFilterBulan']
             .forEach(id => fillMonthSelect(document.getElementById(id), monthsOutput));
@@ -3989,7 +4036,7 @@
     }
 
     function updateMassReceiptFilter() {
-        fillMonthSelect(document.getElementById('massReceiptFilterBulan'), getSortedMonthOptions());
+        fillMonthSelect(document.getElementById('massReceiptFilterBulan'), getSortedMonthOptions(false, true));
     }
 
     // Value opsi = No. Bukti (bukan indeks array), jadi tidak bergeser saat data berubah
@@ -3999,14 +4046,14 @@
         const previous = select.value;
         const seen = new Set();
         const options = [];
-        sortDataByDateAndNoBukti(bkuData).forEach(item => {
+        sortDataByDateAndNoBukti(bkuDataTahap()).forEach(item => {
             if (!item.noBukti || seen.has(item.noBukti)) return;
             seen.add(item.noBukti);
             options.push(`<option value="${esc(item.noBukti)}">${esc(item.noBukti)} - ${esc(item.tanggal)} - ${esc(item.komponen)}</option>`);
         });
         select.innerHTML = '<option value="">-- Pilih No. Bukti --</option>' + options.join('');
         select.value = seen.has(previous) ? previous : '';
-        if (previous) window.generateReceipt();
+        if (select.value) window.generateReceipt();
     }
 
     function loadTtdToForm() {
@@ -4401,7 +4448,7 @@
         renderBkuRows(filteredBkuData, saldoTabel, bukti);
         renderRingkasanBkuBukti(bkuNoBukti, filteredBkuData);
 
-        const realisasiBulan = filterByMonth(realisasiData, document.getElementById('realisasiFilterBulan')?.value || 'all');
+        const realisasiBulan = filterByMonth(dataTahap(realisasiData), document.getElementById('realisasiFilterBulan')?.value || 'all');
         fillNoBuktiSelect(document.getElementById('realisasiFilterNoBukti'), realisasiBulan);
         const realisasiBukti = document.getElementById('realisasiFilterNoBukti')?.value || 'all';
         filteredRealisasiData = sortDataByDateAndNoBukti(
@@ -4410,7 +4457,7 @@
         renderRealisasiTable();
         renderRingkasanBukti('realisasiRingkasanBukti', realisasiBukti, filteredRealisasiData, r => r.totalPengeluaran, 'Total Pengeluaran');
 
-        const pajakBulan = filterByMonth(pajakData, document.getElementById('pajakFilterBulan')?.value || 'all');
+        const pajakBulan = filterByMonth(dataTahap(pajakData), document.getElementById('pajakFilterBulan')?.value || 'all');
         fillNoBuktiSelect(document.getElementById('pajakFilterNoBukti'), pajakBulan);
         const pajakBukti = document.getElementById('pajakFilterNoBukti')?.value || 'all';
         filteredPajakData = sortDataByDateAndNoBukti(
@@ -4454,6 +4501,7 @@
 
             unsubscribeRealisasi = onSnapshot(colRef("realisasi"), (snapshot) => {
                 realisasiData = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                populateBulanFilters();
                 applyCurrentFilters();
                 renderPemeriksaan();
             refreshNoBukti();
@@ -4461,6 +4509,7 @@
 
             unsubscribePajak = onSnapshot(colRef("pajak"), (snapshot) => {
                 pajakData = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                populateBulanFilters();
                 applyCurrentFilters();
                 renderPemeriksaan();
             refreshNoBukti();
@@ -4547,6 +4596,7 @@
             unsubscribeRkas = onSnapshot(colRef("rkas"), (snapshot) => {
                 rkasData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderRkasTable();
+                refreshKomponenList();
             }, onSnapshotError('RAB/RKAS'));
 
             unsubscribeRabKop = onSnapshot(query(colRef("settings"), where("key", "==", "rabKop")), (snapshot) => {
@@ -4562,6 +4612,7 @@
                 isiFormKop();
                 loadPeriodeToForm();
                 populateBulanFilters();
+                updateReceiptSelect();
                 terapkanSaldoAwal();
             }, onSnapshotError('Periode LPJ'));
 
@@ -4570,6 +4621,14 @@
                 else { saldoAwalTahapDocId = snapshot.docs[0].id; saldoAwalTahapMap = snapshot.docs[0].data().value || {}; }
                 terapkanSaldoAwal();
             }, onSnapshotError('Saldo Awal Tahap'));
+
+            unsubscribeRentangTahap = onSnapshot(query(colRef("settings"), where("key", "==", "rentangTahap")), (snapshot) => {
+                if (snapshot.empty) { rentangTahapDocId = null; rentangTahapMap = {}; }
+                else { rentangTahapDocId = snapshot.docs[0].id; rentangTahapMap = snapshot.docs[0].data().value || {}; }
+                renderRentangTahapForm();
+                populateBulanFilters();
+                renderPemeriksaan();
+            }, onSnapshotError('Rentang Tahap'));
 
             unsubscribePaguTahap = onSnapshot(query(colRef("settings"), where("key", "==", "paguTahap")), (snapshot) => {
                 if (snapshot.empty) { paguTahapDocId = null; paguTahapMap = {}; }
@@ -4711,9 +4770,9 @@
         const box = document.getElementById('printPeriodeInfo');
         if (!box) return;
         let data, selectId;
-        if (title.includes('BKU')) { data = bkuData; selectId = 'bkuFilterBulan'; }
-        else if (title.includes('REALISASI')) { data = realisasiData; selectId = 'realisasiFilterBulan'; }
-        else if (title.includes('PAJAK')) { data = pajakData; selectId = 'pajakFilterBulan'; }
+        if (title.includes('BKU')) { data = bkuDataTahap(); selectId = 'bkuFilterBulan'; }
+        else if (title.includes('REALISASI')) { data = dataTahap(realisasiData); selectId = 'realisasiFilterBulan'; }
+        else if (title.includes('PAJAK')) { data = dataTahap(pajakData); selectId = 'pajakFilterBulan'; }
         else { box.style.display = 'none'; return; }
 
         const month = document.getElementById(selectId)?.value || 'all';
@@ -4748,6 +4807,20 @@
                 warn = true;
             } else if (month === 'all' && !noBuktiCetak && periodeLpj && rows.length < data.length) {
                 html += ` dari ${data.length.toLocaleString('id-ID')} total (sisanya di luar Periode LPJ).`;
+            }
+        }
+        if (title.includes('BKU') && periodeLpj?.tahap && month === 'all' && !noBuktiCetak && !hidden) {
+            const dalamPeriode = new Set(filterByPeriode(bkuData, periodeLpj));
+            const tahapIni = periodeLpj.tahap;
+            const dariTahapLain = [...dalamPeriode].filter(r => r.tahap && r.tahap !== tahapIni).length;
+            const diLuarPeriode = bkuData.filter(r => r.tahap === tahapIni && !dalamPeriode.has(r)).length;
+            if (dariTahapLain) {
+                html += `<br><i class="fas fa-circle-exclamation me-1"></i>${dariTahapLain.toLocaleString('id-ID')} transaksi dari tahap lain berada di periode ini dan tidak ikut dicetak.`;
+                warn = true;
+            }
+            if (diLuarPeriode) {
+                html += `<br><i class="fas fa-circle-exclamation me-1"></i>${diLuarPeriode.toLocaleString('id-ID')} transaksi ${esc(tahapIni)} berada di luar periode ini dan tidak ikut dicetak.`;
+                warn = true;
             }
         }
         box.className = `alert ${warn ? 'alert-warning' : 'alert-info'} py-2 small mb-3`;
@@ -4793,10 +4866,10 @@
             if (selectedMonth !== 'all') saldoAwalUntukCetak = getSaldoAwalUntukBulan(selectedMonth, bkuDataTahap());
         } else if (title.includes('REALISASI')) {
             selectedMonth = document.getElementById('realisasiFilterBulan')?.value || 'all';
-            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(realisasiData, selectedMonth));
+            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(dataTahap(realisasiData), selectedMonth));
         } else if (title.includes('PAJAK')) {
             selectedMonth = document.getElementById('pajakFilterBulan')?.value || 'all';
-            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(pajakData, selectedMonth));
+            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(dataTahap(pajakData), selectedMonth));
         }
         // Rentang periode LPJ dipakai bila filter bulan "Semua Bulan"
         const periodeAktif = selectedMonth === 'all' && periodeLpj ? periodeLpj : null;
@@ -4805,9 +4878,9 @@
                 dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(bkuDataTahap(), periodeAktif));
                 saldoAwalUntukCetak = getSaldoAwalUntukBulan(`${periodeAktif.awal}-${periodeAktif.tahun}`, bkuDataTahap());
             } else if (title.includes('REALISASI')) {
-                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(realisasiData, periodeAktif));
+                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(dataTahap(realisasiData), periodeAktif));
             } else if (title.includes('PAJAK')) {
-                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(pajakData, periodeAktif));
+                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(dataTahap(pajakData), periodeAktif));
             }
         }
         const noBuktiCetak = getNoBuktiAktif(title);
@@ -5088,6 +5161,24 @@ window.saveEditData = async function(event) {
         });
         if (!lanjut) return;
     }
+    // Tanggal diubah: cek lagi terhadap rentang bulan tahap transaksi
+    const bkuAsal = bkuData.find(b => b.id === id);
+    let flagRentang = {};
+    if (bkuAsal && bkuAsal.tahap && bkuAsal.tanggal !== formObj.tanggal) {
+        if (luarRentangTahap(bkuAsal.tahap, formObj.tanggal)) {
+            const lanjutRentang = await askConfirm({
+                title: 'Tanggal di Luar Rentang Tahap',
+                message: `Tanggal ${formatTanggalID(formObj.tanggal)} di luar rentang ${bkuAsal.tahap} (${teksRentangTahap(bkuAsal.tahap)}). Lanjutkan? Transaksi ditandai sah.`,
+                confirmText: 'Ya, lanjutkan',
+                cancelText: 'Batal',
+                variant: 'warning'
+            });
+            if (!lanjutRentang) return;
+            flagRentang = { luarRentangSah: true };
+        } else {
+            flagRentang = { luarRentangSah: false };
+        }
+    }
     const oldReal = realisasiData.find(r => r.id === id);
     const hasBku = bkuData.some(b => b.id === id);
     const hasPajak = pajakData.some(p => p.id === id);
@@ -5107,12 +5198,12 @@ window.saveEditData = async function(event) {
             const total = round2(formObj.volume * (formObj.hargaSatuan || 0));
             Object.assign(formObj, { totalPengeluaran: total, pengeluaran: total, transactionId: transactionIdBaru });
             batch.update(docRef("realisasi", id), formObj);
-            if (hasBku) batch.update(docRef("bku", id), { ...basic, komponen: formObj.komponen, pengeluaran: total });
+            if (hasBku) batch.update(docRef("bku", id), { ...basic, komponen: formObj.komponen, pengeluaran: total, ...flagRentang });
             if (hasPajak) batch.update(docRef("pajak", id), { ...basic, ...hitungPajak(total) });
             pesan = 'Data Realisasi berhasil diperbarui!\nData BKU dan Pajak terkait juga ikut menyesuaikan.';
         } else if (type === 'bku') {
             formObj.transactionId = transactionIdBaru;
-            batch.update(docRef("bku", id), formObj);
+            batch.update(docRef("bku", id), { ...formObj, ...flagRentang });
             if (oldReal) {
                 const upd = { ...basic, komponen: formObj.komponen, penerimaan: formObj.penerimaan, pengeluaran: formObj.pengeluaran, totalPengeluaran: formObj.pengeluaran };
                 // volume x harga harus tetap cocok dengan nilai pengeluaran
@@ -5129,7 +5220,7 @@ window.saveEditData = async function(event) {
             formObj.transactionId = transactionIdBaru;
             formObj.jumlah = round2((formObj.ppn || 0) + (formObj.pph21 || 0) + (formObj.pph22 || 0) + (formObj.pph23 || 0));
             batch.update(docRef("pajak", id), formObj);
-            if (hasBku) batch.update(docRef("bku", id), basic);
+            if (hasBku) batch.update(docRef("bku", id), { ...basic, ...flagRentang });
             if (oldReal) batch.update(docRef("realisasi", id), basic);
             pesan = 'Data Pajak berhasil diperbarui!';
         }
@@ -5187,7 +5278,7 @@ window.deleteData = async function(type, id) {
         const sel = document.getElementById('saldoAwalTahapPilih');
         if (sel && tahap) sel.value = tahap;
         const selBku = document.getElementById('bkuTahap');
-        if (selBku && tahap) selBku.value = tahap;
+        if (selBku && tahap) { selBku.value = tahap; refreshKomponenList(); }
         isiInputSaldoTahap();
         updateSaldoFromData();
         applyCurrentFilters();
@@ -5418,6 +5509,9 @@ window.deleteData = async function(type, id) {
         if (typeof hitungPengeluaranOtomatis === 'function') hitungPengeluaranOtomatis();
     }
     document.getElementById('isPencairan')?.addEventListener('change', togglePencairan);
+    document.getElementById('bkuHanyaRab')?.addEventListener('change', refreshKomponenList);
+    document.getElementById('bkuTahap')?.addEventListener('change', refreshKomponenList);
+    document.getElementById('komponen')?.addEventListener('focus', refreshKomponenList);
 
     window.saveToAllTables = async function() {
         const tanggal = document.getElementById('tanggal').value;
@@ -5465,10 +5559,29 @@ window.deleteData = async function(type, id) {
 
         const tahapInput = document.getElementById('bkuTahap')?.value || '';
         if (!tahapInput) { notify("Pilih tahap BOS transaksi terlebih dahulu!", 'warning'); return; }
+        const rabTahapIni = isPencairan ? [] : komponenRabTahap(tahapInput);
+        const diLuarRab = rabTahapIni.length > 0 && !rabTahapIni.some(n => n.toLowerCase() === normalizeKomponen(komponen).toLowerCase());
+        if (diLuarRab && document.getElementById('bkuHanyaRab')?.checked) {
+            notify(`Komponen "${komponen}" tidak ada di RAB ${tahapInput}. Tambahkan dulu ke RAB, atau lepas centang "Hanya komponen dari RAB tahap ini".`, 'warning');
+            return;
+        }
         const transactionId = `${noBukti}|${isPencairan ? 'PENCAIRAN' : noKode}`;
         // ID dokumen dibuat unik per transaksi, jadi baris dengan no. bukti & kode sama tidak saling menimpa
         const docId = doc(colRef("realisasi")).id;
 
+        // Tanggal di luar rentang bulan tahapnya: konfirmasi, lalu disimpan sebagai sah
+        let sahLuarRentang = false;
+        if (luarRentangTahap(tahapInput, tanggal)) {
+            const lanjutRentang = await askConfirm({
+                title: 'Tanggal di Luar Rentang Tahap',
+                message: `Tanggal ${formatTanggalID(tanggal)} di luar rentang ${tahapInput} (${teksRentangTahap(tahapInput)}). Lanjutkan? Transaksi tetap disimpan dan ditandai sah.`,
+                confirmText: 'Ya, lanjutkan',
+                cancelText: 'Batal',
+                variant: 'warning'
+            });
+            if (!lanjutRentang) return;
+            sahLuarRentang = true;
+        }
         const tanggalLain = bkuData.find(r => String(r.noBukti || '').trim() === noBukti && r.tanggal !== tanggal);
         if (tanggalLain) {
             const lanjut = await askConfirm({
@@ -5484,7 +5597,7 @@ window.deleteData = async function(type, id) {
         showLoading();
         try {
             const timestamp = new Date().toISOString();
-            const baseData = { tanggal, noKode, noBukti, komponen: isPencairan ? 'Pencairan dana' : komponen, uraian, volume, satuan, hargaSatuan, penerimaan, pengeluaran: nilaiPengeluaran, tahap: tahapInput, jenis: isPencairan ? 'pencairan' : 'belanja', transactionId, createdAt: timestamp };
+            const baseData = { tanggal, noKode, noBukti, komponen: isPencairan ? 'Pencairan dana' : komponen, uraian, volume, satuan, hargaSatuan, penerimaan, pengeluaran: nilaiPengeluaran, tahap: tahapInput, jenis: isPencairan ? 'pencairan' : 'belanja', diLuarRab, transactionId, createdAt: timestamp };
             const ppn = round2(nilaiPengeluaran * 0.11);
             const pph21 = round2(nilaiPengeluaran * 0.02);
             const pph23 = round2(nilaiPengeluaran * 0.02);
@@ -5492,7 +5605,7 @@ window.deleteData = async function(type, id) {
             // Ketiga tabel ditulis atomik: berhasil semua atau gagal semua
             const batch = writeBatch(db);
             if (!isPencairan) batch.set(docRef("realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
-            batch.set(docRef("bku", docId), { ...baseData });
+            batch.set(docRef("bku", docId), { ...baseData, luarRentangSah: sahLuarRentang });
             if (!isPencairan) batch.set(docRef("pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
             await batch.commit();
             // Alamat arsip disimpan per No. Bukti (hanya jika diisi, supaya alamat lama tidak terhapus)
@@ -5503,6 +5616,7 @@ window.deleteData = async function(type, id) {
             notify("Data berhasil disimpan!");
             document.getElementById('transaksiForm').reset();
             document.getElementById('bkuTahap').value = periodeLpj?.tahap || '';
+            refreshKomponenList();
             togglePencairan();
             refreshNoBukti();
             isiKodeDariKomponen();
@@ -6256,7 +6370,7 @@ window.downloadTemplateGaji = function() {
 };
 
     function getFilteredReceiptData(monthFilter = null, statusFilter = 'all') {
-        let data = bkuData.filter(item => {
+        let data = bkuDataTahap().filter(item => {
             if (statusFilter === 'pengeluaran') {
                 return (item.pengeluaran && item.pengeluaran > 0);
             } else if (statusFilter === 'penerimaan') {
@@ -6476,7 +6590,7 @@ window.downloadTemplateGaji = function() {
 
         // Rekap pajak per bulan dalam periode; bulan tanpa transaksi mengikuti pilihan cetak
         const dataPajakRekap = monthsRange.map(({ bulan, tahun }) => {
-            const rows = pajakData.filter(item => {
+            const rows = dataTahap(pajakData).filter(item => {
                 if (!item.tanggal) return false;
                 const d = parseTanggal(item.tanggal);
                 return !isNaN(d) && (d.getMonth() + 1) === bulan && d.getFullYear() === tahun;
@@ -8238,7 +8352,12 @@ window.downloadTemplateGaji = function() {
             .filter(r => String(r.komponen || '').trim() === 'dll...')
             .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
 
-        const jumlahMasalah = dobel.length + tidakUrut.length + dllRows.length;
+        // Jenis 4: tanggal di luar rentang bulan tahapnya dan belum ditandai sah
+        const luarRentang = bkuData
+            .filter(r => luarRentangTahap(r.tahap, r.tanggal) && !r.luarRentangSah)
+            .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+
+        const jumlahMasalah = dobel.length + tidakUrut.length + dllRows.length + luarRentang.length;
         const badge = document.getElementById('pemeriksaanBadge');
         if (badge) {
             badge.textContent = jumlahMasalah;
@@ -8251,6 +8370,7 @@ window.downloadTemplateGaji = function() {
             if (dobel.length) pesan.push(`<strong>${dobel.length}</strong> no. bukti tercatat di lebih dari satu tanggal`);
             if (tidakUrut.length) pesan.push(`<strong>${tidakUrut.length}</strong> no. bukti tidak sesuai urutan tanggal`);
             if (dllRows.length) pesan.push(`<strong>${dllRows.length}</strong> transaksi masih memakai komponen "dll..."`);
+            if (luarRentang.length) pesan.push(`<strong>${luarRentang.length}</strong> transaksi tanggalnya di luar rentang bulan tahapnya`);
             const rencanaInfo = rencanaNomor && rencanaNomor.size
                 ? `<div class="small text-primary mt-2"><i class="fas fa-arrows-rotate me-1"></i> Rencana penomoran ulang: ${rencanaNomor.size} no. bukti akan diubah. Lihat pratinjau di bawah.</div>`
                 : '';
@@ -8313,7 +8433,27 @@ window.downloadTemplateGaji = function() {
                     </tr>`).join('')
             : '';
 
-        body.innerHTML = htmlDobel + htmlUrut + htmlDll;
+        const htmlLuar = luarRentang.length
+            ? `<tr class="table-light"><td colspan="8"><strong>Tanggal di luar rentang bulan tahapnya</strong> <span class="text-muted small">(ubah tanggal, atau tandai sah bila memang disengaja)</span></td></tr>` +
+              luarRentang.map(r => `<tr>
+                        <td>${esc(r.noBukti)}</td>
+                        <td>${esc(r.tanggal)}</td>
+                        <td>${esc(r.noKode)}</td>
+                        <td>${esc(r.komponen)}</td>
+                        <td>${esc(ringkas(r.uraian, 50))}</td>
+                        <td class="text-end">${formatRupiah(r.penerimaan)}</td>
+                        <td class="text-end">${formatRupiah(r.pengeluaran)}</td>
+                        <td>
+                            <span class="badge bg-warning text-dark">${esc(r.tahap)}: ${esc(teksRentangTahap(r.tahap))}</span>
+                            <div class="mt-1 d-flex gap-1">
+                                <button class="btn btn-sm btn-edit" onclick="openEditModal('bku', '${esc(r.id)}')"><i class="fas fa-pen"></i> Ubah</button>
+                                <button class="btn btn-sm btn-outline-success" onclick="tandaiLuarRentangSah('${esc(r.id)}')"><i class="fas fa-check"></i> Tandai sah</button>
+                            </div>
+                        </td>
+                    </tr>`).join('')
+            : '';
+
+        body.innerHTML = htmlDobel + htmlUrut + htmlDll + htmlLuar;
     }
 
 // ==================== PERIODE LPJ (RENTANG BULAN) ====================
@@ -8334,6 +8474,98 @@ window.downloadTemplateGaji = function() {
             return d.getFullYear() === p.tahun && bulan >= p.awal && bulan <= p.akhir;
         });
     }
+
+    // ==================== RENTANG BULAN PER TAHAP ====================
+    const DAFTAR_TAHAP = ['Tahap I', 'Tahap II', 'Tahap III', 'Tahap IV'];
+
+    function rentangValid(r) {
+        return !!r && Number(r.awal) >= 1 && Number(r.akhir) <= 12 && Number(r.akhir) >= Number(r.awal);
+    }
+
+    // Teks rentang bulan satu tahap, misalnya "Januari – April"
+    function teksRentangTahap(tahap) {
+        const r = rentangTahapMap[tahap];
+        if (!rentangValid(r)) return '';
+        return r.awal === r.akhir ? NAMA_BULAN[r.awal - 1] : `${NAMA_BULAN[r.awal - 1]} – ${NAMA_BULAN[r.akhir - 1]}`;
+    }
+
+    // true jika tanggal berada di luar rentang bulan tahapnya. Tahap tanpa rentang selalu false.
+    function luarRentangTahap(tahap, tanggal) {
+        if (!tahap || !rentangValid(rentangTahapMap[tahap]) || !tanggal) return false;
+        const d = parseTanggal(tanggal);
+        if (isNaN(d)) return false;
+        const bulan = d.getMonth() + 1;
+        const r = rentangTahapMap[tahap];
+        return bulan < r.awal || bulan > r.akhir;
+    }
+
+    function formatTanggalID(value) {
+        const d = parseTanggal(value);
+        if (isNaN(d)) return value || '-';
+        return `${d.getDate()} ${NAMA_BULAN[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function renderRentangTahapForm() {
+        const body = document.getElementById('rentangTahapBody');
+        if (!body) return;
+        const opsiBulan = (dipilih) => '<option value="">Tidak diatur</option>' +
+            NAMA_BULAN.map((n, i) => `<option value="${i + 1}" ${Number(dipilih) === i + 1 ? 'selected' : ''}>${n}</option>`).join('');
+        body.innerHTML = DAFTAR_TAHAP.map((t, i) => {
+            const r = rentangTahapMap[t] || {};
+            return `<tr>
+                <td class="fw-bold">${esc(t)}</td>
+                <td><select id="rentangAwal${i}" class="form-select form-select-sm">${opsiBulan(r.awal)}</select></td>
+                <td><select id="rentangAkhir${i}" class="form-select form-select-sm">${opsiBulan(r.akhir)}</select></td>
+            </tr>`;
+        }).join('');
+    }
+
+    window.simpanRentangTahap = async function() {
+        const value = {};
+        for (let i = 0; i < DAFTAR_TAHAP.length; i++) {
+            const awal = parseInt(document.getElementById(`rentangAwal${i}`)?.value, 10);
+            const akhir = parseInt(document.getElementById(`rentangAkhir${i}`)?.value, 10);
+            if (isNaN(awal) && isNaN(akhir)) continue;
+            if (isNaN(awal) || isNaN(akhir)) { notify(`Isi bulan awal dan akhir ${DAFTAR_TAHAP[i]}, atau kosongkan keduanya.`, 'warning'); return; }
+            if (awal > akhir) { notify(`Bulan awal ${DAFTAR_TAHAP[i]} tidak boleh setelah bulan akhir.`, 'warning'); return; }
+            value[DAFTAR_TAHAP[i]] = { awal, akhir };
+        }
+        showLoading();
+        try {
+            if (rentangTahapDocId) await updateDoc(docRef("settings", rentangTahapDocId), { value });
+            else {
+                const ref = await addDoc(colRef("settings"), { key: 'rentangTahap', value });
+                rentangTahapDocId = ref.id;
+            }
+            notify('Rentang bulan per tahap disimpan.');
+        } catch (err) {
+            console.error(err);
+            notify('Gagal menyimpan rentang tahap: ' + err.message, 'danger');
+        } finally {
+            hideLoading();
+        }
+    };
+
+    window.tandaiLuarRentangSah = async function(id) {
+        const ok = await askConfirm({
+            title: 'Tandai Tanggal Sah',
+            message: 'Tanggal di luar rentang bulan tahap ini memang disengaja? Transaksi tidak lagi masuk daftar pemeriksaan.',
+            confirmText: 'Ya, tandai sah',
+            cancelText: 'Batal',
+            variant: 'warning'
+        });
+        if (!ok) return;
+        showLoading();
+        try {
+            await updateDoc(docRef("bku", id), { luarRentangSah: true });
+            notify('Transaksi ditandai sah.');
+        } catch (err) {
+            console.error(err);
+            notify('Gagal menandai: ' + err.message, 'danger');
+        } finally {
+            hideLoading();
+        }
+    };
 
     function updatePeriodePreview() {
         const box = document.getElementById('periodePreview');
@@ -8409,7 +8641,7 @@ window.downloadTemplateGaji = function() {
         };
         let rows = '';
         for (let m = awal; m <= akhir; m++) {
-            rows += `<tr><td>${NAMA_BULAN[m - 1]} ${tahun}</td><td class="text-center">${kolom(bkuData, 'bku', m, tanpaBku)}</td><td class="text-center">${kolom(pajakData, 'pajak', m, tanpaPajak)}</td></tr>`;
+            rows += `<tr><td>${NAMA_BULAN[m - 1]} ${tahun}</td><td class="text-center">${kolom(bkuDataTahap(), 'bku', m, tanpaBku)}</td><td class="text-center">${kolom(dataTahap(pajakData), 'pajak', m, tanpaPajak)}</td></tr>`;
         }
         box.innerHTML = `<table class="table table-sm align-middle mb-0"><thead><tr><th>Bulan</th><th class="text-center">Pembukuan (BKU)</th><th class="text-center">Rekap Pajak</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
@@ -8627,14 +8859,62 @@ window.downloadTemplateGaji = function() {
         return 'K' + String(Math.max(0, ...angka) + 1).padStart(2, '0');
     }
 
+    // Komponen yang punya rincian di RAB tahap tertentu
+    function komponenRabTahap(tahap) {
+        const daftar = semuaKomponen();
+        const hasil = [];
+        rkasData.filter(r => r.tahap === tahap && r.komponenNama).forEach(r => {
+            const cocok = daftar.find(n => n.toLowerCase() === String(r.komponenNama).trim().toLowerCase());
+            if (cocok && !hasil.includes(cocok)) hasil.push(cocok);
+        });
+        return hasil;
+    }
+
     function refreshKomponenList() {
         const dl = document.getElementById('komponenList');
         const daftar = semuaKomponen();
-        if (dl) dl.innerHTML = daftar.map(n => `<option value="${esc(n)}"></option>`).join('');
+        const tahap = document.getElementById('bkuTahap')?.value || '';
+        const rab = komponenRabTahap(tahap);
+        const hanyaRab = !!document.getElementById('bkuHanyaRab')?.checked;
+        const info = document.getElementById('bkuHanyaRabInfo');
+        if (info) {
+            info.innerHTML = !tahap
+                ? '<span class="text-warning">Pilih Tahap BOS dulu. Sementara semua komponen ditampilkan.</span>'
+                : !rab.length
+                    ? `<span class="text-warning">RAB ${esc(tahap)} belum punya rincian yang cocok. Sementara semua komponen ditampilkan.</span>`
+                    : hanyaRab
+                        ? `<span class="text-success">Hanya ${rab.length} komponen dari RAB ${esc(tahap)}.</span>`
+                        : `<span class="text-muted">Semua komponen ditampilkan. ${rab.length} komponen RAB ${esc(tahap)} ada di urutan atas.</span>`;
+        }
+        if (dl) {
+            if (tahap && rab.length && hanyaRab) {
+                dl.innerHTML = rab.map(n => `<option value="${esc(n)}" label="ada di RAB ${esc(tahap)}"></option>`).join('');
+            } else if (tahap && rab.length) {
+                const lain = daftar.filter(n => !rab.includes(n));
+                dl.innerHTML = rab.map(n => `<option value="${esc(n)}" label="ada di RAB ${esc(tahap)}"></option>`).join('')
+                    + lain.map(n => `<option value="${esc(n)}"></option>`).join('');
+            } else {
+                dl.innerHTML = daftar.map(n => `<option value="${esc(n)}"></option>`).join('');
+            }
+        }
+        // Dropdown di form Input Transaksi mengikuti aturan yang sama dengan daftar di atas
+        const pilihanInput = (tahap && rab.length && hanyaRab) ? rab
+            : (tahap && rab.length) ? [...rab, ...daftar.filter(n => !rab.includes(n))]
+            : daftar;
         document.querySelectorAll('.komponen-pilih').forEach(sel => {
-            sel.innerHTML = '<option value="">— Pilih komponen dari daftar —</option>'
-                + daftar.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
-                + '<option value="__baru__">+ Komponen baru (ketik di kolom)</option>';
+            const diFormInput = !!sel.closest('#transaksiForm');
+            if (diFormInput) {
+                const pilihan = pilihanInput.map(n => {
+                    const diRab = rab.includes(n);
+                    return `<option value="${esc(n)}">${esc(n)}${diRab ? ' (ada di RAB)' : ''}</option>`;
+                }).join('');
+                const baru = (tahap && rab.length && hanyaRab) ? '' : '<option value="__baru__">+ Komponen baru (ketik di kolom)</option>';
+                sel.innerHTML = '<option value="">— Pilih komponen dari daftar —</option>' + pilihan + baru;
+            } else {
+                sel.innerHTML = '<option value="">— Pilih komponen dari daftar —</option>'
+                    + daftar.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
+                    + '<option value="__baru__">+ Komponen baru (ketik di kolom)</option>';
+            }
         });
         syncKomponenPilih();
     }
