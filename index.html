@@ -915,9 +915,9 @@
         color: #ffffff;
     }
 
-    /* Setting di bagian paling bawah */
+    /* Setting tepat di bawah menu utama (Pemeriksaan Data) */
     .sidebar-bottom {
-        margin-top: auto;
+        margin-top: 8px;
         padding-top: 12px;
         border-top: 1px solid #e9ecef;
     }
@@ -1875,6 +1875,7 @@
     @media screen and (max-width: 768px) {
         #rabRkas .card-body { padding: 12px; }
         #rabSubtab.subtab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #periodeSubtab.subtab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         #rabRkas .rab-aksi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         #rabRkas .rab-aksi .btn:not(.dropdown-item) { width: 100%; height: 100%; min-height: 44px; margin: 0; font-size: 13px; line-height: 1.25; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
         #rkasForm > [class*="col-md-2"], #rkasForm > [class*="col-md-3"] { flex: 0 0 auto; width: 50%; }
@@ -1937,6 +1938,75 @@
     /* Saat disorot kursor: teks tetap kontras (kode tidak lagi abu-abu pudar) */
     #rabRkas .rab-tabel tr.rab-item:hover td { color: var(--bs-body-color); }
     #rabRkas .rab-tabel tr.rab-item:hover td.rab-kode { color: var(--bs-emphasis-color); font-weight: 600; }
+</style>
+<style>
+    /* Garis tabel RAB/RKAS: garis horizontal dan vertikal tipis; pemisah grup dan total lebih tegas */
+    @media (min-width: 769px) {
+        #rabRkas .rab-tabel.table-bordered > :not(caption) > * { border-width: 0; }
+        #rabRkas .rab-tabel.table-bordered > :not(caption) > * > * {
+            border-width: 0 1px 1px 0;
+            border-style: solid;
+            border-color: var(--bs-border-color);
+        }
+        #rabRkas .rab-tabel.table-bordered > :not(caption) > * > *:last-child { border-right-width: 0; }
+        #rabRkas .rab-tabel.table-bordered > thead > tr > th {
+            border-width: 0 1px 0 0;
+            border-right-color: rgba(128, 128, 128, .55);
+            box-shadow: inset 0 -2px 0 var(--bs-border-color);
+        }
+        #rabRkas .rab-tabel.table-bordered > tbody > tr.rab-grup > td {
+            background: var(--bs-secondary-bg);
+            border-top: 1px solid var(--bs-border-color);
+            border-bottom: 1px solid var(--bs-border-color);
+        }
+        #rabRkas .rab-tabel.table-bordered > tbody > tr.rab-grup > td:first-child {
+            border-left: 3px solid var(--primary-color);
+        }
+        #rabRkas .rab-tabel.table-bordered > tbody > tr.rab-subtotal > td {
+            border-top: 1px dashed var(--bs-border-color);
+            border-bottom: 1px solid var(--bs-border-color);
+        }
+        #rabRkas .rab-tabel.table-bordered > tfoot > tr.rab-total > td {
+            background: var(--bs-tertiary-bg);
+            border-top: 1px solid var(--bs-border-color);
+            border-bottom: 3px double var(--bs-border-color);
+        }
+        #rabRkas .rab-tabel.table-bordered > tfoot > tr.rab-total > td:first-child {
+            border-left: 3px solid var(--primary-color);
+        }
+    }
+</style>
+<style>
+    /* Modal Input Transaksi: dua langkah dengan penanda, ruang lebih ringkas */
+    #modalInputTransaksi .modal-body { padding: 1rem 1.25rem; }
+    #modalInputTransaksi .trx-stepper { display: flex; gap: 8px; margin-bottom: 14px; }
+    #modalInputTransaksi .trx-stepper-item {
+        flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px;
+        padding: 8px 12px; border: 1px solid var(--bs-border-color-translucent); border-radius: 12px;
+        background: var(--bs-tertiary-bg); color: var(--bs-secondary-color);
+        font-weight: 600; font-size: 14px; text-align: left; transition: all .2s ease;
+    }
+    #modalInputTransaksi .trx-stepper-item { cursor: pointer; }
+    #modalInputTransaksi .trx-stepper-item.done { color: var(--bs-body-color); }
+    #modalInputTransaksi .trx-stepper-item.active {
+        background: var(--primary-color); border-color: var(--primary-color); color: #fff;
+        box-shadow: 0 4px 10px rgba(44, 125, 160, .3);
+    }
+    #modalInputTransaksi .trx-no {
+        width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; background: var(--bs-secondary-bg); color: var(--bs-body-color);
+    }
+    #modalInputTransaksi .trx-stepper-item.active .trx-no { background: rgba(255, 255, 255, .22); color: #fff; }
+    #modalInputTransaksi .trx-stepper-item.done .trx-no { background: var(--success-color); color: #fff; }
+    @media (max-width: 576px) {
+        #modalInputTransaksi .trx-stepper-item { font-size: 13px; padding: 7px 10px; gap: 8px; }
+    }
+</style>
+<style>
+    #badgeAkunAktif, #badgeJenjangAktif { flex: 0 0 auto; }
+    .navbar .navbar-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 768px) { #badgeAkunAktif, #badgeJenjangAktif { font-size: 10px !important; margin-left: 4px !important; padding: 4px 5px; } }
 </style>
 </head>
 <body>
@@ -2005,6 +2075,7 @@
                 <hr>
             </div>
             <p class="text-center text-muted small mb-0">Hanya akun admin yang terdaftar yang dapat mengakses</p>
+        <button type="button" class="btn btn-link w-100 mt-2" onclick="window.daftarAkun()">Belum punya akun? Isi email dan sandi, lalu klik Daftar</button>
         </form>
     </div>
 </div>
@@ -2017,6 +2088,216 @@
             <span class="visually-hidden">Loading...</span>
         </div>
         <p class="mt-2">Memuat data...</p>
+    </div>
+</div>
+
+<!-- MODAL INPUT TRANSAKSI (dibuka dari menu Input Transaksi) -->
+<div class="modal fade" id="modalRkas" tabindex="-1" data-bs-backdrop="static" aria-labelledby="modalRkasJudul" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalRkasJudul">Input Rincian Anggaran</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+            <form id="rkasForm" class="row g-2">
+                <div class="col-md-12">
+                    <label class="form-label small fw-bold">Komponen</label>
+                    <select id="rkasKomponen" class="form-select" required></select>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label small fw-bold">Uraian</label>
+                    <input type="text" id="rkasUraian" class="form-control" placeholder="Contoh: Pembelian kertas HVS A4" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Volume</label>
+                    <input type="number" id="rkasVolume" class="form-control" min="0" step="any" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Satuan</label>
+                    <input type="text" id="rkasSatuan" class="form-control" list="rkasSatuanList" placeholder="Paket" required>
+                    <datalist id="rkasSatuanList"></datalist>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Harga Satuan (Rp)</label>
+                    <input type="number" id="rkasHarga" class="form-control" min="0" step="any" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Jumlah (Rp)</label>
+                    <input type="text" id="rkasJumlah" class="form-control" readonly>
+                </div>
+            </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="submit" form="rkasForm" id="rkasSubmit" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalInputTransaksi" tabindex="-1" data-bs-backdrop="static" aria-labelledby="modalInputTransaksiLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalInputTransaksiLabel"><i class="fas fa-edit me-2"></i> Input Transaksi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <form id="transaksiForm">
+                    <div class="trx-stepper">
+                        <button type="button" class="trx-stepper-item active" data-step="1"><span class="trx-no">1</span><span>Data Transaksi</span></button>
+                        <button type="button" class="trx-stepper-item" data-step="2"><span class="trx-no">2</span><span>Nominal &amp; Uraian</span></button>
+                    </div>
+
+                    <!-- LANGKAH 1: identitas transaksi -->
+                    <div class="trx-step" data-step="1">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold"><i class="fas fa-calendar-alt text-primary me-1"></i>Tanggal</label>
+                                <input type="date" id="tanggal" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold"><i class="fas fa-code text-primary me-1"></i>No. Kode</label>
+                                <input type="text" id="noKode" class="form-control" readonly required placeholder="Otomatis">
+                                <div class="form-text">Terisi otomatis dari komponen</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold"><i class="fas fa-hashtag text-primary me-1"></i>No. Bukti <small class="text-muted fw-normal">(otomatis)</small></label>
+                                <input type="text" id="noBukti" class="form-control" readonly required>
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" id="noBuktiSama">
+                                    <label class="form-check-label small" for="noBuktiSama">Satu bukti dengan baris sebelumnya</label>
+                                </div>
+                                <select id="noBuktiTujuan" class="form-select form-select-sm mt-2 d-none" title="Pilih no. bukti yang ingin ditambah item"></select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold" for="jenisTransaksi">Jenis transaksi</label>
+                                <select class="form-select" id="jenisTransaksi">
+                                    <option value="belanja" selected>Belanja</option>
+                                    <option value="pencairan">Pencairan dana BOS (penerimaan)</option>
+                                    <option value="talangan">Dana talangan (penerimaan)</option>
+                                    <option value="modal">Modal (penerimaan)</option>
+                                    <option value="pengembalian">Pengembalian talangan (isi jumlah di Harga Satuan)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-2">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold"><i class="fas fa-layer-group text-primary me-1"></i>Tahap BOS</label>
+                                <select id="bkuTahap" class="form-select" required>
+                                    <option value="">-- Pilih Tahap --</option>
+                                    <option value="Tahap I">Tahap I</option>
+                                    <option value="Tahap II">Tahap II</option>
+                                    <option value="Tahap III">Tahap III</option>
+                                    <option value="Tahap IV">Tahap IV</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold"><i class="fas fa-tags text-primary me-1"></i>Komponen Pembiayaan</label>
+                                <select class="form-select komponen-pilih mb-2"></select>
+                                <input type="text" id="komponen" class="form-control" list="komponenList" placeholder="Pilih atau ketik komponen..." autocomplete="off" required>
+                                <datalist id="komponenList"></datalist>
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" id="bkuHanyaRab" checked>
+                                    <label class="form-check-label small" for="bkuHanyaRab">Hanya komponen dari RAB tahap ini</label>
+                                </div>
+                                <div id="bkuHanyaRabInfo" class="small mt-1"></div>
+                                <div class="form-text">Ketik komponen baru untuk menambahkannya. Kode dibuat otomatis.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LANGKAH 2: nominal, alamat arsip, dan uraian -->
+                    <div class="trx-step d-none" data-step="2">
+                        <div class="row g-3 mb-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold"><i class="fas fa-align-left text-primary me-1"></i>Uraian</label>
+                                <textarea id="uraian" class="form-control" rows="3" placeholder="Deskripsi transaksi secara detail..." required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold"><i class="fas fa-map-marker-alt text-primary me-1"></i>Alamat Arsip Kuitansi <small class="text-muted fw-normal">(opsional)</small></label>
+                                <input type="text" id="alamatArsipTransaksi" class="form-control" placeholder="contoh: 1.1 Juli" maxlength="60">
+                                <div class="form-text">Berlaku untuk seluruh baris pada No. Bukti ini. Terisi otomatis jika No. Bukti sudah punya alamat.</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="fas fa-cubes text-primary me-1"></i>Volume</label>
+                                <div class="input-group">
+                                    <input type="number" id="volume" class="form-control" value="1" step="any" min="0" oninput="hitungPengeluaranOtomatis()">
+                                    <span class="input-group-text bg-light">x</span>
+                                </div>
+                                <small class="text-muted">Contoh: Jumlah orang, barang, dll</small>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="fas fa-ruler-combined text-primary me-1"></i>Satuan</label>
+                                <input type="text" id="satuan" class="form-control" placeholder="Unit, Paket, Orang">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="fas fa-money-bill-wave text-primary me-1"></i>Harga Satuan</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">Rp</span>
+                                    <input type="text" inputmode="decimal" id="hargaSatuan" class="form-control" value="0" autocomplete="off" oninput="formatHargaSatuanInput(this); hitungPengeluaranOtomatis()">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="fas fa-building text-primary me-1"></i>Sumber Dana</label>
+                                <input type="text" id="sumberDana" class="form-control bg-light" value="Dana BOS" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-2">
+                            <div class="col-md-4">
+                                <div class="card bg-success bg-opacity-10 border-success">
+                                    <div class="card-body p-3">
+                                        <label class="form-label fw-bold text-success"><i class="fas fa-arrow-down me-1"></i>Penerimaan</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-success text-white">Rp</span>
+                                            <input type="number" id="penerimaan" class="form-control border-success" value="0" step="any" min="0" oninput="hitungTotalTransaksi()">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-danger bg-opacity-10 border-danger">
+                                    <div class="card-body p-3">
+                                        <label class="form-label fw-bold text-danger"><i class="fas fa-arrow-up me-1"></i>Pengeluaran</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-danger text-white">Rp</span>
+                                            <input type="number" id="pengeluaran" class="form-control border-danger" value="0" readonly style="background-color: #fff3f3;">
+                                        </div>
+                                        <small class="text-muted">*Otomatis dari Volume × Harga Satuan</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-primary bg-opacity-10 border-primary">
+                                    <div class="card-body p-3">
+                                        <label class="form-label fw-bold text-primary"><i class="fas fa-calculator me-1"></i>Total Transaksi</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-primary text-white">Rp</span>
+                                            <input type="text" id="totalTransaksi" class="form-control border-primary" readonly style="background-color: #eef4ff; font-weight: bold;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trx-nav d-flex gap-2 mt-3">
+                        <button type="button" id="trxKembali" class="btn btn-outline-secondary btn-lg px-4 d-none"><i class="fas fa-arrow-left me-2"></i>Kembali</button>
+                        <button type="button" id="trxLanjut" class="btn btn-primary btn-lg flex-grow-1">Lanjut<i class="fas fa-arrow-right ms-2"></i></button>
+                        <button type="submit" id="trxSimpan" class="btn btn-primary btn-lg flex-grow-1 d-none"><i class="fas fa-save me-2"></i> Simpan Transaksi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -2092,6 +2373,7 @@
             <button id="sidebarToggleBtn" class="btn btn-outline-light" type="button" title="Sembunyikan menu" aria-label="Sembunyikan atau tampilkan menu" aria-controls="appSidebar" aria-expanded="true"><i class="fas fa-bars"></i></button>
             <span class="navbar-brand mb-0 ms-3">Sistem LPJ BOS - PPS. IBNUL JAUZY</span>
             <span id="badgeJenjangAktif" class="badge bg-warning text-dark ms-2" style="display: none; font-size: .85rem;"></span>
+<span id="badgeAkunAktif" class="badge bg-light text-dark text-truncate ms-1" style="display:none;max-width:min(260px,38vw)"></span>
         </div>
         <button id="navMenuBtn" class="btn btn-outline-light nav-menu-btn" type="button" aria-label="Menu aksi" aria-expanded="false" aria-controls="navActions" title="Menu aksi"><i class="fas fa-ellipsis-vertical"></i></button>
         <div class="nav-actions" id="navActions">
@@ -2130,6 +2412,7 @@
                     <li><button class="dropdown-item" onclick="window.bukaGantiPassword()"><i class="fas fa-key"></i> Ganti password</button></li>
                     <li><button class="dropdown-item" onclick="window.bukaGantiEmail()"><i class="fas fa-envelope"></i> Ganti email</button></li>
                     <li><hr class="dropdown-divider"></li>
+                    <li id="menuAdmin" style="display:none"><button class="dropdown-item" type="button" onclick="bukaPanelAdmin()"><i class="fas fa-users-gear"></i> Kelola Akun (Admin)</button></li>
                     <li><button class="dropdown-item dropdown-item-keluar" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Keluar</button></li>
                 </ul>
             </div>
@@ -2142,18 +2425,18 @@
     <div class="sidebar-title">Menu Utama</div>
     <ul class="nav flex-column sidebar-nav" id="myTab" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-tab-target="#dashboard"><i class="fas fa-chart-line"></i> Dashboard</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab-target="#transaksi"><i class="fas fa-plus-circle"></i><span class="lbl-long"> Input Transaksi</span><span class="lbl-short">Input</span></button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-open-modal="#modalInputTransaksi"><i class="fas fa-plus-circle"></i><span class="lbl-long"> Input Transaksi</span><span class="lbl-short">Input</span></button></li>
         <li class="nav-item"><button class="nav-link" data-tab-target="#output"><i class="fas fa-table"></i><span class="lbl-long"> Output Transaksi</span><span class="lbl-short">Output</span></button></li>
         <li class="nav-item"><button class="nav-link" data-tab-target="#kuitansi"><i class="fas fa-file-signature"></i><span class="lbl-long"> Cetak Kuitansi</span><span class="lbl-short">Kuitansi</span></button></li>
         <li class="nav-item"><button class="nav-link" data-tab-target="#pemeriksaan"><i class="fas fa-shield-halved"></i><span class="lbl-long"> Pemeriksaan Data</span><span class="lbl-short">Periksa</span> <span id="pemeriksaanBadge" class="badge bg-danger ms-1 d-none">0</span></button></li>
     </ul>
 
     <div class="sidebar-bottom">
-        <button class="nav-link sidebar-setting-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#settingMenu" aria-expanded="true" aria-controls="settingMenu">
+        <button class="nav-link sidebar-setting-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#settingMenu" aria-expanded="false" aria-controls="settingMenu">
             <i class="fas fa-cog"></i> Setting
             <i class="fas fa-chevron-down sidebar-chevron"></i>
         </button>
-        <div class="collapse show" id="settingMenu">
+        <div class="collapse" id="settingMenu">
             <ul class="nav flex-column sidebar-sub">
                 <li class="nav-item"><button class="nav-link" data-tab-target="#periode"><i class="fas fa-calendar-days"></i> Periode &amp; Tahap LPJ</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#rabRkas"><i class="fas fa-file-invoice-dollar"></i> RAB / RKAS</button></li>
@@ -2253,6 +2536,44 @@
     <div class="card">
         <div class="card-header"><h5 class="mb-0"><i class="fas fa-calendar-days me-2"></i> Periode &amp; Tahap LPJ</h5></div>
         <div class="card-body">
+            <ul class="nav subtab-nav flex-wrap no-print" id="periodeSubtab" role="tablist">
+                <li class="nav-item">
+                    <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-periode-rentang"><i class="fas fa-ruler-horizontal me-1"></i> Rentang Tahap</button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-periode-periode"><i class="fas fa-calendar-days me-1"></i> Periode LPJ</button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-periode-bulan"><i class="fas fa-table-list me-1"></i> Bulan Tanpa Transaksi</button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-periode-kas"><i class="fas fa-coins me-1"></i> Kas Akhir Periode</button>
+                </li>
+            </ul>
+            <div class="tab-content mt-3">
+                <div class="tab-pane fade show active" id="sub-periode-rentang">
+            <p class="text-muted small mb-3">Atur jumlah tahap dan bulan tiap tahap untuk setiap tahun anggaran. Tahun yang belum diatur mengikuti pengaturan tahun sebelumnya. Data yang dipakai aplikasi mengikuti Tahun pada subtab Periode LPJ.</p>
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-3">
+                    <label class="form-label fw-bold" for="skemaTahun">Tahun</label>
+                    <input type="number" id="skemaTahun" class="form-control" min="2000" max="2100">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label fw-bold" for="skemaJumlah">Jumlah Tahap</label>
+                    <select id="skemaJumlah" class="form-select">
+                        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Tahap BOS</th><th>Bulan Awal</th><th>Bulan Akhir</th></tr></thead>
+                    <tbody id="rentangTahapBody"></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="simpanRentangTahap()"><i class="fas fa-save"></i> Simpan Rentang Tahap</button>
+                </div>
+                <div class="tab-pane fade" id="sub-periode-periode">
             <p class="text-muted small mb-3">Atur periode dan tahap BOS untuk Cetak LPJ. Periode dan tahap wajib diisi dan disimpan sebelum LPJ bisa dicetak, dan isi LPJ mengikuti rentang bulan ini. Tahap BOS dicetak pada baris "Dokumen" LPJ.</p>
             <form id="periodeForm" class="row g-3 align-items-end" onsubmit="return false;">
                 <div class="col-md-2">
@@ -2295,7 +2616,9 @@
                 <span class="text-muted small">Periode yang akan dicetak:</span>
                 <div id="periodePreview" class="fw-bold fs-5 mt-1"></div>
             </div>
-            <hr class="my-4">
+                </div>
+                <div class="tab-pane fade" id="sub-periode-bulan">
+
             <h6 class="fw-bold mb-1"><i class="fas fa-table-list me-1"></i> Bulan Tanpa Transaksi</h6>
             <p class="text-muted small mb-3">Centang hanya memengaruhi <strong>Cetak LPJ</strong>: bulan tanpa transaksi yang tidak dicentang dilewati, lalu tekan Simpan Periode &amp; Kas. Bulan yang punya transaksi selalu dicetak. Filter bulan di tab Output Transaksi tidak terpengaruh dan selalu memuat semua bulan.</p>
             <div class="form-check mb-2">
@@ -2303,7 +2626,10 @@
                 <label class="form-check-label small" for="periodeTampilPajak">Tampilkan Rekap Pajak di cetak LPJ</label>
             </div>
             <div id="bulanKosongBox" class="table-responsive mb-2"></div>
-            <hr class="my-4">
+                        <button type="button" class="btn btn-primary mt-3" onclick="simpanPeriode()"><i class="fas fa-save"></i> Simpan Periode &amp; Kas</button>
+                </div>
+                <div class="tab-pane fade" id="sub-periode-kas">
+
             <h6 class="fw-bold mb-1"><i class="fas fa-coins me-1"></i> Keadaan Kas Akhir Periode</h6>
             <p class="text-muted small mb-3">Isi saldo kas pada akhir bulan periode. Selisih dihitung dari saldo BKU dikurangi jumlah kas, dan penjelasan selisih dicetak di bagian IV LPJ.</p>
             <div class="row g-3">
@@ -2321,24 +2647,14 @@
                     <small class="text-muted d-block mt-1">Setiap baris dicetak sebagai nomor 1., 2., dan seterusnya. Kosongkan jika tidak ada selisih.</small>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="card">
-        <div class="card-header"><h5 class="mb-0"><i class="fas fa-ruler-horizontal me-2"></i> Rentang Bulan per Tahap</h5></div>
-        <div class="card-body">
-            <p class="text-muted small mb-3">Atur bulan awal dan akhir tiap tahap BOS. Saat transaksi diinput atau tanggalnya diubah, tanggal di luar rentang tahapnya akan diberi konfirmasi. Pilih "Tidak diatur" untuk tahap yang tidak perlu dibatasi. Rentang hanya memakai bulan, sedangkan tahunnya mengikuti tanggal transaksi.</p>
-            <div class="table-responsive mb-3">
-                <table class="table table-sm align-middle mb-0">
-                    <thead><tr><th>Tahap BOS</th><th>Bulan Awal</th><th>Bulan Akhir</th></tr></thead>
-                    <tbody id="rentangTahapBody"></tbody>
-                </table>
+            <button type="button" class="btn btn-primary mt-3" onclick="simpanPeriode()"><i class="fas fa-save"></i> Simpan Periode &amp; Kas</button>
+                </div>
             </div>
-            <button type="button" class="btn btn-primary" onclick="simpanRentangTahap()"><i class="fas fa-save"></i> Simpan Rentang Tahap</button>
         </div>
     </div>
 </div>
 
-<div class="tab-pane fade" id="loginBg">
+        <div class="tab-pane fade" id="loginBg">
         <div class="card">
             <div class="card-header"><h5 class="mb-0"><i class="fas fa-image"></i> Background Halaman Login</h5></div>
             <div class="card-body">
@@ -2505,38 +2821,12 @@
                 </form>
                 <div id="rabRingkasanPagu" class="mt-2"></div>
 </div>
-<div class="rab-panel">
-<div class="rab-judul">Input Rincian Anggaran</div>
-            <form id="rkasForm" class="row g-2">
-                <div class="col-md-4">
-                    <label class="form-label small fw-bold">Komponen</label>
-                    <select id="rkasKomponen" class="form-select" required></select>
-                </div>
-                <div class="col-md-8">
-                    <label class="form-label small fw-bold">Uraian</label>
-                    <input type="text" id="rkasUraian" class="form-control" placeholder="Contoh: Pembelian kertas HVS A4" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-bold">Volume</label>
-                    <input type="number" id="rkasVolume" class="form-control" min="0" step="any" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-bold">Satuan</label>
-                    <input type="text" id="rkasSatuan" class="form-control" list="rkasSatuanList" placeholder="Paket" required>
-                    <datalist id="rkasSatuanList"></datalist>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Harga Satuan (Rp)</label>
-                    <input type="number" id="rkasHarga" class="form-control" min="0" step="any" required>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold">Jumlah (Rp)</label>
-                    <input type="text" id="rkasJumlah" class="form-control" readonly>
-                </div>
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus"></i> Tambah</button>
-                </div>
-            </form>
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <button type="button" class="btn btn-primary" onclick="bukaModalRkas()"><i class="fas fa-plus"></i> Tambah Rincian Anggaran</button>
+    <select id="rkasFilterKomponen" class="form-select w-auto" style="max-width: 100%;" aria-label="Filter komponen" onchange="renderRkasTable()">
+        <option value="">Semua komponen</option>
+    </select>
+    <button type="button" id="rkasFilterReset" class="btn btn-outline-secondary" onclick="resetFilterRkas()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
 </div>
                 <div class="table-responsive rab-tabel-wrap">
                 <table class="table table-bordered table-hover align-middle rab-tabel">
@@ -2556,155 +2846,6 @@
                 </div>
                 
             </div>
-        </div>
-    </div>
-</div>
-
-<div class="tab-pane fade" id="transaksi">
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-edit me-2"></i> Form Input Transaksi</h5>
-        </div>
-        <div class="card-body">
-            <form id="transaksiForm">
-                <div class="row g-3 mb-4">
-                    <div class="col-md-2">
-                        <label class="form-label fw-bold"><i class="fas fa-calendar-alt text-primary me-1"></i>Tanggal</label>
-                        <input type="date" id="tanggal" class="form-control" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold"><i class="fas fa-code text-primary me-1"></i>No. Kode</label>
-                        <input type="text" id="noKode" class="form-control" readonly required placeholder="Otomatis">
-                        <div class="form-text">Terisi otomatis dari komponen</div>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold"><i class="fas fa-hashtag text-primary me-1"></i>No. Bukti <small class="text-muted fw-normal">(otomatis)</small></label>
-                        <input type="text" id="noBukti" class="form-control" readonly required>
-                        <div class="form-check mt-1">
-                            <input class="form-check-input" type="checkbox" id="noBuktiSama">
-                            <label class="form-check-label small" for="noBuktiSama">Satu bukti dengan baris sebelumnya</label>
-                        </div>
-                        <select id="noBuktiTujuan" class="form-select form-select-sm mt-2 d-none" title="Pilih no. bukti yang ingin ditambah item"></select>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label fw-bold" for="jenisTransaksi">Jenis transaksi</label>
-                            <select class="form-select" id="jenisTransaksi">
-                                <option value="belanja" selected>Belanja</option>
-                                <option value="pencairan">Pencairan dana BOS (penerimaan)</option>
-                                <option value="talangan">Dana talangan (penerimaan)</option>
-                                <option value="pengembalian">Pengembalian talangan (isi jumlah di Harga Satuan)</option>
-                            </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold"><i class="fas fa-layer-group text-primary me-1"></i>Tahap BOS</label>
-                        <select id="bkuTahap" class="form-select" required>
-                            <option value="">-- Pilih Tahap --</option>
-                            <option value="Tahap I">Tahap I</option>
-                            <option value="Tahap II">Tahap II</option>
-                            <option value="Tahap III">Tahap III</option>
-                            <option value="Tahap IV">Tahap IV</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold"><i class="fas fa-tags text-primary me-1"></i>Komponen Pembiayaan</label>
-                        <select class="form-select komponen-pilih mb-2"></select>
-                        <input type="text" id="komponen" class="form-control" list="komponenList" placeholder="Pilih atau ketik komponen..." autocomplete="off" required>
-                        <datalist id="komponenList"></datalist>
-                        <div class="form-check mt-1">
-                            <input class="form-check-input" type="checkbox" id="bkuHanyaRab" checked>
-                            <label class="form-check-label small" for="bkuHanyaRab">Hanya komponen dari RAB tahap ini</label>
-                        </div>
-                        <div id="bkuHanyaRabInfo" class="small mt-1"></div>
-                        <div class="form-text">Ketik komponen baru untuk menambahkannya. Kode dibuat otomatis.</div>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold"><i class="fas fa-map-marker-alt text-primary me-1"></i>Alamat Arsip Kuitansi <small class="text-muted fw-normal">(opsional)</small></label>
-                        <input type="text" id="alamatArsipTransaksi" class="form-control" placeholder="contoh: 1.1 Juli" maxlength="60">
-                        <div class="form-text">Berlaku untuk seluruh baris pada No. Bukti ini. Terisi otomatis jika No. Bukti sudah punya alamat.</div>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-12">
-                        <label class="form-label fw-bold"><i class="fas fa-align-left text-primary me-1"></i>Uraian</label>
-                        <textarea id="uraian" class="form-control" rows="3" placeholder="Deskripsi transaksi secara detail..." required></textarea>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold"><i class="fas fa-cubes text-primary me-1"></i>Volume</label>
-                        <div class="input-group">
-                            <input type="number" id="volume" class="form-control" value="1" step="any" min="0" oninput="hitungPengeluaranOtomatis()">
-                            <span class="input-group-text bg-light">x</span>
-                        </div>
-                        <small class="text-muted">Contoh: Jumlah orang, barang, dll</small>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold"><i class="fas fa-ruler-combined text-primary me-1"></i>Satuan</label>
-                        <input type="text" id="satuan" class="form-control" placeholder="Unit, Paket, Orang">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold"><i class="fas fa-money-bill-wave text-primary me-1"></i>Harga Satuan</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light">Rp</span>
-                            <input type="text" inputmode="decimal" id="hargaSatuan" class="form-control" value="0" autocomplete="off" oninput="formatHargaSatuanInput(this); hitungPengeluaranOtomatis()">
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold"><i class="fas fa-building text-primary me-1"></i>Sumber Dana</label>
-                        <input type="text" id="sumberDana" class="form-control bg-light" value="Dana BOS" readonly>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <div class="card bg-success bg-opacity-10 border-success">
-                            <div class="card-body p-3">
-                                <label class="form-label fw-bold text-success"><i class="fas fa-arrow-down me-1"></i>Penerimaan</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-success text-white">Rp</span>
-                                    <input type="number" id="penerimaan" class="form-control border-success" value="0" step="any" min="0" oninput="hitungTotalTransaksi()">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-danger bg-opacity-10 border-danger">
-                            <div class="card-body p-3">
-                                <label class="form-label fw-bold text-danger"><i class="fas fa-arrow-up me-1"></i>Pengeluaran</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-danger text-white">Rp</span>
-                                    <input type="number" id="pengeluaran" class="form-control border-danger" value="0" readonly style="background-color: #fff3f3;">
-                                </div>
-                                <small class="text-muted">*Otomatis dari Volume × Harga Satuan</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-primary bg-opacity-10 border-primary">
-                            <div class="card-body p-3">
-                                <label class="form-label fw-bold text-primary"><i class="fas fa-calculator me-1"></i>Total Transaksi</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-primary text-white">Rp</span>
-                                    <input type="text" id="totalTransaksi" class="form-control border-primary" readonly style="background-color: #eef4ff; font-weight: bold;">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mt-4">
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
-                            <i class="fas fa-save me-2"></i> Simpan Transaksi
-                        </button>
-                    </div>
-                </div>
-            </form>
         </div>
     </div>
 </div>
@@ -3169,8 +3310,8 @@
 </script>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, orderBy, where, Timestamp, setDoc, onSnapshot, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, orderBy, where, Timestamp, setDoc, onSnapshot, getDoc, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, inMemoryPersistence, createUserWithEmailAndPassword, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     
     // ==================== NOTIFIKASI & KONFIRMASI ====================
     const NOTIFY_META = {
@@ -3263,7 +3404,9 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
     // Semua data LPJ disimpan di bawah data/{uid}, sehingga tiap akun hanya mengakses datanya sendiri
-    const uidAkun = () => auth.currentUser.uid;
+    let dataUid = null;   // pemilik data yang sedang dibuka
+    let adalahAdmin = false;
+    const uidAkun = () => dataUid || auth.currentUser.uid;
     const colRef = (nama) => collection(db, 'data', uidAkun(), nama);
     const docRef = (nama, id) => doc(db, 'data', uidAkun(), nama, id);
     // Akun pemilik data lama (sebelum pemisahan per akun). Isi dengan email akun SMP.
@@ -3346,6 +3489,75 @@
     let unsubscribeKode = null;
     let unsubscribeRkas = null;
     let rkasData = [];
+
+    // ==================== TAHUN ANGGARAN ====================
+    // bkuData/realisasiData/pajakData/rkasData hanya berisi tahun aktif; semuaData menyimpan seluruh tahun.
+    const TAHUN_DATA_LAMA = 2026;   // data tanpa field tahunAnggaran dianggap tahun ini
+    const NAMA_TAHAP = ['Tahap I', 'Tahap II', 'Tahap III', 'Tahap IV'];
+    const semuaData = { bku: [], realisasi: [], pajak: [], rkas: [] };
+    let saldoTahapSemua = {}, paguTahapSemua = {}, rabKopSemua = {}, rentangLama = {};
+    let skemaTahapSemua = {};       // { '2027': [ {awal, akhir}, ... ] } dari settings key 'skemaTahap'
+    let skemaTahapDocId = null;
+    let unsubscribeSkemaTahap = null;
+
+    const tahunBaris = r => Number(r.tahunAnggaran) || TAHUN_DATA_LAMA;
+    function tahunAktif() {
+        if (periodeLpj?.tahun) return Number(periodeLpj.tahun);
+        const adaDataLama = [...semuaData.bku, ...semuaData.rkas].some(r => !r.tahunAnggaran);
+        return adaDataLama ? TAHUN_DATA_LAMA : new Date().getFullYear();
+    }
+    // Kunci pengaturan per tahap: tahun data lama memakai kunci lama ('Tahap I'), tahun lain 'tahun|Tahap I'
+    const kunciTahap = tahap => tahunAktif() === TAHUN_DATA_LAMA ? tahap : `${tahunAktif()}|${tahap}`;
+    const nilaiTahunAktif = semua => Object.fromEntries(NAMA_TAHAP
+        .filter(t => semua[kunciTahap(t)] !== undefined).map(t => [t, semua[kunciTahap(t)]]));
+
+    function skemaTahun(tahun) {
+        if (skemaTahapSemua[tahun]?.length) return skemaTahapSemua[tahun];
+        const sebelumnya = Object.keys(skemaTahapSemua).map(Number).filter(t => t < tahun).sort((a, b) => b - a)[0];
+        if (tahun !== TAHUN_DATA_LAMA && sebelumnya) return skemaTahapSemua[sebelumnya];
+        return NAMA_TAHAP.map(t => rentangLama[t] || {});
+    }
+    const daftarTahap = tahun => NAMA_TAHAP.slice(0, skemaTahun(tahun).length);
+
+    function isiOpsiTahap(id, tahun) {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const nilai = sel.value;
+        const awal = sel.options[0]?.value === '' ? sel.options[0].outerHTML : '';
+        sel.innerHTML = awal + daftarTahap(tahun).map(t => `<option value="${t}">${t}</option>`).join('');
+        sel.value = [...sel.options].some(o => o.value === nilai) ? nilai : (sel.options[0]?.value || '');
+    }
+
+    // Menyaring data dan pengaturan ke tahun aktif
+    function saringTahun() {
+        const tahun = tahunAktif();
+        const saring = daftar => daftar.filter(r => tahunBaris(r) === tahun);
+        bkuData = saring(semuaData.bku);
+        realisasiData = saring(semuaData.realisasi);
+        pajakData = saring(semuaData.pajak);
+        rkasData = saring(semuaData.rkas);
+        DAFTAR_TAHAP = daftarTahap(tahun);
+        rentangTahapMap = Object.fromEntries(skemaTahun(tahun)
+            .map((r, i) => [NAMA_TAHAP[i], r]).filter(([, r]) => rentangValid(r)));
+        saldoAwalTahapMap = nilaiTahunAktif(saldoTahapSemua);
+        paguTahapMap = nilaiTahunAktif(paguTahapSemua);
+        rabKopData = nilaiTahunAktif(rabKopSemua);
+        isiOpsiTahap('bkuTahap', tahun);
+        isiOpsiTahap('saldoAwalTahapPilih', tahun);
+    }
+
+    function segarkanSemua() {
+        saringTahun();
+        renderRentangTahapForm();
+        populateBulanFilters();
+        updateReceiptSelect();
+        terapkanSaldoAwal();
+        isiInputPagu();
+        isiFormKop();
+        refreshKomponenList();
+        refreshNoBukti();
+        renderPemeriksaan();
+    }
     let unsubscribePeriode = null;
     let periodeLpj = null;
     let periodeDocId = null;
@@ -3807,6 +4019,7 @@
     // ==================== UNSUBSCRIBE ====================
     function unsubscribeAll() {
         if (unsubscribePrintSettings) { unsubscribePrintSettings(); unsubscribePrintSettings = null; }
+        if (unsubscribeSkemaTahap) unsubscribeSkemaTahap();
         if (unsubscribeBku) unsubscribeBku();
         if (unsubscribeRealisasi) unsubscribeRealisasi();
         if (unsubscribePajak) unsubscribePajak();
@@ -4579,7 +4792,8 @@
             }
 
             unsubscribeBku = onSnapshot(query(colRef("bku"), orderBy("tanggal", "asc")), (snapshot) => {
-                bkuData = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                semuaData.bku = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                saringTahun();
                 updateSaldoFromData();
                 populateBulanFilters();
                 applyCurrentFilters();
@@ -4589,7 +4803,8 @@
             }, onSnapshotError('BKU'));
 
             unsubscribeRealisasi = onSnapshot(colRef("realisasi"), (snapshot) => {
-                realisasiData = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                semuaData.realisasi = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                saringTahun();
                 populateBulanFilters();
                 applyCurrentFilters();
                 renderPemeriksaan();
@@ -4597,7 +4812,8 @@
             }, onSnapshotError('Realisasi'));
 
             unsubscribePajak = onSnapshot(colRef("pajak"), (snapshot) => {
-                pajakData = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                semuaData.pajak = sortDataByDateAndNoBukti(mapDocs(snapshot));
+                saringTahun();
                 populateBulanFilters();
                 applyCurrentFilters();
                 renderPemeriksaan();
@@ -4615,10 +4831,19 @@
                 }
             }, onSnapshotError('Tanda Tangan'));
 
-            unsubscribeKomponen = onSnapshot(query(colRef("settings"), where("key", "==", "komponenPembiayaan")), (snapshot) => {
-                const v = snapshot.empty ? [] : (snapshot.docs[0].data().value || []);
-                komponenCustom = (Array.isArray(v) ? v : []).filter(k => k && typeof k.nama === 'string' && typeof k.kode === 'string');
-                refreshKomponenList();
+            unsubscribeKomponen = onSnapshot(refKomponenBersama(), async (snapshot) => {
+                try {
+                    if (snapshot.exists()) {
+                        pakaiKomponen(snapshot.data().value);
+                    } else if (!snapshot.metadata.fromCache) {
+                        // daftar bersama belum dibuat: admin menggabungkan, pengguna memakai daftar lamanya
+                        if (adalahAdmin) await gabungkanKomponen();
+                        else pakaiKomponen(await komponenLama(uidAkun()));
+                    }
+                } catch (e) {
+                    console.error(e);
+                    notify('Gagal menyiapkan daftar komponen: ' + e.message, 'danger');
+                }
             }, onSnapshotError('Komponen pembiayaan'));
 
             unsubscribeCekBukti = onSnapshot(query(colRef("settings"), where("key", "==", "cekBuktiTidakDihitung")), (snapshot) => {
@@ -4683,14 +4908,16 @@
             }, onSnapshotError('Kode Rekening'));
 
             unsubscribeRkas = onSnapshot(colRef("rkas"), (snapshot) => {
-                rkasData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                semuaData.rkas = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                saringTahun();
                 renderRkasTable();
                 refreshKomponenList();
             }, onSnapshotError('RAB/RKAS'));
 
             unsubscribeRabKop = onSnapshot(query(colRef("settings"), where("key", "==", "rabKop")), (snapshot) => {
-                if (snapshot.empty) { rabKopDocId = null; rabKopData = {}; }
-                else { rabKopDocId = snapshot.docs[0].id; rabKopData = snapshot.docs[0].data().value || {}; }
+                if (snapshot.empty) { rabKopDocId = null; rabKopSemua = {}; }
+                else { rabKopDocId = snapshot.docs[0].id; rabKopSemua = snapshot.docs[0].data().value || {}; }
+                saringTahun();
                 isiFormKop();
                 renderRkasTable();
             }, onSnapshotError('Kop RAB'));
@@ -4698,31 +4925,36 @@
             unsubscribePeriode = onSnapshot(query(colRef("settings"), where("key", "==", "periodeLpj")), (snapshot) => {
                 if (snapshot.empty) { periodeLpj = null; periodeDocId = null; }
                 else { periodeDocId = snapshot.docs[0].id; periodeLpj = snapshot.docs[0].data().value || null; }
+                saringTahun();
                 window.syncRkasTahap?.();
-                isiFormKop();
                 loadPeriodeToForm();
-                populateBulanFilters();
-                updateReceiptSelect();
-                terapkanSaldoAwal();
+                segarkanSemua();
             }, onSnapshotError('Periode LPJ'));
 
             unsubscribeSaldoTahap = onSnapshot(query(colRef("settings"), where("key", "==", "saldoAwalTahap")), (snapshot) => {
-                if (snapshot.empty) { saldoAwalTahapDocId = null; saldoAwalTahapMap = {}; }
-                else { saldoAwalTahapDocId = snapshot.docs[0].id; saldoAwalTahapMap = snapshot.docs[0].data().value || {}; }
+                if (snapshot.empty) { saldoAwalTahapDocId = null; saldoTahapSemua = {}; }
+                else { saldoAwalTahapDocId = snapshot.docs[0].id; saldoTahapSemua = snapshot.docs[0].data().value || {}; }
+                saringTahun();
                 terapkanSaldoAwal();
             }, onSnapshotError('Saldo Awal Tahap'));
 
             unsubscribeRentangTahap = onSnapshot(query(colRef("settings"), where("key", "==", "rentangTahap")), (snapshot) => {
-                if (snapshot.empty) { rentangTahapDocId = null; rentangTahapMap = {}; }
-                else { rentangTahapDocId = snapshot.docs[0].id; rentangTahapMap = snapshot.docs[0].data().value || {}; }
-                renderRentangTahapForm();
-                populateBulanFilters();
-                renderPemeriksaan();
+                if (snapshot.empty) { rentangTahapDocId = null; rentangLama = {}; }
+                else { rentangTahapDocId = snapshot.docs[0].id; rentangLama = snapshot.docs[0].data().value || {}; }
+                segarkanSemua();
             }, onSnapshotError('Rentang Tahap'));
 
+            unsubscribeSkemaTahap = onSnapshot(query(colRef("settings"), where("key", "==", "skemaTahap")), (snapshot) => {
+                if (snapshot.empty) { skemaTahapDocId = null; skemaTahapSemua = {}; }
+                else { skemaTahapDocId = snapshot.docs[0].id; skemaTahapSemua = snapshot.docs[0].data().value || {}; }
+                segarkanSemua();
+                loadPeriodeToForm();
+            }, onSnapshotError('Skema Tahap'));
+
             unsubscribePaguTahap = onSnapshot(query(colRef("settings"), where("key", "==", "paguTahap")), (snapshot) => {
-                if (snapshot.empty) { paguTahapDocId = null; paguTahapMap = {}; }
-                else { paguTahapDocId = snapshot.docs[0].id; paguTahapMap = snapshot.docs[0].data().value || {}; }
+                if (snapshot.empty) { paguTahapDocId = null; paguTahapSemua = {}; }
+                else { paguTahapDocId = snapshot.docs[0].id; paguTahapSemua = snapshot.docs[0].data().value || {}; }
+                saringTahun();
                 isiInputPagu();
                 renderRkasTable();
             }, onSnapshotError('Pagu Tahap'));
@@ -5367,7 +5599,7 @@ window.deleteData = async function(type, id) {
         if (tahap && saldoAwalTahapMap[tahap] !== undefined && saldoAwalTahapMap[tahap] !== null) {
             return Number(saldoAwalTahapMap[tahap]) || 0;
         }
-        return saldoAwalLegacy;
+        return tahunAktif() === TAHUN_DATA_LAMA ? saldoAwalLegacy : 0;
     }
 
     // Saldo yang dipakai dashboard, tabel BKU, dan LPJ mengikuti tahap pada periode aktif
@@ -5390,7 +5622,7 @@ window.deleteData = async function(type, id) {
         const input = document.getElementById('saldoAwal');
         if (!sel || !input) return;
         const t = sel.value;
-        input.value = t ? (saldoAwalTahapMap[t] ?? '') : saldoAwalLegacy;
+        input.value = t ? (saldoAwalTahapMap[t] ?? '') : (tahunAktif() === TAHUN_DATA_LAMA ? saldoAwalLegacy : '');
     }
 
     document.getElementById('saldoAwalTahapPilih')?.addEventListener('change', isiInputSaldoTahap);
@@ -5398,6 +5630,7 @@ window.deleteData = async function(type, id) {
     window.setSaldoAwal = async function() {
         const tahap = document.getElementById('saldoAwalTahapPilih')?.value || '';
         const nilai = parseFloat(document.getElementById('saldoAwal').value) || 0;
+        if (!tahap && tahunAktif() !== TAHUN_DATA_LAMA) { notify(`Pilih tahap untuk saldo awal tahun ${tahunAktif()}.`, 'warning'); return; }
         showLoading();
         try {
             if (!tahap) {
@@ -5406,13 +5639,14 @@ window.deleteData = async function(type, id) {
                 if (!saldoQuery.empty) await updateDoc(docRef("settings", saldoQuery.docs[0].id), { value: nilai });
                 else await addDoc(colRef("settings"), { key: "saldoAwal", value: nilai });
             } else {
-                const map = { ...saldoAwalTahapMap, [tahap]: nilai };
+                const map = { ...saldoTahapSemua, [kunciTahap(tahap)]: nilai };
                 if (saldoAwalTahapDocId) await updateDoc(docRef("settings", saldoAwalTahapDocId), { value: map });
                 else {
                     const ref = await addDoc(colRef("settings"), { key: "saldoAwalTahap", value: map });
                     saldoAwalTahapDocId = ref.id;
                 }
-                saldoAwalTahapMap = map;
+                saldoTahapSemua = map;
+                saringTahun();
             }
             terapkanSaldoAwal();
             notify(`Saldo awal ${tahap || 'umum'} berhasil disimpan: ${formatRupiah(nilai)}`);
@@ -5589,13 +5823,13 @@ window.deleteData = async function(type, id) {
     // Saat pencairan: komponen, volume, satuan, harga, dan pengeluaran dinonaktifkan
     function togglePencairan() {
         const jenis = document.getElementById('jenisTransaksi')?.value || 'belanja';
-        const masuk = jenis === 'pencairan' || jenis === 'talangan';
+        const masuk = jenis === 'pencairan' || jenis === 'talangan' || jenis === 'modal';
         const kembali = jenis === 'pengembalian';
         const atur = (id, mati) => {
             const el = document.getElementById(id);
             if (!el) return;
             el.disabled = mati;
-            const kolom = el.closest('.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-12');
+            const kolom = el.closest('.col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-8, .col-12');
             if (kolom) kolom.style.display = mati ? 'none' : '';
         };
         ['komponen', 'volume', 'satuan'].forEach(id => atur(id, masuk || kembali));
@@ -5636,7 +5870,7 @@ window.deleteData = async function(type, id) {
         const penerimaan = parseFloat(document.getElementById('penerimaan').value) || 0;
         const pengeluaran = parseFloat(document.getElementById('pengeluaran').value) || 0;
         const jenis = document.getElementById('jenisTransaksi')?.value || 'belanja';
-        const isPencairan = jenis === 'pencairan' || jenis === 'talangan';
+        const isPencairan = jenis === 'pencairan' || jenis === 'talangan' || jenis === 'modal';
         const isKembali = jenis === 'pengembalian';
         const bukanBelanja = isPencairan || isKembali;
 
@@ -5661,7 +5895,7 @@ window.deleteData = async function(type, id) {
         }
 
         if (isKembali) {
-            const sisa = bkuData.reduce((t, r) => t + (r.talangan ? Number(r.penerimaan) || 0 : 0) - (r.jenis === 'pengembalian' ? Number(r.pengeluaran) || 0 : 0), 0);
+            const sisa = semuaData.bku.reduce((t, r) => t + (r.talangan ? Number(r.penerimaan) || 0 : 0) - (r.jenis === 'pengembalian' ? Number(r.pengeluaran) || 0 : 0), 0);
             if (nilaiPengeluaran - sisa >= 1) { notify(`Pengembalian melebihi sisa talangan (${formatRupiah(sisa)}).`, 'warning'); return; }
         }
 
@@ -5672,6 +5906,17 @@ window.deleteData = async function(type, id) {
         if (diLuarRab && document.getElementById('bkuHanyaRab')?.checked) {
             notify(`Komponen "${komponen}" tidak ada di RAB ${tahapInput}. Tambahkan dulu ke RAB, atau lepas centang "Hanya komponen dari RAB tahap ini".`, 'warning');
             return;
+        }
+        const tahunAnggaran = tahunAktif();
+        if (parseTanggal(tanggal).getFullYear() !== tahunAnggaran) {
+            const lanjutTahun = await askConfirm({
+                title: 'Tahun Berbeda',
+                message: `Tanggal ${formatTanggalID(tanggal)} bukan tahun anggaran aktif ${tahunAnggaran}. Tetap simpan sebagai transaksi tahun anggaran ${tahunAnggaran}? Untuk tahun lain, ubah dulu Tahun di Periode & Tahap LPJ.`,
+                confirmText: 'Ya, simpan',
+                cancelText: 'Batal',
+                variant: 'warning'
+            });
+            if (!lanjutTahun) return;
         }
         const transactionId = `${noBukti}|${bukanBelanja ? jenis.toUpperCase() : noKode}`;
         // ID dokumen dibuat unik per transaksi, jadi baris dengan no. bukti & kode sama tidak saling menimpa
@@ -5705,7 +5950,7 @@ window.deleteData = async function(type, id) {
         showLoading();
         try {
             const timestamp = new Date().toISOString();
-            const baseData = { tanggal, noKode, noBukti, komponen: { pencairan: 'Pencairan dana', talangan: 'Dana talangan', pengembalian: 'Pengembalian talangan' }[jenis] || komponen, uraian, volume, satuan, hargaSatuan, penerimaan, pengeluaran: nilaiPengeluaran, tahap: tahapInput, jenis: jenis === 'talangan' ? 'pencairan' : jenis, talangan: jenis === 'talangan', diLuarRab, transactionId, createdAt: timestamp };
+            const baseData = { tahunAnggaran, tanggal, noKode, noBukti, komponen: { pencairan: 'Pencairan dana', talangan: 'Dana talangan', modal: 'Modal', pengembalian: 'Pengembalian talangan' }[jenis] || komponen, uraian, volume, satuan, hargaSatuan, penerimaan, pengeluaran: nilaiPengeluaran, tahap: tahapInput, jenis: jenis === 'talangan' ? 'pencairan' : jenis, talangan: jenis === 'talangan', diLuarRab, transactionId, createdAt: timestamp };
             const ppn = round2(nilaiPengeluaran * 0.11);
             const pph21 = round2(nilaiPengeluaran * 0.02);
             const pph23 = round2(nilaiPengeluaran * 0.02);
@@ -5714,7 +5959,7 @@ window.deleteData = async function(type, id) {
             const batch = writeBatch(db);
             if (!bukanBelanja) batch.set(docRef("realisasi", docId), { ...baseData, totalPengeluaran: nilaiPengeluaran });
             batch.set(docRef("bku", docId), { ...baseData, luarRentangSah: sahLuarRentang });
-            if (!bukanBelanja) batch.set(docRef("pajak", docId), { tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
+            if (!bukanBelanja) batch.set(docRef("pajak", docId), { tahunAnggaran, tanggal, noKode, noBukti, uraian, ppn, pph21, pph22: 0, pph23, jumlah: round2(ppn + pph21 + pph23), transactionId, createdAt: timestamp });
             await batch.commit();
             // Alamat arsip disimpan per No. Bukti (hanya jika diisi, supaya alamat lama tidak terhapus)
             if (alamatArsipBaru) {
@@ -5722,8 +5967,10 @@ window.deleteData = async function(type, id) {
             }
 
             notify("Data berhasil disimpan!");
+            // modal tetap terbuka untuk transaksi berikutnya; tanggal dan tahap dipertahankan
             document.getElementById('transaksiForm').reset();
-            document.getElementById('bkuTahap').value = periodeLpj?.tahap || '';
+            document.getElementById('tanggal').value = tanggal;
+            document.getElementById('bkuTahap').value = tahapInput;
             refreshKomponenList();
             togglePencairan();
             refreshNoBukti();
@@ -5733,6 +5980,7 @@ window.deleteData = async function(type, id) {
             document.getElementById('pengeluaran').value = "0";
             document.getElementById('volume').value = "1";
             document.getElementById('hargaSatuan').value = "0";
+            window.transaksiUlang?.();
         } catch (error) {
             console.error("Error:", error);
             notify("Gagal menyimpan transaksi: " + error.message, 'danger');
@@ -6552,6 +6800,7 @@ window.downloadTemplateGaji = function() {
         if (!periodeLpj || !periodeLpj.tahap) {
             notify('Pilih Periode & Tahap LPJ terlebih dahulu sebelum mencetak LPJ.', 'warning');
             document.querySelector('[data-tab-target="#periode"]')?.click();
+            document.querySelector('[data-bs-target="#sub-periode-periode"]')?.click();
             return;
         }
         try {
@@ -7201,6 +7450,13 @@ window.downloadTemplateGaji = function() {
         }
     }
     function tampilkanJenjang(jenjang) {
+        const akun = document.getElementById('badgeAkunAktif');
+        if (akun && auth.currentUser) {
+            const email = auth.currentUser.email || '';
+            akun.innerHTML = `<span class="akun-ikon"><i class="fas ${adalahAdmin ? 'fa-user-shield' : 'fa-user'}"></i></span><span class="akun-teks"><b>${adalahAdmin ? 'Administrator' : 'Pengguna'}</b><small>${esc(email)}</small></span>`;
+            akun.title = email;
+            akun.style.display = 'inline-flex';
+        }
         const b = document.getElementById('badgeJenjangAktif');
         if (b) { b.textContent = 'Jenjang: ' + JENIS_LEMBAGA[jenjang].namaJenis; b.style.display = 'inline-block'; }
         const sel = document.getElementById('jenjang');
@@ -7215,24 +7471,209 @@ window.downloadTemplateGaji = function() {
     }
     async function cekJenjangAkun(user) {
         let jenjang = null;
+        dataUid = null;
+        adalahAdmin = false;
+        terapkanAkses([]);
+        try { adalahAdmin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) {}
+        document.getElementById('menuAdmin').style.display = adalahAdmin ? '' : 'none';
+        if (adalahAdmin) return masukSebagaiAdmin();
         try {
             const profil = await getDoc(docRef('meta', 'profil'));
             jenjang = profil.exists() ? profil.data().jenjang : null;
+            if (profil.exists() && profil.data().aktif === false) return gagalLogin('Akun ini dinonaktifkan. Hubungi admin.');
+            if (profil.exists()) dataUid = profil.data().dataUid || user.uid;
+            if (profil.exists()) terapkanAkses(profil.data().blokir);
         } catch (e) {
             console.error('Gagal membaca profil jenjang:', e);
             return gagalLogin('Gagal memeriksa jenjang akun. Periksa koneksi lalu coba lagi.');
         }
         if (jenjang !== 'smp' && jenjang !== 'sma') {
-            return gagalLogin('Akun ini belum memiliki jenjang. Hubungi admin.');
+            return gagalLogin('Akun ini belum disetujui admin.');
         }
         if (jenjangPilihanLogin && jenjangPilihanLogin !== jenjang) {
             return gagalLogin(`Akun ini untuk ${labelJenjang(jenjang)}. Pilih ${labelJenjang(jenjang)} atau gunakan akun ${labelJenjang(jenjangPilihanLogin)}.`);
         }
         jenjangAktif = jenjang;
+        // daftarkan akun agar terlihat di panel admin
+        setDoc(doc(db, 'akun', user.uid), { email: user.email, jenjang, dataUid: dataUid }, { merge: true }).catch(() => {});
         tampilkanJenjang(jenjang);
         isiFormKop();
         return true;
     }
+
+    // ==================== DAFTAR MANDIRI (menunggu persetujuan admin) ====================
+    window.daftarAkun = async function () {
+        const email = document.getElementById('loginEmail').value.trim();
+        const sandi = document.getElementById('loginPassword').value;
+        const jenjang = jenjangPilihanLogin;
+        if (!jenjang) return;
+        if (!email || sandi.length < 8) { alert('Isi email dan sandi minimal 8 karakter.'); return; }
+        if (!confirm(`Daftarkan ${email} untuk ${labelJenjang(jenjang)}?`)) return;
+        try {
+            // instance terpisah agar pendaftar tidak otomatis masuk ke aplikasi
+            const appDaftar = window.appDaftar = window.appDaftar || initializeApp(firebaseConfig, 'daftar-akun');
+            const authDaftar = getAuth(appDaftar);
+            await setPersistence(authDaftar, inMemoryPersistence);
+            const { user } = await createUserWithEmailAndPassword(authDaftar, email, sandi);
+            await setDoc(doc(getFirestore(appDaftar), 'akun', user.uid), { email: user.email, jenjang, aktif: false });
+            await signOut(authDaftar);
+            document.getElementById('loginForm').reset();
+            alert('Pendaftaran terkirim. Anda bisa masuk setelah disetujui admin.');
+        } catch (e) {
+            alert(e.code === 'auth/email-already-in-use' ? 'Email sudah terdaftar.' : 'Pendaftaran gagal: ' + e.message);
+        }
+    };
+
+    window.adminSetujui = async function (uid, jenjang, email) {
+        if (!confirm(`Setujui ${email} untuk ${labelJenjang(jenjang)}?`)) return;
+        try {
+            const pemilik = pemilikData(await semuaAkun(), jenjang);
+            const isi = { jenjang, dataUid: pemilik ? pemilik.uid : uid, aktif: true };
+            await setDoc(doc(db, 'data', uid, 'meta', 'profil'), isi);
+            await setDoc(doc(db, 'akun', uid), isi, { merge: true });
+            await isiDaftarAkun();
+        } catch (e) { notify('Gagal: ' + e.message, 'danger'); }
+    };
+
+    window.adminTolak = async function (uid) {
+        if (!confirm('Tolak pendaftaran ini?')) return;
+        try { await deleteDoc(doc(db, 'akun', uid)); await isiDaftarAkun(); }
+        catch (e) { notify('Gagal: ' + e.message, 'danger'); }
+    };
+
+    // ==================== HAK AKSES FITUR ====================
+    const FITUR = { transaksi: 'Input Transaksi', output: 'Output Transaksi', kuitansi: 'Cetak Kuitansi', pemeriksaan: 'Pemeriksaan Data', periode: 'Periode & Tahap LPJ', rabRkas: 'RAB / RKAS', kodeRek: 'Master Kode Rekening', ttd: 'Data Pejabat & Lembaga', loginBg: 'Background Login', backup: 'Backup & Pulihkan Data' };
+
+    function terapkanAkses(blokir) {
+        let gaya = document.getElementById('gayaAkses');
+        if (!gaya) { gaya = document.createElement('style'); gaya.id = 'gayaAkses'; document.head.appendChild(gaya); }
+        gaya.textContent = (Array.isArray(blokir) ? blokir : []).filter(k => FITUR[k])
+            .map(k => k === 'backup' ? '[onclick*="unduhBackup"] { display: none !important; }' : k === 'transaksi' ? '[data-open-modal="#modalInputTransaksi"], #modalInputTransaksi { display: none !important; }' : `[data-tab-target="#${k}"], #${k} { display: none !important; }`).join('\n');
+        // pemulihan menulis ke semua data: hanya untuk akun tanpa pembatasan
+        if (Array.isArray(blokir) && blokir.length) gaya.textContent += '\n[onclick*="restoreInput"] { display: none !important; }';
+    }
+
+    window.adminAturFitur = async function (uid) {
+        const a = (await semuaAkun()).find(x => x.uid === uid);
+        if (!a) return;
+        const wadah = document.getElementById('aturFitur');
+        wadah.innerHTML = `<div class="border rounded p-3 mt-2"><b>Fitur yang boleh diakses: ${esc(a.email)}</b><div class="row mt-2">` +
+            Object.entries(FITUR).map(([k, nama]) => `<div class="col-sm-6"><label class="form-check"><input class="form-check-input" type="checkbox" value="${k}" ${(a.blokir || []).includes(k) ? '' : 'checked'}> <span class="form-check-label">${esc(nama)}</span></label></div>`).join('') +
+            `</div><button type="button" class="btn btn-sm btn-success mt-2" onclick="adminSimpanFitur(${jsArg(uid)})">Simpan hak akses</button></div>`;
+        wadah.scrollIntoView({ block: 'nearest' });
+    };
+
+    window.adminSimpanFitur = async function (uid) {
+        const blokir = [...document.querySelectorAll('#aturFitur input:not(:checked)')].map(el => el.value);
+        try {
+            await setDoc(doc(db, 'data', uid, 'meta', 'profil'), { blokir }, { merge: true });
+            await setDoc(doc(db, 'akun', uid), { blokir }, { merge: true });
+            document.getElementById('aturFitur').innerHTML = '';
+            notify('Hak akses disimpan. Berlaku setelah pengguna memuat ulang halaman.');
+        } catch (e) { notify('Gagal: ' + e.message, 'danger'); }
+    };
+
+    // ==================== ADMIN ====================
+    const semuaAkun = async () => (await getDocs(collection(db, 'akun'))).docs.map(d => ({ uid: d.id, ...d.data() }));
+    const pemilikData = (daftar, j) => daftar.find(a => a.jenjang === j && a.dataUid === a.uid);
+
+    async function masukSebagaiAdmin() {
+        let pilih = jenjangPilihanLogin;
+        try { pilih = pilih || sessionStorage.getItem('lpjAdminJenjang'); } catch (e) {}
+        pilih = pilih === 'sma' ? 'sma' : 'smp';
+        try {
+            const pemilik = pemilikData(await semuaAkun(), pilih);
+            if (!pemilik) return gagalLogin(`Data ${labelJenjang(pilih)} belum terdaftar. Login sekali dengan akun ${labelJenjang(pilih)}, lalu masuk lagi sebagai admin.`);
+            dataUid = pemilik.uid;
+        } catch (e) {
+            return gagalLogin('Gagal membuka data admin: ' + e.message);
+        }
+        try { sessionStorage.setItem('lpjAdminJenjang', pilih); } catch (e) {}
+        jenjangAktif = pilih;
+        tampilkanJenjang(pilih);
+        isiFormKop();
+        return true;
+    }
+
+    window.adminBukaJenjang = function (j) {
+        try { sessionStorage.setItem('lpjAdminJenjang', j); } catch (e) { return; }
+        location.reload();
+    };
+
+    window.bukaPanelAdmin = async function () {
+        if (!adalahAdmin) return;
+        let el = document.getElementById('modalAdmin');
+        if (!el) {
+            document.body.insertAdjacentHTML('beforeend', `<div class="modal fade" id="modalAdmin" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Kelola Akun</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                <div class="modal-body">
+                    <div class="d-flex gap-2 mb-3"><button type="button" class="btn btn-primary" onclick="adminBukaJenjang('smp')">Buka data WUSTHA</button><button type="button" class="btn btn-primary" onclick="adminBukaJenjang('sma')">Buka data ULYA</button></div>
+                    <form id="formAkunBaru" class="row g-2 mb-3">
+                        <div class="col-md-4"><input type="email" id="akunEmail" class="form-control" placeholder="Email" required></div>
+                        <div class="col-md-3"><input type="password" id="akunSandi" class="form-control" placeholder="Sandi (min. 6)" minlength="6" autocomplete="new-password" required></div>
+                        <div class="col-md-3"><select id="akunJenjang" class="form-select"><option value="smp">WUSTHA</option><option value="sma">ULYA</option></select></div>
+                        <div class="col-md-2"><button class="btn btn-success w-100">Buat</button></div>
+                    </form>
+                    <div class="table-responsive" id="daftarAkun"></div><div id="aturFitur"></div>
+                </div></div></div></div>`);
+            el = document.getElementById('modalAdmin');
+            document.getElementById('formAkunBaru').addEventListener('submit', buatAkun);
+        }
+        bootstrap.Modal.getOrCreateInstance(el).show();
+        await isiDaftarAkun();
+    };
+
+    async function isiDaftarAkun() {
+        const wadah = document.getElementById('daftarAkun');
+        try {
+            const daftar = await semuaAkun();
+            wadah.innerHTML = '<table class="table table-sm align-middle"><thead><tr><th>Email</th><th>Jenjang</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + daftar.map(a => !a.dataUid
+                ? `<tr class="table-warning"><td>${esc(a.email)}</td><td>${esc(labelJenjang(a.jenjang))}</td><td>Menunggu</td><td class="text-nowrap"><button type="button" class="btn btn-sm btn-success" onclick="adminSetujui(${jsArg(a.uid)}, ${jsArg(a.jenjang)}, ${jsArg(a.email)})">Setujui</button> <button type="button" class="btn btn-sm btn-outline-danger" onclick="adminTolak(${jsArg(a.uid)})">Tolak</button></td></tr>`
+                : `<tr><td>${esc(a.email)}</td><td>${esc(labelJenjang(a.jenjang))}</td><td>${a.aktif === false ? 'Nonaktif' : 'Aktif'}</td><td class="text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="adminAturFitur(${jsArg(a.uid)})">Fitur</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="adminResetSandi(${jsArg(a.email)})">Reset sandi</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="adminUbahStatus(${jsArg(a.uid)}, ${a.aktif === false})">${a.aktif === false ? 'Aktifkan' : 'Nonaktifkan'}</button></td></tr>`).join('') + '</tbody></table>';
+        } catch (e) {
+            wadah.textContent = 'Gagal memuat akun: ' + e.message;
+        }
+    }
+
+    async function buatAkun(e) {
+        e.preventDefault();
+        const email = document.getElementById('akunEmail').value.trim();
+        const sandi = document.getElementById('akunSandi').value;
+        const jenjang = document.getElementById('akunJenjang').value;
+        try {
+            const pemilik = pemilikData(await semuaAkun(), jenjang);
+            // instance kedua agar sesi admin tidak ikut berganti
+            window.authPembuat = window.authPembuat || getAuth(initializeApp(firebaseConfig, 'pembuat-akun'));
+            await setPersistence(window.authPembuat, inMemoryPersistence);
+            const { user } = await createUserWithEmailAndPassword(window.authPembuat, email, sandi);
+            const isi = { jenjang, dataUid: pemilik ? pemilik.uid : user.uid, aktif: true };
+            await setDoc(doc(db, 'data', user.uid, 'meta', 'profil'), isi);
+            await setDoc(doc(db, 'akun', user.uid), { email, ...isi });
+            await signOut(window.authPembuat);
+            e.target.reset();
+            notify('Akun berhasil dibuat.');
+            await isiDaftarAkun();
+        } catch (err) {
+            notify('Gagal membuat akun: ' + err.message, 'danger');
+        }
+    }
+
+    window.adminResetSandi = async function (email) {
+        try { await sendPasswordResetEmail(auth, email); notify('Email reset sandi dikirim.'); }
+        catch (e) { notify('Gagal: ' + e.message, 'danger'); }
+    };
+
+    window.adminUbahStatus = async function (uid, aktif) {
+        if (!aktif && !confirm('Nonaktifkan akun ini?')) return;
+        try {
+            await setDoc(doc(db, 'data', uid, 'meta', 'profil'), { aktif }, { merge: true });
+            await setDoc(doc(db, 'akun', uid), { aktif }, { merge: true });
+            await isiDaftarAkun();
+        } catch (e) { notify('Gagal: ' + e.message, 'danger'); }
+    };
 
     // ==================== BACKUP, PEMULIHAN, PEMERIKSAAN ====================
     const KOLEKSI_BACKUP = ['bku', 'realisasi', 'pajak', 'bukti', 'kodeRekening', 'rkas', 'ttd', 'settings'];
@@ -7319,7 +7760,7 @@ window.downloadTemplateGaji = function() {
         // 2. Kelengkapan dan nilai setiap baris BKU
         const rusak = [];
         bkuData.forEach(r => {
-            const kosong = ['tanggal', 'noBukti', 'noKode', 'uraian'].filter(f => !(f === 'noKode' && (r.jenis === 'pencairan' || r.jenis === 'pengembalian')) && !String(r[f] ?? '').trim());
+            const kosong = ['tanggal', 'noBukti', 'noKode', 'uraian'].filter(f => !(f === 'noKode' && (r.jenis === 'pencairan' || r.jenis === 'pengembalian' || r.jenis === 'modal')) && !String(r[f] ?? '').trim());
             if (kosong.length) rusak.push(`${r.noBukti || '(tanpa no. bukti)'}: kosong ${kosong.join(', ')}`);
             const pen = Number(r.penerimaan) || 0, peng = Number(r.pengeluaran) || 0;
             if (pen < 0 || peng < 0) rusak.push(`${r.noBukti}: nilai negatif`);
@@ -7335,7 +7776,7 @@ window.downloadTemplateGaji = function() {
         const mapPajak = new Map(pajakData.map(r => [r.id, r]));
         const yatim = [];
         bkuData.forEach(r => {
-            if (r.jenis === 'pencairan' || r.jenis === 'pengembalian') return;
+            if (r.jenis === 'pencairan' || r.jenis === 'pengembalian' || r.jenis === 'modal') return;
             if (!mapReal.has(r.id)) yatim.push(`${r.noBukti}: ada di BKU, tidak ada di realisasi`);
             if (!mapPajak.has(r.id)) yatim.push(`${r.noBukti}: ada di BKU, tidak ada di pajak`);
         });
@@ -7642,8 +8083,66 @@ window.downloadTemplateGaji = function() {
     // ==================== EVENT LISTENERS ====================
     document.getElementById('transaksiForm')?.addEventListener('submit', (e) => { 
         e.preventDefault(); 
+        if (window.transaksiStepAktif?.() < 2) { window.transaksiLanjut?.(); return; }
         window.saveToAllTables(); 
     });
+
+    // ===== Modal Input Transaksi: dua langkah (Data Transaksi → Nominal & Uraian) =====
+    (function initTransaksiWizard() {
+        const modalEl = document.getElementById('modalInputTransaksi');
+        const form = document.getElementById('transaksiForm');
+        if (!modalEl || !form) return;
+        const langkah = [...form.querySelectorAll('.trx-step')];
+        const penanda = [...form.querySelectorAll('.trx-stepper-item')];
+        const btnKembali = document.getElementById('trxKembali');
+        const btnLanjut = document.getElementById('trxLanjut');
+        const btnSimpan = document.getElementById('trxSimpan');
+        const jumlahLangkah = langkah.length;
+        let aktif = 1;
+
+        function tampil(n) {
+            aktif = n;
+            langkah.forEach(el => el.classList.toggle('d-none', Number(el.dataset.step) !== n));
+            penanda.forEach(el => {
+                const s = Number(el.dataset.step);
+                el.classList.toggle('active', s === n);
+                el.classList.toggle('done', s < n);
+            });
+            btnKembali.classList.toggle('d-none', n === 1);
+            btnLanjut.classList.toggle('d-none', n === jumlahLangkah);
+            btnSimpan.classList.toggle('d-none', n !== jumlahLangkah);
+            modalEl.querySelector('.modal-body')?.scrollTo({ top: 0 });
+        }
+
+        // Hanya isian pada langkah ini yang diperiksa; isian yang sedang dinonaktifkan dilewati
+        function valid(n) {
+            const wadah = langkah.find(el => Number(el.dataset.step) === n);
+            const isian = wadah ? wadah.querySelectorAll('input, select, textarea') : [];
+            for (const el of isian) {
+                if (el.disabled || !el.willValidate) continue;
+                if (!el.checkValidity()) { el.reportValidity(); return false; }
+            }
+            return true;
+        }
+
+        window.transaksiStepAktif = () => aktif;
+        window.transaksiUlang = () => tampil(1);
+        window.transaksiLanjut = () => { if (aktif < jumlahLangkah && valid(aktif)) tampil(aktif + 1); };
+
+        btnLanjut.addEventListener('click', () => window.transaksiLanjut());
+        btnKembali.addEventListener('click', () => { if (aktif > 1) tampil(aktif - 1); });
+        penanda.forEach(el => el.addEventListener('click', () => {
+            const s = Number(el.dataset.step);
+            if (s < aktif) { tampil(s); return; }
+            // Maju: setiap langkah yang dilewati harus valid dulu
+            while (aktif < s) {
+                if (!valid(aktif)) return;
+                tampil(aktif + 1);
+            }
+        }));
+        modalEl.addEventListener('show.bs.modal', () => tampil(1));
+        tampil(1);
+    })();
     
     document.getElementById('editForm')?.addEventListener('submit', (e) => { 
         e.preventDefault(); 
@@ -7698,6 +8197,12 @@ window.downloadTemplateGaji = function() {
 
         const initial = sidebar.querySelector('[data-tab-target].active');
         if (initial) setActiveLink(initial);
+        document.querySelectorAll('[data-open-modal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const el = document.querySelector(btn.dataset.openModal);
+                if (el && typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance(el).show();
+            });
+        });
     })();
 
 // ==================== MASTER KODE REKENING ====================
@@ -7833,7 +8338,7 @@ window.downloadTemplateGaji = function() {
         if (!tahap) { notify('Pilih tahap BOS terlebih dahulu!', 'warning'); return; }
         const nilai = parseFloat(document.getElementById('paguNilai').value);
         if (isNaN(nilai) || nilai < 0) { notify('Pagu harus berupa angka positif!', 'warning'); return; }
-        const map = { ...paguTahapMap, [tahap]: nilai };
+        const map = { ...paguTahapSemua, [kunciTahap(tahap)]: nilai };
         showLoading();
         try {
             if (paguTahapDocId) await updateDoc(docRef("settings", paguTahapDocId), { value: map });
@@ -7841,7 +8346,8 @@ window.downloadTemplateGaji = function() {
                 const ref = await addDoc(colRef("settings"), { key: 'paguTahap', value: map });
                 paguTahapDocId = ref.id;
             }
-            paguTahapMap = map;
+            paguTahapSemua = map;
+            saringTahun();
             isiInputPagu();
             renderRkasTable();
             notify(`Pagu ${tahap} disimpan: ${formatRupiah(nilai)}`);
@@ -7883,17 +8389,25 @@ window.downloadTemplateGaji = function() {
     let rkasEditId = null;
 
     function modeFormRkas(edit) {
-        const tombol = document.querySelector('#rkasForm button[type="submit"]');
-        if (!tombol) return;
-        tombol.innerHTML = edit ? '<i class="fas fa-save"></i> Simpan' : '<i class="fas fa-plus"></i> Tambah';
-        let batal = document.getElementById('rkasBatalEdit');
-        if (!batal) {
-            tombol.parentElement.classList.add('gap-1');
-            tombol.insertAdjacentHTML('afterend', '<button type="button" id="rkasBatalEdit" class="btn btn-outline-secondary" onclick="batalEditRkas()">Batal</button>');
-            batal = document.getElementById('rkasBatalEdit');
-        }
-        batal.classList.toggle('d-none', !edit);
+        document.getElementById('rkasSubmit').innerHTML = edit ? '<i class="fas fa-save"></i> Simpan' : '<i class="fas fa-plus"></i> Tambah';
     }
+
+    const modalRkas = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRkas'));
+    function tampilkanModalRkas(judul) {
+        const tahap = document.getElementById('rkasTahap').value;
+        document.getElementById('modalRkasJudul').textContent = tahap ? `${judul} - ${tahap}` : judul;
+        modalRkas().show();
+    }
+    window.bukaModalRkas = function () {
+        if (!document.getElementById('rkasTahap').value) { notify('Pilih tahap BOS terlebih dahulu!', 'warning'); return; }
+        if (rkasEditId) batalEditRkas();
+        isiPilihanRkas();
+        tampilkanModalRkas('Input Rincian Anggaran');
+    };
+    document.getElementById('modalRkas').addEventListener('shown.bs.modal', () => {
+        document.getElementById(document.getElementById('rkasKomponen').value ? 'rkasUraian' : 'rkasKomponen').focus();
+    });
+    document.getElementById('modalRkas').addEventListener('hidden.bs.modal', () => { if (rkasEditId) batalEditRkas(); });
 
     window.editRkas = function (id) {
         const item = rkasData.find(r => r.id === id);
@@ -7908,8 +8422,7 @@ window.downloadTemplateGaji = function() {
         document.getElementById('rkasHarga').value = item.hargaSatuan ?? '';
         hitungJumlahRkas();
         modeFormRkas(true);
-        document.getElementById('rkasForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        document.getElementById('rkasUraian').focus({ preventScroll: true });
+        tampilkanModalRkas('Ubah Rincian Anggaran');
     };
 
     window.batalEditRkas = function () {
@@ -7919,6 +8432,23 @@ window.downloadTemplateGaji = function() {
         modeFormRkas(false);
     };
 
+    // Mengisi pilihan filter dari komponen yang ada pada tahap terpilih; mengembalikan nomor komponen yang aktif
+    function isiFilterRkas(grup) {
+        const sel = document.getElementById('rkasFilterKomponen');
+        const nilai = sel.value;
+        sel.innerHTML = '<option value="">Semua komponen</option>' +
+            grup.map(g => `<option value="${esc(g.no)}">${esc(g.no)}. ${esc(g.nama)}</option>`).join('');
+        sel.value = grup.some(g => g.no === nilai) ? nilai : '';
+        document.getElementById('rkasFilterReset').disabled = !sel.value;
+        return sel.value;
+    }
+
+    window.resetFilterRkas = function () {
+        document.getElementById('rkasFilterKomponen').value = '';
+        renderRkasTable();
+    };
+
+    window.renderRkasTable = renderRkasTable;
     function renderRkasTable() {
         isiPilihanRkas();
         const body = document.getElementById('rkasTableBody');
@@ -7927,6 +8457,7 @@ window.downloadTemplateGaji = function() {
         const tahap = document.getElementById('rkasTahap')?.value || '';
         renderRingkasanPagu(tahap, grupRkas(tahap).reduce((sum, g) => sum + g.total, 0));
         renderRekapRealisasi();
+        const filter = isiFilterRkas(tahap ? grupRkas(tahap) : []);
         if (!tahap) {
             body.innerHTML = '<tr><td colspan="7" class="p-0"><div class="empty-state"><i class="fas fa-circle-info"></i><div>Pilih tahap BOS terlebih dahulu</div></div></td></tr>';
             foot.innerHTML = '';
@@ -7940,7 +8471,7 @@ window.downloadTemplateGaji = function() {
         }
         let html = '';
         let total = 0;
-        grup.forEach(g => {
+        grup.filter(g => !filter || g.no === filter).forEach(g => {
             html += `<tr class="rab-grup"><td class="fw-bold">${esc(g.no)}</td><td class="fw-bold">${esc(g.nama)} <span class="rab-jml">${g.items.length} rincian</span></td>${'<td></td>'.repeat(5)}</tr>`;
             g.items.forEach(r => {
                 html += `
@@ -7958,7 +8489,7 @@ window.downloadTemplateGaji = function() {
             total += g.total;
         });
         body.innerHTML = html;
-        foot.innerHTML = `<tr class="rab-total"><td colspan="5" class="text-end">TOTAL ${esc(tahap.toUpperCase())}</td><td class="text-end rab-num">${formatRupiah(total)}</td><td></td></tr>`;
+        foot.innerHTML = `<tr class="rab-total"><td colspan="5" class="text-end">${filter ? 'TOTAL KOMPONEN DITAMPILKAN' : 'TOTAL ' + esc(tahap.toUpperCase())}</td><td class="text-end rab-num">${formatRupiah(total)}</td><td></td></tr>`;
     }
 
     async function simpanRkas(e) {
@@ -7976,6 +8507,8 @@ window.downloadTemplateGaji = function() {
         const noKomponen = rkasNoKomponen(komponenNama);
         const lama = rkasData.find(r => r.id === rkasEditId);
         if (rkasEditId && !lama) { batalEditRkas(); notify('Rincian yang diedit sudah tidak ada.', 'warning'); return; }
+        const filterRkas = document.getElementById('rkasFilterKomponen');
+        if (filterRkas.value && filterRkas.value !== noKomponen) { filterRkas.value = ''; renderRkasTable(); }
         showLoading();
         try {
             if (lama) {
@@ -7983,10 +8516,12 @@ window.downloadTemplateGaji = function() {
                 if (komponenNama !== lama.komponenNama) Object.assign(ubah, { komponenNo: noKomponen, kodeSub: kodeSubBerikutnya(noKomponen, lama.tahap) });
                 await updateDoc(docRef("rkas", lama.id), ubah);
                 batalEditRkas();
+                modalRkas().hide();
                 notify('Rincian RAB diperbarui.');
                 return;
             }
             await addDoc(colRef("rkas"), {
+                tahunAnggaran: tahunAktif(),
                 tahap,
                 komponenNo: noKomponen,
                 komponenNama,
@@ -8064,7 +8599,7 @@ window.downloadTemplateGaji = function() {
     function identitasRab(tahap) {
         const k = kopRab(tahap);
         const jenisLabel = { pesantren: 'Pesantren', smp: 'SMP', sma: 'SMA' }[k.jenis] || 'Pesantren';
-        const tahapLabel = String(tahap || '').replace(/^Tahap/i, 'Triwulan');
+        const tahapLabel = String(tahap || '');
         return {
             judul1: 'RENCANA ANGGARAN BELANJA (RAB)',
             judul2: `BOS ${jenisLabel.toUpperCase()} ${tahapLabel.toUpperCase()}`,
@@ -8096,11 +8631,12 @@ window.downloadTemplateGaji = function() {
     async function simpanTanggalRab(e) {
         const tahap = document.getElementById('rkasTahap')?.value || '';
         if (!tahap) { e.target.value = ''; notify('Pilih tahap BOS terlebih dahulu!', 'warning'); return; }
-        const value = { ...rabKopData, [tahap]: { ...rabKopData[tahap], tanggal: e.target.value } };
+        const value = { ...rabKopSemua, [kunciTahap(tahap)]: { ...rabKopData[tahap], tanggal: e.target.value } };
         try {
             if (rabKopDocId) await updateDoc(docRef("settings", rabKopDocId), { value });
             else rabKopDocId = (await addDoc(colRef("settings"), { key: 'rabKop', value })).id;
-            rabKopData = value;
+            rabKopSemua = value;
+            saringTahun();
             notify(`Tanggal RAB ${tahap} disimpan.`);
         } catch (err) {
             notify('Gagal menyimpan tanggal RAB: ' + err.message, 'danger');
@@ -8364,7 +8900,7 @@ window.downloadTemplateGaji = function() {
         const lama = rkasData.filter(r => r.tahap === tahap);
         const ops = [];
         lama.forEach(r => ops.push(['delete', docRef("rkas", r.id)]));
-        rows.forEach(r => ops.push(['set', doc(colRef("rkas")), { ...r, tahap, createdAt: new Date().toISOString() }]));
+        rows.forEach(r => ops.push(['set', doc(colRef("rkas")), { ...r, tahunAnggaran: tahunAktif(), tahap, createdAt: new Date().toISOString() }]));
         for (let i = 0; i < ops.length; i += 450) {
             const batch = writeBatch(db);
             ops.slice(i, i + 450).forEach(([type, ref, data]) => {
@@ -8623,7 +9159,7 @@ window.downloadTemplateGaji = function() {
     }
 
     // ==================== RENTANG BULAN PER TAHAP ====================
-    const DAFTAR_TAHAP = ['Tahap I', 'Tahap II', 'Tahap III', 'Tahap IV'];
+    let DAFTAR_TAHAP = [...NAMA_TAHAP];
 
     function rentangValid(r) {
         return !!r && Number(r.awal) >= 1 && Number(r.akhir) <= 12 && Number(r.akhir) >= Number(r.awal);
@@ -8652,13 +9188,20 @@ window.downloadTemplateGaji = function() {
         return `${d.getDate()} ${NAMA_BULAN[d.getMonth()]} ${d.getFullYear()}`;
     }
 
-    function renderRentangTahapForm() {
+    function renderRentangTahapForm(jumlahDipilih) {
         const body = document.getElementById('rentangTahapBody');
         if (!body) return;
+        const inputTahun = document.getElementById('skemaTahun');
+        if (!inputTahun.value) inputTahun.value = tahunAktif();
+        const skema = skemaTahun(Number(inputTahun.value));
+        const jumlah = Number(jumlahDipilih) || skema.length;
+        document.getElementById('skemaJumlah').value = jumlah;
         const opsiBulan = (dipilih) => '<option value="">Tidak diatur</option>' +
             NAMA_BULAN.map((n, i) => `<option value="${i + 1}" ${Number(dipilih) === i + 1 ? 'selected' : ''}>${n}</option>`).join('');
-        body.innerHTML = DAFTAR_TAHAP.map((t, i) => {
-            const r = rentangTahapMap[t] || {};
+        body.innerHTML = NAMA_TAHAP.slice(0, jumlah).map((t, i) => {
+            // saat jumlah tahap diganti, tawarkan pembagian bulan yang merata
+            const lebar = 12 / jumlah;
+            const r = jumlahDipilih ? { awal: i * lebar + 1, akhir: (i + 1) * lebar } : (skema[i] || {});
             return `<tr>
                 <td class="fw-bold">${esc(t)}</td>
                 <td><select id="rentangAwal${i}" class="form-select form-select-sm">${opsiBulan(r.awal)}</select></td>
@@ -8666,28 +9209,41 @@ window.downloadTemplateGaji = function() {
             </tr>`;
         }).join('');
     }
+    document.getElementById('skemaTahun')?.addEventListener('change', () => renderRentangTahapForm());
+    document.getElementById('skemaJumlah')?.addEventListener('change', e => renderRentangTahapForm(e.target.value));
+    document.getElementById('periodeTahun')?.addEventListener('input', e => isiOpsiTahap('periodeTahap', Number(e.target.value)));
 
     window.simpanRentangTahap = async function() {
-        const value = {};
-        for (let i = 0; i < DAFTAR_TAHAP.length; i++) {
+        const tahun = parseInt(document.getElementById('skemaTahun').value, 10);
+        const jumlah = parseInt(document.getElementById('skemaJumlah').value, 10);
+        if (!tahun || tahun < 2000 || tahun > 2100) { notify('Tahun tidak valid!', 'warning'); return; }
+        const daftar = [];
+        let akhirSebelumnya = 0;
+        for (let i = 0; i < jumlah; i++) {
             const awal = parseInt(document.getElementById(`rentangAwal${i}`)?.value, 10);
             const akhir = parseInt(document.getElementById(`rentangAkhir${i}`)?.value, 10);
-            if (isNaN(awal) && isNaN(akhir)) continue;
-            if (isNaN(awal) || isNaN(akhir)) { notify(`Isi bulan awal dan akhir ${DAFTAR_TAHAP[i]}, atau kosongkan keduanya.`, 'warning'); return; }
-            if (awal > akhir) { notify(`Bulan awal ${DAFTAR_TAHAP[i]} tidak boleh setelah bulan akhir.`, 'warning'); return; }
-            value[DAFTAR_TAHAP[i]] = { awal, akhir };
+            if (isNaN(awal) && isNaN(akhir)) { daftar.push({}); continue; }
+            if (isNaN(awal) || isNaN(akhir)) { notify(`Isi bulan awal dan akhir ${NAMA_TAHAP[i]}, atau kosongkan keduanya.`, 'warning'); return; }
+            if (awal > akhir) { notify(`Bulan awal ${NAMA_TAHAP[i]} tidak boleh setelah bulan akhir.`, 'warning'); return; }
+            if (awal <= akhirSebelumnya) { notify(`Bulan ${NAMA_TAHAP[i]} bertumpang tindih dengan tahap sebelumnya.`, 'warning'); return; }
+            akhirSebelumnya = akhir;
+            daftar.push({ awal, akhir });
         }
+        const dibuang = NAMA_TAHAP.slice(jumlah);
+        const terdampak = [...semuaData.bku, ...semuaData.rkas].filter(r => tahunBaris(r) === tahun && dibuang.includes(r.tahap)).length;
+        if (terdampak && !(await askConfirm({ title: 'Ada Data di Tahap yang Dihapus', message: `${terdampak} data tahun ${tahun} berada di ${dibuang.join(', ')}. Data tidak dihapus, tetapi tidak bisa dipilih lewat tahapnya. Lanjutkan?`, confirmText: 'Ya, lanjutkan', variant: 'warning' }))) return;
         showLoading();
         try {
-            if (rentangTahapDocId) await updateDoc(docRef("settings", rentangTahapDocId), { value });
-            else {
-                const ref = await addDoc(colRef("settings"), { key: 'rentangTahap', value });
-                rentangTahapDocId = ref.id;
-            }
-            notify('Rentang bulan per tahap disimpan.');
+            const value = { ...skemaTahapSemua, [tahun]: daftar };
+            if (skemaTahapDocId) await updateDoc(docRef("settings", skemaTahapDocId), { value });
+            else skemaTahapDocId = (await addDoc(colRef("settings"), { key: 'skemaTahap', value })).id;
+            skemaTahapSemua = value;
+            segarkanSemua();
+            loadPeriodeToForm();
+            notify(`Pengaturan ${jumlah} tahap untuk tahun ${tahun} disimpan.`);
         } catch (err) {
             console.error(err);
-            notify('Gagal menyimpan rentang tahap: ' + err.message, 'danger');
+            notify('Gagal menyimpan tahap: ' + err.message, 'danger');
         } finally {
             hideLoading();
         }
@@ -8736,6 +9292,7 @@ window.downloadTemplateGaji = function() {
         document.getElementById('periodeAwal').value = p.awal;
         document.getElementById('periodeAkhir').value = p.akhir;
         const tahapEl = document.getElementById('periodeTahap');
+        isiOpsiTahap('periodeTahap', Number(p.tahun));
         if (tahapEl) tahapEl.value = p.tahap || '';
         const kasTunaiEl = document.getElementById('periodeKasTunai');
         if (kasTunaiEl) kasTunaiEl.value = p.kasTunai ?? '';
@@ -8808,6 +9365,7 @@ window.downloadTemplateGaji = function() {
 
     window.bukaPeriodeTahap = function () {
         document.querySelector('[data-tab-target="#periode"]')?.click();
+        document.querySelector('[data-bs-target="#sub-periode-periode"]')?.click();
     };
 
     window.simpanPeriode = async function() {
@@ -8839,7 +9397,7 @@ window.downloadTemplateGaji = function() {
             }
             periodeLpj = value;
             loadPeriodeToForm();
-            populateBulanFilters();
+            segarkanSemua();
             notify(`Periode cetak disimpan: ${formatRentangPeriode(value)}`);
         } catch (error) {
             notify('Gagal menyimpan periode: ' + error.message, 'danger');
@@ -8889,7 +9447,7 @@ window.downloadTemplateGaji = function() {
     function refreshNoBukti() {
         const input = document.getElementById('noBukti');
         if (!input) return;
-        const max = [...bkuData, ...realisasiData, ...pajakData].reduce((m, r) => Math.max(m, nomorBkuUrut(r.noBukti)), 0);
+        const max = [...semuaData.bku, ...semuaData.realisasi, ...semuaData.pajak].reduce((m, r) => Math.max(m, nomorBkuUrut(r.noBukti)), 0);
         const sama = document.getElementById('noBuktiSama')?.checked;
         const pilihan = document.getElementById('noBuktiTujuan');
         if (pilihan) {
@@ -8990,6 +9548,88 @@ window.downloadTemplateGaji = function() {
     let unsubscribeKomponen = null;
     let unsubscribeCekBukti = null;
 
+    const refKomponenBersama = () => doc(db, 'bersama', 'komponen');
+    const komponenSah = v => (Array.isArray(v) ? v : []).filter(k => k && typeof k.nama === 'string' && typeof k.kode === 'string');
+
+    function pakaiKomponen(daftar) {
+        komponenCustom = komponenSah(daftar);
+        refreshKomponenList();
+        isiPilihanRkas();
+    }
+
+    async function komponenLama(uid) {
+        const q = await getDocs(query(collection(db, 'data', uid, 'settings'), where('key', '==', 'komponenPembiayaan')));
+        return q.empty ? [] : komponenSah(q.docs[0].data().value);
+    }
+
+    // Sekali saja, oleh admin: gabungkan daftar komponen WUSTHA dan ULYA lalu sesuaikan nomor/kode yang bergeser.
+    // Dokumen bersama ditulis paling akhir, sehingga bila terputus akan diulang dengan aman.
+    let sedangGabung = false;
+    async function gabungkanKomponen() {
+        if (sedangGabung) return;
+        sedangGabung = true;
+        try {
+            if (!confirm('Gabungkan daftar komponen WUSTHA dan ULYA menjadi satu?\n\nUnduh backup kedua jenjang terlebih dahulu. Tekan Batal untuk menundanya.')) {
+                pakaiKomponen(await komponenLama(uidAkun()));
+                return;
+            }
+
+            const akun = await semuaAkun();
+            const pemilik = ['smp', 'sma'].map(j => pemilikData(akun, j)?.uid).filter(Boolean);
+            const lama = [];
+            for (const uid of pemilik) lama.push(await komponenLama(uid));
+
+            const bawaan = getKodeKomponen();
+            const gabung = [];
+            const kodeTerpakai = new Set(Object.entries(bawaan).filter(([n]) => n !== 'dll...').map(([, k]) => k));
+            let terbesar = Math.max(0, ...[...Object.values(bawaan), ...lama.flat().map(k => k.kode)].map(k => parseInt(String(k).replace(/\D/g, ''), 10) || 0));
+            lama.flat().forEach(k => {
+                const n = k.nama.toLowerCase();
+                if (Object.keys(bawaan).some(b => b.toLowerCase() === n) || gabung.some(g => g.nama.toLowerCase() === n)) return;
+                const kode = kodeTerpakai.has(k.kode) ? 'K' + String(++terbesar).padStart(2, '0') : k.kode;
+                kodeTerpakai.add(kode);
+                gabung.push({ nama: k.nama, kode });
+            });
+
+            komponenCustom = gabung;
+            for (const uid of pemilik) await sesuaikanDataKomponen(uid);
+            await setDoc(refKomponenBersama(), { value: gabung, diperbarui: new Date().toISOString() });
+            notify('Daftar komponen WUSTHA dan ULYA sudah digabung.');
+        } finally { sedangGabung = false; }
+    }
+
+    async function sesuaikanDataKomponen(uid) {
+        const ambil = async nama => (await getDocs(collection(db, 'data', uid, nama))).docs;
+        const ops = [];
+
+        // Nomor komponen pada RAB mengikuti urutan daftar gabungan
+        (await ambil('rkas')).forEach(d => {
+            const r = d.data();
+            const nama = normalizeKomponen(r.komponenNama);
+            if (!semuaKomponen().includes(nama)) return;
+            const no = rkasNoKomponen(nama);
+            if (r.komponenNo !== no) ops.push([d.ref, { komponenNo: no, kodeSub: `${no}.${String(r.kodeSub).split('.')[1] || 1}` }]);
+        });
+
+        // Kode pada transaksi yang kodenya diganti karena bentrok
+        const [bku, realisasi, pajak] = [await ambil('bku'), await ambil('realisasi'), await ambil('pajak')];
+        const lain = [...realisasi, ...pajak];
+        bku.forEach(d => {
+            const r = d.data();
+            const k = komponenCustom.find(x => x.nama.toLowerCase() === String(r.komponen || '').trim().toLowerCase());
+            if (!k || !r.noKode || r.noKode === k.kode) return;
+            // bku ditulis terakhir agar pengulangan masih mengenali baris yang belum selesai
+            [...lain.filter(x => x.id === d.id), d].forEach(x =>
+                ops.push([x.ref, { noKode: k.kode, transactionId: `${x.data().noBukti}|${k.kode}` }]));
+        });
+
+        for (let i = 0; i < ops.length; i += 400) {
+            const batch = writeBatch(db);
+            ops.slice(i, i + 400).forEach(([ref, data]) => batch.update(ref, data));
+            await batch.commit();
+        }
+    }
+
     function normalizeKomponen(v) {
         const bersih = String(v || '').replace(/\s+/g, ' ').trim();
         if (!bersih) return '';
@@ -9012,7 +9652,7 @@ window.downloadTemplateGaji = function() {
     // Kode dipakai jika ada komponen tambahan atau transaksi (BKU/realisasi/pajak) yang memakainya
     function kodeDipakai(kode) {
         if (komponenCustom.some(k => k.kode === kode)) return true;
-        return [...bkuData, ...realisasiData, ...pajakData].some(r => r.noKode === kode);
+        return [...semuaData.bku, ...semuaData.realisasi, ...semuaData.pajak].some(r => r.noKode === kode);
     }
 
     function nextKodeKomponen() {
@@ -9098,11 +9738,27 @@ window.downloadTemplateGaji = function() {
         if (!bersih) throw new Error('Nama komponen kosong');
         const sudah = kodeKomponen(bersih);
         if (sudah) return sudah;
-        const kode = nextKodeKomponen();
-        komponenCustom = [...komponenCustom, { nama: bersih, kode }];
-        refreshKomponenList();
-        await saveSetting('komponenPembiayaan', komponenCustom.slice());
-        return kode;
+        const daftarLama = komponenCustom;
+        try {
+            const kode = await runTransaction(db, async tx => {
+                const snap = await tx.get(refKomponenBersama());
+                if (!snap.exists()) throw new Error('Daftar komponen bersama belum dibuat. Admin perlu login dan menggabungkannya dulu.');
+                komponenCustom = komponenSah(snap.data().value);
+                const ada = kodeKomponen(bersih);
+                if (ada) return ada;
+                const baru = nextKodeKomponen();
+                komponenCustom = [...komponenCustom, { nama: bersih, kode: baru }];
+                tx.update(refKomponenBersama(), { value: komponenCustom, diperbarui: new Date().toISOString() });
+                return baru;
+            });
+            pakaiKomponen(komponenCustom);
+            return kode;
+        } catch (e) {
+            komponenCustom = daftarLama;
+            refreshKomponenList();
+            notify('Gagal menambah komponen: ' + e.message, 'danger');
+            throw e;
+        }
     }
 
     refreshKomponenList();
@@ -9149,6 +9805,13 @@ window.downloadTemplateGaji = function() {
     let rencanaNomor = null; // Map: nomor lama -> nomor baru
 
     // Menghitung urutan nomor BKU yang benar menurut tanggal. Dipakai pemeriksaan dan penomoran ulang.
+    function terpakaiTahunLain() {
+        return new Set([...semuaData.bku, ...semuaData.realisasi, ...semuaData.pajak]
+            .filter(r => tahunBaris(r) !== tahunAktif())
+            .map(r => /^BKU-(\d+)$/i.exec(String(r.noBukti || '').trim()))
+            .filter(Boolean).map(m => parseInt(m[1], 10)));
+    }
+
     function buatRencanaNomor() {
         const rows = [...bkuData, ...realisasiData, ...pajakData];
         const groups = new Map();
@@ -9169,9 +9832,16 @@ window.downloadTemplateGaji = function() {
         const urut = [...groups.values()].sort((a, b) =>
             (a.tanggal || '').localeCompare(b.tanggal || '') || a.num - b.num);
 
+        // Nomor melanjutkan tahun anggaran sebelumnya agar tidak bertabrakan
+        const nomorTahunLain = syarat => [...semuaData.bku, ...semuaData.realisasi, ...semuaData.pajak]
+            .filter(r => syarat(tahunBaris(r)))
+            .map(r => /^BKU-(\d+)$/i.exec(String(r.noBukti || '').trim()))
+            .filter(Boolean).map(m => parseInt(m[1], 10));
+        const awalNomor = Math.max(0, ...nomorTahunLain(t => t < tahunAktif()));
+
         const mapping = new Map();
         urut.forEach((g, i) => {
-            const baru = `BKU-${String(i + 1).padStart(3, '0')}`;
+            const baru = `BKU-${String(awalNomor + i + 1).padStart(3, '0')}`;
             if (baru !== g.key) mapping.set(g.key, baru);
         });
 
@@ -9180,6 +9850,8 @@ window.downloadTemplateGaji = function() {
 
     window.hitungRencanaNomor = function() {
         const { urut, mapping, dilewati } = buatRencanaNomor();
+        const bentrok = [...mapping.values()].some(v => terpakaiTahunLain().has(parseInt(v.slice(4), 10)));
+        if (bentrok) { notify('Penomoran ulang dibatalkan: nomor barunya sudah dipakai tahun anggaran lain.', 'danger'); return; }
         rencanaNomor = mapping.size ? mapping : null;
         renderRencanaNomor(urut, mapping, dilewati);
         renderPemeriksaan();
