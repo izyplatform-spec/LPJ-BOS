@@ -2008,6 +2008,11 @@
     .navbar .navbar-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     @media (max-width: 768px) { #badgeAkunAktif, #badgeJenjangAktif { font-size: 10px !important; margin-left: 4px !important; padding: 4px 5px; } }
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f5f4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LPJ BOS">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -10105,5 +10110,23 @@ document.addEventListener('wheel', function (e) {
     if (!t.matches('#volume, #hargaSatuan, #penerimaan, .edit-field input[type="number"]')) return;
     if (document.activeElement === t) t.blur();
 }, { passive: true });
+</script>
+<button type="button" id="tombolInstal" class="no-print" hidden
+    style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1040;border:0;border-radius:999px;padding:10px 16px;background:#0f5f4a;color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.25)">Instal Aplikasi</button>
+<script>
+(function () {
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.warn));
+    const tombol = document.getElementById('tombolInstal');
+    let tawaran = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; tombol.hidden = false; });
+    tombol.addEventListener('click', async () => {
+        if (!tawaran) return;
+        tawaran.prompt();
+        await tawaran.userChoice;
+        tawaran = null;
+        tombol.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => { tombol.hidden = true; });
+})();
 </script>
 </html>
