@@ -2448,6 +2448,7 @@
                 <li class="nav-item"><button class="nav-link" data-tab-target="#kodeRek"><i class="fas fa-list-ol"></i> Master Kode Rekening</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#ttd"><i class="fas fa-upload"></i> Data Pejabat &amp; Lembaga</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#loginBg"><i class="fas fa-image"></i> Background Login</button></li>
+                <li class="nav-item" id="menuIkon" style="display:none"><button class="nav-link" data-tab-target="#ikonApp"><i class="fas fa-mobile-screen"></i> Ikon Aplikasi</button></li>
             </ul>
         </div>
     </div>
@@ -2658,6 +2659,19 @@
         </div>
     </div>
 </div>
+
+        <div class="tab-pane fade" id="ikonApp">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-mobile-screen me-2"></i> Ikon Aplikasi</h5></div>
+                <div class="card-body">
+                    <p class="text-muted small">Ikon yang muncul saat aplikasi dipasang di HP atau komputer. Gunakan gambar persegi minimal 512 × 512 piksel. Berlaku untuk semua pengguna.</p>
+                    <img id="ikonPratinjau" src="icons/icon-192.png" alt="Ikon aplikasi saat ini" width="128" height="128" class="d-block mb-3 border rounded-4">
+                    <input type="file" id="ikonFile" class="form-control mb-2" accept="image/png,image/jpeg,image/webp" aria-label="Pilih gambar ikon">
+                    <button type="button" class="btn btn-outline-secondary" onclick="hapusIkonApp()"><i class="fas fa-rotate-left"></i> Kembalikan ikon bawaan</button>
+                    <p class="text-muted small mt-3 mb-0">Aplikasi yang sudah terpasang mungkin perlu dihapus lalu dipasang ulang agar ikonnya berganti.</p>
+                </div>
+            </div>
+        </div>
 
         <div class="tab-pane fade" id="loginBg">
         <div class="card">
@@ -3411,6 +3425,103 @@
     // Semua data LPJ disimpan di bawah data/{uid}, sehingga tiap akun hanya mengakses datanya sendiri
     let dataUid = null;   // pemilik data yang sedang dibuka
     let adalahAdmin = false;
+
+    // ==================== IKON APLIKASI ====================
+    const refIkon = () => doc(db, 'publik', 'ikon_aplikasi');
+    let manifestIkon = null;
+
+    function muatGambar(src) {
+        return new Promise((ok, gagal) => {
+            const img = new Image();
+            img.onload = () => ok(img);
+            img.onerror = () => gagal(new Error('Gambar tidak bisa dibaca'));
+            img.src = src;
+        });
+    }
+    // Gambar diletakkan utuh di tengah latar putih; ruang = sisa tepi (untuk ikon maskable)
+    function gambarIkon(img, ukuran, ruang = 0) {
+        const c = document.createElement('canvas');
+        c.width = c.height = ukuran;
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, ukuran, ukuran);
+        const skala = ukuran * (1 - ruang) / Math.max(img.width, img.height);
+        const w = img.width * skala, h = img.height * skala;
+        g.drawImage(img, (ukuran - w) / 2, (ukuran - h) / 2, w, h);
+        return c.toDataURL('image/png');
+    }
+
+    // Mengganti manifest dan ikon halaman; src kosong = kembali ke ikon bawaan
+    async function terapkanIkon(src) {
+        const link = document.querySelector('link[rel="manifest"]');
+        const apple = document.querySelector('link[rel="apple-touch-icon"]');
+        const pratinjau = document.getElementById('ikonPratinjau');
+        if (manifestIkon) { URL.revokeObjectURL(manifestIkon); manifestIkon = null; }
+        if (!src) {
+            link.href = 'manifest.json';
+            apple.href = 'icons/apple-touch-icon.png';
+            pratinjau.src = 'icons/icon-192.png';
+            return;
+        }
+        const img = await muatGambar(src);
+        const manifest = await (await fetch('manifest.json')).json();
+        // manifest buatan memakai alamat lengkap
+        const dasar = new URL('./', location.href).href;
+        Object.assign(manifest, { id: dasar, start_url: dasar, scope: dasar });
+        const ikon = (data, n, purpose) => ({ src: data, sizes: `${n}x${n}`, type: 'image/png', ...(purpose && { purpose }) });
+        manifest.icons = [ikon(gambarIkon(img, 192), 192), ikon(gambarIkon(img, 512), 512), ikon(gambarIkon(img, 512, 0.2), 512, 'maskable')];
+        manifestIkon = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        link.href = manifestIkon;
+        apple.href = gambarIkon(img, 180);
+        pratinjau.src = gambarIkon(img, 192);
+    }
+
+    const simpananIkon = {
+        baca() { try { return localStorage.getItem('ikonAplikasi') || ''; } catch (e) { return ''; } },
+        tulis(v) { try { v ? localStorage.setItem('ikonAplikasi', v) : localStorage.removeItem('ikonAplikasi'); } catch (e) {} }
+    };
+
+    async function muatIkonApp() {
+        try {
+            if (simpananIkon.baca()) await terapkanIkon(simpananIkon.baca());
+            const snap = await getDoc(refIkon());
+            const data = snap.exists() ? snap.data().data : '';
+            if (data !== simpananIkon.baca()) { simpananIkon.tulis(data); await terapkanIkon(data); }
+        } catch (e) { console.warn('Ikon aplikasi tidak dimuat', e); }
+    }
+    muatIkonApp();
+
+    document.getElementById('ikonFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await muatGambar(url);
+            // dokumen Firestore dibatasi 1 MB: perkecil bila perlu
+            let n = 512, data = gambarIkon(img, n);
+            while (data.length > 700000 && n > 192) { n -= 64; data = gambarIkon(img, n); }
+            await setDoc(refIkon(), { data, diperbarui: new Date().toISOString() });
+            simpananIkon.tulis(data);
+            await terapkanIkon(data);
+            notify('Ikon aplikasi diperbarui.');
+        } catch (err) {
+            notify('Gagal mengunggah ikon: ' + err.message, 'danger');
+        } finally {
+            URL.revokeObjectURL(url);
+            e.target.value = '';
+        }
+    });
+
+    window.hapusIkonApp = async function () {
+        try {
+            await deleteDoc(refIkon());
+            simpananIkon.tulis('');
+            await terapkanIkon('');
+            notify('Ikon bawaan dipakai kembali.');
+        } catch (err) {
+            notify('Gagal mengembalikan ikon: ' + err.message, 'danger');
+        }
+    };
     const uidAkun = () => dataUid || auth.currentUser.uid;
     const colRef = (nama) => collection(db, 'data', uidAkun(), nama);
     const docRef = (nama, id) => doc(db, 'data', uidAkun(), nama, id);
@@ -7481,6 +7592,7 @@ window.downloadTemplateGaji = function() {
         terapkanAkses([]);
         try { adalahAdmin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch (e) {}
         document.getElementById('menuAdmin').style.display = adalahAdmin ? '' : 'none';
+        document.getElementById('menuIkon').style.display = adalahAdmin ? '' : 'none';
         if (adalahAdmin) return masukSebagaiAdmin();
         try {
             const profil = await getDoc(docRef('meta', 'profil'));
