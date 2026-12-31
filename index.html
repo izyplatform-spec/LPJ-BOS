@@ -2082,7 +2082,7 @@
             <p class="text-center text-muted small mb-0">Hanya akun admin yang terdaftar yang dapat mengakses</p>
         <button type="button" class="btn btn-link w-100 mt-2" onclick="window.daftarAkun()">Belum punya akun? Isi email dan sandi, lalu klik Daftar</button>
         </form>
-        <div class="menu-instal text-center mt-2" style="display:none"><button type="button" class="btn btn-outline-secondary btn-sm tombol-instal"><i class="fas fa-download"></i> Instal Aplikasi</button></div>
+        <div class="menu-instal text-center mt-2"><button type="button" class="btn btn-outline-secondary btn-sm tombol-instal"><i class="fas fa-download"></i> Instal Aplikasi</button></div>
     </div>
 </div>
 
@@ -2450,7 +2450,7 @@
                 <li class="nav-item"><button class="nav-link" data-tab-target="#ttd"><i class="fas fa-upload"></i> Data Pejabat &amp; Lembaga</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#loginBg"><i class="fas fa-image"></i> Background Login</button></li>
                 <li class="nav-item" id="menuIkon" style="display:none"><button class="nav-link" data-tab-target="#ikonApp"><i class="fas fa-mobile-screen"></i> Ikon Aplikasi</button></li>
-                <li class="nav-item menu-instal" style="display:none"><button type="button" class="nav-link tombol-instal"><i class="fas fa-download"></i> Instal Aplikasi</button></li>
+                <li class="nav-item menu-instal"><button type="button" class="nav-link tombol-instal"><i class="fas fa-download"></i> Instal Aplikasi</button></li>
             </ul>
         </div>
     </div>
@@ -10228,15 +10228,19 @@ document.addEventListener('wheel', function (e) {
 <script>
 (function () {
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.warn));
+    // Tombol selalu tampil, kecuali aplikasi sedang dibuka sebagai aplikasi terpasang
     const tampilkan = ya => document.querySelectorAll('.menu-instal').forEach(el => { el.style.display = ya ? '' : 'none'; });
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) tampilkan(false);
     let tawaran = null;
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; tampilkan(true); });
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; });
+    const petunjuk = () => /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? 'Di iPhone/iPad: buka halaman ini di Safari, tekan tombol Bagikan, lalu pilih "Tambahkan ke Layar Utama".'
+        : 'Browser belum menawarkan pemasangan otomatis.\n\n- Jika aplikasi sudah terpasang, buka lewat ikonnya.\n- Android: menu titik tiga > "Instal aplikasi" atau "Tambahkan ke Layar utama".\n- Komputer (Chrome/Edge): ikon instal di ujung kolom alamat.\n\nBila baru saja menghapus aplikasi, muat ulang halaman lalu coba lagi.';
     document.querySelectorAll('.tombol-instal').forEach(t => t.addEventListener('click', async () => {
-        if (!tawaran) return;
+        if (!tawaran) { alert(petunjuk()); return; }
         tawaran.prompt();
         await tawaran.userChoice;
         tawaran = null;
-        tampilkan(false);
     }));
     window.addEventListener('appinstalled', () => tampilkan(false));
 })();
