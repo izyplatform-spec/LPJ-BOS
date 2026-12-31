@@ -2082,6 +2082,7 @@
             <p class="text-center text-muted small mb-0">Hanya akun admin yang terdaftar yang dapat mengakses</p>
         <button type="button" class="btn btn-link w-100 mt-2" onclick="window.daftarAkun()">Belum punya akun? Isi email dan sandi, lalu klik Daftar</button>
         </form>
+        <div class="menu-instal text-center mt-2" style="display:none"><button type="button" class="btn btn-outline-secondary btn-sm tombol-instal"><i class="fas fa-download"></i> Instal Aplikasi</button></div>
     </div>
 </div>
 
@@ -2449,6 +2450,7 @@
                 <li class="nav-item"><button class="nav-link" data-tab-target="#ttd"><i class="fas fa-upload"></i> Data Pejabat &amp; Lembaga</button></li>
                 <li class="nav-item"><button class="nav-link" data-tab-target="#loginBg"><i class="fas fa-image"></i> Background Login</button></li>
                 <li class="nav-item" id="menuIkon" style="display:none"><button class="nav-link" data-tab-target="#ikonApp"><i class="fas fa-mobile-screen"></i> Ikon Aplikasi</button></li>
+                <li class="nav-item menu-instal" style="display:none"><button type="button" class="nav-link tombol-instal"><i class="fas fa-download"></i> Instal Aplikasi</button></li>
             </ul>
         </div>
     </div>
@@ -10223,22 +10225,20 @@ document.addEventListener('wheel', function (e) {
     if (document.activeElement === t) t.blur();
 }, { passive: true });
 </script>
-<button type="button" id="tombolInstal" class="no-print" hidden
-    style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1040;border:0;border-radius:999px;padding:10px 16px;background:#0f5f4a;color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.25)">Instal Aplikasi</button>
 <script>
 (function () {
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.warn));
-    const tombol = document.getElementById('tombolInstal');
+    const tampilkan = ya => document.querySelectorAll('.menu-instal').forEach(el => { el.style.display = ya ? '' : 'none'; });
     let tawaran = null;
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; tombol.hidden = false; });
-    tombol.addEventListener('click', async () => {
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; tampilkan(true); });
+    document.querySelectorAll('.tombol-instal').forEach(t => t.addEventListener('click', async () => {
         if (!tawaran) return;
         tawaran.prompt();
         await tawaran.userChoice;
         tawaran = null;
-        tombol.hidden = true;
-    });
-    window.addEventListener('appinstalled', () => { tombol.hidden = true; });
+        tampilkan(false);
+    }));
+    window.addEventListener('appinstalled', () => tampilkan(false));
 })();
 </script>
 </html>
