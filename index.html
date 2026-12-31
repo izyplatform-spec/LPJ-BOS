@@ -2369,9 +2369,57 @@
 </div>
 
 <style>
-    /* Logo navbar digeser sedikit ke kiri agar proporsional dengan judul dan menu */
-    .navbar .nav-logo-wrap { margin-left: -8px; }
-    @media (max-width: 768px) { .navbar .nav-logo-wrap { margin-left: -6px; } }
+    /* Bar navigasi memakai lebar penuh layar, sehingga logo berada di tepi kiri */
+    .navbar > .container { max-width: none !important; width: 100%; }
+
+    /* ===== Tata letak navbar layar lebar (ubah angka di sini) ===== */
+    @media (min-width: 769px) {
+        :root {
+            --nav-jarak: 10px;        /* jarak yang sama antar semua elemen bar atas */
+            --nav-badge-akun: 300px;  /* lebar maksimum badge email */
+        }
+        /* Satu jarak seragam untuk seluruh bar: hapus margin acak dari masing-masing elemen */
+        .navbar > .container { gap: var(--nav-jarak) !important; }
+        .navbar > .container > .d-flex:first-child { gap: var(--nav-jarak); }
+        .navbar .nav-logo-wrap,
+        .navbar .navbar-brand,
+        .navbar #badgeJenjangAktif,
+        .navbar #badgeAkunAktif { margin: 0 !important; }
+        .navbar .navbar-brand { min-width: 0; }
+        #badgeAkunAktif { max-width: var(--nav-badge-akun) !important; }
+        .nav-actions { gap: var(--nav-jarak); }
+    }
+
+    /* ===== Badge navbar: tampilan lebih rapi dan seragam ===== */
+    /* display tidak diatur di sini agar badge tetap bisa disembunyikan/ditampilkan oleh script */
+    .navbar #badgeJenjangAktif,
+    .navbar #badgeAkunAktif {
+        height: 30px !important;
+        line-height: 28px !important;
+        padding: 0 11px !important;
+        border-radius: 999px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        letter-spacing: .02em;
+        vertical-align: middle;
+        white-space: nowrap;
+        box-shadow: none !important;
+    }
+    .navbar #badgeJenjangAktif {
+        background: rgba(250, 204, 21, .14) !important;
+        border: 1px solid rgba(250, 204, 21, .45) !important;
+        color: #fde68a !important;
+    }
+    .navbar #badgeAkunAktif {
+        background: rgba(255, 255, 255, .08) !important;
+        border: 1px solid rgba(255, 255, 255, .2) !important;
+        color: #e2e8f0 !important;
+        font-weight: 500 !important;
+        font-size: 13px !important;
+        height: 32px !important;
+        line-height: 30px !important;
+        padding: 0 14px !important;
+    }
 </style>
 <nav class="navbar navbar-dark no-print">
     <div class="container">
