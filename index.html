@@ -157,6 +157,10 @@
         padding: 20px 0 0 0;
     }
 
+    /* Filter yang hanya berlaku untuk tabel disembunyikan di subtab Rekapitulasi */
+    #sub-realisasi:has(#sub-realisasi-rekap.active) .hanya-tabel { display: none !important; }
+    #sub-realisasi:not(:has(#sub-realisasi-rekap.active)) .hanya-rekap { display: none !important; }
+
     .receipt {
         background: white;
         padding: 30px;
@@ -1720,7 +1724,7 @@
         .subtab-nav > .nav-item { display: flex; min-width: 0; }
         .subtab-nav .nav-link { width: 100%; height: 100%; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; padding: 8px 4px !important; font-size: 12px; line-height: 1.2; border-radius: 12px 12px 0 0; }
         .subtab-nav .nav-link i { margin: 0 !important; font-size: 15px; }
-        #kuitansiSubtab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #kuitansiSubtab, #realisasiSubtab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     </style>
     <style id="ui-polish">
@@ -3011,18 +3015,39 @@
                                             <label><i class="fas fa-filter me-2"></i>Filter bulan</label>
                                             <select id="realisasiFilterBulan" class="form-select"><option value="all">-- Semua Bulan --</option></select>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-3 hanya-tabel">
                                             <label><i class="fas fa-hashtag me-2"></i>Filter No. Bukti</label>
                                             <select id="realisasiFilterNoBukti" class="form-select"><option value="all">-- Semua No. Bukti --</option></select>
                                         </div>
+                                        <div class="col-md-3 hanya-rekap">
+                                            <label><i class="fas fa-tags me-2"></i>Filter keterangan</label>
+                                            <select id="realisasiFilterKet" class="form-select">
+                                                <option value="all">-- Semua Keterangan --</option>
+                                                <option>Sesuai</option>
+                                                <option>Masih ada sisa</option>
+                                                <option>Belum direalisasikan</option>
+                                                <option>Melebihi anggaran</option>
+                                                <option>Di luar RAB</option>
+                                            </select>
+                                        </div>
                                         <div class="col-md-6 toolbar-actions">
                                             <button id="resetRealisasiFilterBtn" class="btn btn-outline-secondary" onclick="resetRealisasiFilters()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
-                                            <button id="toggleRealisasiDataBtn" class="btn btn-outline-dark" onclick="toggleTableData('realisasiTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
+                                            <button id="toggleRealisasiDataBtn" class="btn btn-outline-dark hanya-tabel" onclick="toggleTableData('realisasiTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
                                             <button class="btn btn-success" onclick="showOrientationDialog('realisasiTable', 'REALISASI BOS')"><i class="fas fa-print"></i> Cetak</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            <ul class="nav subtab-nav no-print" id="realisasiSubtab" role="tablist">
+                                <li class="nav-item">
+                                    <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-realisasi-tabel"><i class="fas fa-table me-1"></i> Tabel Realisasi</button>
+                                </li>
+                                <li class="nav-item">
+                                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-realisasi-rekap"><i class="fas fa-calculator me-1"></i> Rekapitulasi</button>
+                                </li>
+                            </ul>
+                            <div class="tab-content subtab-content">
+                            <div class="tab-pane show active" id="sub-realisasi-tabel">
                             <div id="realisasiRingkasanBukti" class="card ringkasan-bukti mb-3 no-print" style="display:none"></div>
                             <div class="table-responsive">
                                 <table class="table table-bordered table-hover" id="realisasiTable">
@@ -3031,7 +3056,11 @@
                                     <tbody class="hidden-note"><tr><td colspan="11"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
                                 </table>
                             </div>
-                            <div id="rekapRealisasi" class="table-responsive mt-3"></div>
+                            </div>
+                            <div class="tab-pane" id="sub-realisasi-rekap">
+                                <div id="rekapRealisasi" class="table-responsive"></div>
+                            </div>
+                            </div>
                         </div>
 
                         <!-- SUBTAB PAJAK -->
@@ -4183,11 +4212,28 @@
         if (bermasalah) status += ` Perhatian: ${bermasalah} komponen melebihi anggaran atau di luar RAB.`;
         if (pagu && Math.abs(pagu - total.rab) >= 1) status += ` Total RAB (${formatRupiah(total.rab)}) belum sama dengan pagu.`;
 
+        // Statistik dihitung dari semua komponen; filter hanya menyaring baris tabel rekapitulasi
+        const filterKet = document.getElementById('realisasiFilterKet')?.value || 'all';
+        const jumlahkan = (daftar) => daftar.reduce((t, r) => ({ rab: t.rab + r.rab, lalu: t.lalu + r.lalu, ini: t.ini + r.ini }), { rab: 0, lalu: 0, ini: 0 });
+        const barisStat = (label, daftar, tebal) => {
+            const j = jumlahkan(daftar);
+            return `<tr${tebal ? ' style="font-weight:bold"' : ''}><td>${label}</td><td style="text-align:center">${daftar.length}</td><td style="text-align:right">${persen(daftar.length, rows.length)}</td>${uang(j.rab)}${uang(j.lalu + j.ini)}${uang(j.rab - j.lalu - j.ini)}</tr>`;
+        };
+        const statistik = `<p style="font-weight:bold;margin:8px 0 4px">Statistik Keterangan</p>
+            <table class="table table-bordered table-sm"><thead><tr><th>Keterangan</th><th>Jumlah komponen</th><th>% komponen</th><th>Anggaran (RAB)</th><th>Realisasi</th><th>Sisa anggaran</th></tr></thead><tbody>
+            ${['Sesuai', 'Masih ada sisa', 'Belum direalisasikan', 'Melebihi anggaran', 'Di luar RAB'].map(k => barisStat(k, rows.filter(r => ket(r.rab, r.lalu + r.ini) === k))).join('')}
+            ${barisStat('JUMLAH', rows, true)}</tbody></table>`;
+        const tampil = filterKet === 'all' ? rows : rows.filter(r => ket(r.rab, r.lalu + r.ini) === filterKet);
+        const totalTampil = jumlahkan(tampil);
+
         return `<p style="font-weight:bold;margin:12px 0 4px">REKAPITULASI REALISASI PENGGUNAAN DANA BOS${tahap ? ' - ' + esc(tahap) : ' - Semua Tahap'}</p>
             <p style="margin:0 0 4px">Pagu: <b>${formatRupiah(pagu)}</b> | Realisasi: <b>${formatRupiah(pakai)}</b> | Sisa pagu: <b>${formatRupiah(pagu - pakai)}</b> | Penyerapan: <b>${persen(pakai, pagu)}</b></p>
+            ${statistik}
+            ${filterKet === 'all' ? '' : `<p style="margin:8px 0 4px">Keterangan: <b>${esc(filterKet)}</b> (${tampil.length} dari ${rows.length} komponen)</p>`}
             <table class="table table-bordered table-sm"><thead><tr><th>No</th><th>Kode</th><th>Komponen</th><th>Anggaran (RAB)</th><th>Realisasi s.d. periode lalu</th><th>Realisasi periode ini</th><th>Jumlah realisasi</th><th>Sisa anggaran</th><th>%</th><th>Keterangan</th></tr></thead><tbody>
-            ${rows.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(r.kode)}</td><td>${esc(r.nama)}</td>${kolom(r)}<td>${ket(r.rab, r.lalu + r.ini)}</td></tr>`).join('')}
-            <tr style="font-weight:bold"><td colspan="3">JUMLAH</td>${kolom(total)}<td>${ket(total.rab, pakai)}</td></tr></tbody></table>
+            ${tampil.length ? '' : '<tr><td colspan="10" style="text-align:center">Tidak ada komponen dengan keterangan ini.</td></tr>'}
+            ${tampil.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(r.kode)}</td><td>${esc(r.nama)}</td>${kolom(r)}<td>${ket(r.rab, r.lalu + r.ini)}</td></tr>`).join('')}
+            <tr style="font-weight:bold"><td colspan="3">JUMLAH</td>${kolom(totalTampil)}<td>${tampil.length ? ket(totalTampil.rab, totalTampil.lalu + totalTampil.ini) : '-'}</td></tr></tbody></table>
             <p style="margin:4px 0 8px"><b>Status:</b> ${status}</p>`;
     }
 
@@ -4453,7 +4499,8 @@
         const aktif = id => { const v = document.getElementById(id)?.value; return !!v && v !== 'all'; };
         const set = (btnId, tampil) => { const b = document.getElementById(btnId); if (b) b.disabled = !tampil; };
         set('resetBkuFilterBtn', aktif('bkuFilterBulan') || aktif('bkuFilterNoBukti'));
-        set('resetRealisasiFilterBtn', aktif('realisasiFilterBulan') || aktif('realisasiFilterNoBukti'));
+        const diRekap = document.getElementById('sub-realisasi-rekap')?.classList.contains('active');
+        set('resetRealisasiFilterBtn', aktif('realisasiFilterBulan') || aktif(diRekap ? 'realisasiFilterKet' : 'realisasiFilterNoBukti'));
         set('resetPajakFilterBtn', aktif('pajakFilterBulan') || aktif('pajakFilterNoBukti'));
     }
 
@@ -4466,7 +4513,7 @@
     };
 
     window.resetRealisasiFilters = function() {
-        ['realisasiFilterBulan', 'realisasiFilterNoBukti'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+        ['realisasiFilterBulan', 'realisasiFilterNoBukti', 'realisasiFilterKet'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
         applyCurrentFilters();
     };
 
@@ -4782,9 +4829,12 @@
 
 
     // Autofilter: tabel langsung berubah saat bulan dipilih (listener dipasang di modul)
-    ['bkuFilterBulan', 'bkuFilterNoBukti', 'realisasiFilterBulan', 'realisasiFilterNoBukti', 'pajakFilterBulan', 'pajakFilterNoBukti'].forEach(id => {
+    ['bkuFilterBulan', 'bkuFilterNoBukti', 'realisasiFilterBulan', 'realisasiFilterNoBukti', 'realisasiFilterKet', 'pajakFilterBulan', 'pajakFilterNoBukti'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', () => applyCurrentFilters());
     });
+
+    // Tombol Reset mengikuti filter yang terlihat di subtab yang sedang dibuka
+    document.getElementById('realisasiSubtab')?.addEventListener('shown.bs.tab', () => updateFilterButtons());
 
     window.resetFilter = function(selectId) {
         const sel = document.getElementById(selectId);
