@@ -8938,6 +8938,32 @@ window.downloadTemplateGaji = function() {
     <tr><td style="height:70px;padding:0;vertical-align:top"><div style="height:70px;overflow:hidden;margin-left:-80px">${id.ttdKepala ? `<img src="${id.ttdKepala}" style="display:block;height:100%;width:auto;max-width:100%;">` : ''}</div></td><td style="height:70px;padding:0;vertical-align:top"><div style="height:70px;overflow:hidden">${id.ttdBendahara ? `<img src="${id.ttdBendahara}" style="display:block;height:100%;width:auto;max-width:100%;">` : ''}</div></td></tr>
     <tr><td><b>${esc(id.kepala || '....................')}</b></td><td><b>${esc(id.bendahara || '....................')}</b></td></tr>
 </table></div>
+<style id="mobile-header-fix">
+    @media (max-width: 768px) {
+        /* Bar atas tetap satu baris dan tidak melebar keluar layar */
+        .navbar > .container { flex-wrap: nowrap !important; gap: 6px !important; overflow: hidden; }
+        .navbar > .container > .d-flex:first-child { flex: 1 1 0 !important; min-width: 0 !important; gap: 6px; overflow: hidden; }
+        .navbar .nav-logo-wrap { flex-shrink: 0; }
+
+        /* Nama aplikasi mengisi sisa ruang dan dipotong, tidak hilang */
+        .navbar .navbar-brand {
+            display: block !important; flex: 1 1 0 !important; min-width: 0 !important;
+            white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+            font-size: .85rem !important; margin: 0 !important;
+        }
+
+        /* Badge jenjang dan akun boleh menyusut */
+        #badgeJenjangAktif, #badgeAkunAktif {
+            flex: 0 1 auto !important; min-width: 0 !important; max-width: 30vw !important;
+            overflow: hidden; text-overflow: ellipsis; margin: 0 !important;
+        }
+        #badgeAkunAktif small { display: none !important; }
+
+        /* Tombol menu ⋮ selalu terlihat di kanan */
+        .navbar .nav-menu-btn { flex: 0 0 40px !important; margin-left: 0 !important; }
+    }
+</style>
+
 </body></html>`);
         w.document.close();
         w.focus();
