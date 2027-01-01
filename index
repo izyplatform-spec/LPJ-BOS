@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <meta name="theme-color" content="#008069">
+    <meta name="theme-color" content="#1d4ed8">
     <title>LPJ BOS - Sistem Informasi Keuangan BOS</title>
     <!-- Favicon: bawaan (gedung sekolah), otomatis diganti logo yang diupload -->
     <script>
@@ -1250,9 +1250,9 @@
 
         /* ===== Tema profesional (override) ===== */
         :root {
-            --ink: #14293d; --ink-soft: #1d3a56; --accent: #0f766e; --accent-dark: #0b5c56;
+            --ink: #14293d; --ink-soft: #1d3a56; --accent: #1d4ed8; --accent-dark: #1e3a8a;
             --bg: #f3f5f8; --surface: #fff; --line: #e2e8f0; --muted: #5b6b7c;
-            --primary-color: #0f766e; --secondary-color: #14b8a6;
+            --primary-color: #1d4ed8; --secondary-color: #60a5fa;
         }
         body { background: var(--bg); color: #1e2b3a; font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif; font-size: 0.94rem; }
         .navbar { background: var(--ink) !important; box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 4px 14px rgba(20,41,61,.18); padding: .6rem 0; }
@@ -1277,7 +1277,7 @@
         .btn-primary:hover, .btn-success:hover, .btn-primary:focus, .btn-success:focus { background: var(--accent-dark); border-color: var(--accent-dark); }
         .btn-outline-secondary, .btn-outline-dark { color: #334155; border-color: #cbd5e1; background: #fff; }
         .btn-outline-secondary:hover, .btn-outline-dark:hover { background: #f1f5f9; color: var(--ink); border-color: #94a3b8; }
-        .btn:focus-visible, .form-control:focus, .form-select:focus { box-shadow: 0 0 0 3px rgba(15,118,110,.25); border-color: var(--accent); outline: none; }
+        .btn:focus-visible, .form-control:focus, .form-select:focus { box-shadow: 0 0 0 3px rgba(29,78,216,.25); border-color: var(--accent); outline: none; }
         .form-control, .form-select { border-radius: 8px; border-color: #cbd5e1; }
         .table { --bs-table-hover-bg: #f1f7f7; font-size: .9rem; }
         .table thead, .table thead th { background: #eaf0f4 !important; color: var(--ink) !important; font-weight: 600; border-bottom: 2px solid #cfd9e2; white-space: nowrap; }
@@ -1285,7 +1285,7 @@
         .app-sidebar { background: var(--surface); border-right: 1px solid var(--line); }
         .app-sidebar .nav-link { border-radius: 8px; color: #3b4d60; font-weight: 500; }
         .app-sidebar .nav-link:hover { background: #f1f5f9; color: var(--ink); }
-        .app-sidebar .nav-link.active { background: #e6f3f1 !important; color: var(--accent-dark) !important; font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+        .app-sidebar .nav-link.active { background: #e8f0fe !important; color: var(--accent-dark) !important; font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
         .sidebar-title { font-size: .76rem; font-weight: 600; color: var(--muted); letter-spacing: .3px; }
         .modal-content { border: 0; border-radius: 14px; box-shadow: 0 20px 50px rgba(20,41,61,.25); }
         @media (max-width: 768px) {
@@ -1295,10 +1295,10 @@
         }
 
         /* ===== Kontras warna lebih tegas (override) ===== */
-        :root { --ink: #0b1d2e; --ink-soft: #15324d; --accent: #0a6b63; --accent-dark: #07524c; --bg: #e8edf2; --line: #c5d0db; --muted: #3f4f60; }
+        :root { --ink: #0b1d2e; --ink-soft: #15324d; --accent: #1d4ed8; --accent-dark: #1e3a8a; --bg: #e8edf2; --line: #c5d0db; --muted: #3f4f60; }
         body { color: #0f1b2a; }
         @media screen {
-            .navbar { background: var(--ink) !important; border-bottom: 3px solid #14b8a6; }
+            .navbar { background: var(--ink) !important; border-bottom: 3px solid #60a5fa; }
             .card { border-color: var(--line) !important; box-shadow: 0 2px 6px rgba(11,29,46,.08); }
             .card-header { border-bottom: 2px solid var(--line); }
             .filter-card { border-left: 4px solid var(--accent) !important; }
@@ -1323,7 +1323,7 @@
         .login-card .logo .theme-login-btn i { font-size: .95rem; margin: 0; color: inherit; display: inline; }
         .login-card { position: relative; }
         @media screen {
-            [data-bs-theme="dark"] { --bg: #0d1520; --surface: #162231; --line: #2d3d50; --muted: #9db0c4; --accent: #0f8a80; --accent-dark: #0b6e66; }
+            [data-bs-theme="dark"] { --bg: #0d1520; --surface: #162231; --line: #2d3d50; --muted: #9db0c4; --accent: #2563eb; --accent-dark: #1e40af; }
             [data-bs-theme="dark"] body { background: var(--bg); color: #e2eaf2; }
             [data-bs-theme="dark"] .navbar { background: #07111b !important; }
             [data-bs-theme="dark"] .card, [data-bs-theme="dark"] .modal-content, [data-bs-theme="dark"] .app-sidebar,
@@ -1602,10 +1602,10 @@
     <style id="wa-mobile">
     /* ===== TAMPILAN MOBILE GAYA WHATSAPP (hanya layar ≤ 768px) ===== */
     @media (max-width: 768px) {
-        :root { --wa-green: #008069; --wa-accent: #00a884; --wa-bar-h: 66px; }
+        :root { --wa-green: #1d4ed8; --wa-accent: #3b82f6; --wa-bar-h: 66px; }
 
-        html, html body { background: #efeae2 !important; }
-        html[data-bs-theme="dark"], html[data-bs-theme="dark"] body { background: #0b141a !important; }
+        html, html body { background: #e6eefc !important; }
+        html[data-bs-theme="dark"], html[data-bs-theme="dark"] body { background: #0b1426 !important; }
 
         /* Bar atas: hijau WhatsApp, tombol aksi bisa digeser ke samping */
         html .navbar { background: var(--wa-green) !important; background-image: none !important; box-shadow: 0 1px 2px rgba(11,20,26,.2) !important; position: sticky; top: 0; z-index: 1020; }
@@ -1644,7 +1644,7 @@
         }
         html .app-sidebar .nav-link i { font-size: 17px; width: 46px; height: 28px; line-height: 28px; border-radius: 14px; display: inline-block; text-align: center; margin: 0; }
         html .app-sidebar .nav-link.active { color: #111b21 !important; font-weight: 600; background: transparent !important; }
-        html .app-sidebar .nav-link.active i { background: #d9fdd3 !important; color: var(--wa-green) !important; }
+        html .app-sidebar .nav-link.active i { background: #dbeafe !important; color: var(--wa-green) !important; }
         html[data-bs-theme="dark"] .app-sidebar .nav-link { color: #8696a0 !important; }
         html[data-bs-theme="dark"] .app-sidebar .nav-link.active { color: #e9edef !important; background: transparent !important; }
         html[data-bs-theme="dark"] .app-sidebar .nav-link.active i { background: #005c4b !important; color: #e9edef !important; }
@@ -1704,7 +1704,7 @@
         html.nav-open .navbar .nav-actions .btn i { width: 22px; text-align: center; color: var(--wa-green); }
         html.nav-open .navbar .nav-actions .btn:hover { background: #f0f2f5 !important; }
         html[data-bs-theme="dark"].nav-open .navbar .nav-actions .btn { background: #1f2c34 !important; border-color: #2a3942 !important; color: #e9edef !important; }
-        html[data-bs-theme="dark"].nav-open .navbar .nav-actions .btn i { color: #00a884; }
+        html[data-bs-theme="dark"].nav-open .navbar .nav-actions .btn i { color: #3b82f6; }
         html.nav-open .navbar .nav-actions .dropdown { width: 100%; }
         html.nav-open .navbar .nav-actions .dropdown-menu {
             position: static !important; transform: none !important; inset: auto !important; float: none;
@@ -1790,7 +1790,7 @@
         /* Ringkasan (saldo awal dan total per no. bukti): aksen teal di sisi kiri */
         .saldo-awal-card {
             border-left: 4px solid var(--accent) !important;
-            background: linear-gradient(90deg, rgba(15,118,110,.09), rgba(15,118,110,0) 60%), var(--surface) !important;
+            background: linear-gradient(90deg, rgba(29,78,216,.09), rgba(29,78,216,0) 60%), var(--surface) !important;
         }
         .saldo-awal-card strong { font-variant-numeric: tabular-nums; color: var(--ink); }
         html[data-bs-theme="dark"] .saldo-awal-card strong { color: #f1f5f9; }
@@ -1819,7 +1819,7 @@
     /* ===== Halaman login (layar) ===== */
     @media screen {
         /* Latar bawaan dipakai jika belum ada background dari pengaturan */
-        .login-page { background: var(--login-bg-layer, linear-gradient(135deg, #0b1d2e 0%, #0f5f59 55%, #14b8a6 140%)); }
+        .login-page { background: var(--login-bg-layer, linear-gradient(135deg, #0b1d2e 0%, #0f5f59 55%, #60a5fa 140%)); }
         .login-card { border-radius: 22px; border: 1px solid rgba(255,255,255,.7); box-shadow: 0 24px 60px rgba(4,14,24,.35); }
         .login-card .logo h2 { letter-spacing: -.01em; }
         .login-card .btn-primary { min-height: 48px; font-weight: 700; font-size: .95rem; border-radius: 12px; }
@@ -2009,7 +2009,7 @@
     @media (max-width: 768px) { #badgeAkunAktif, #badgeJenjangAktif { font-size: 10px !important; margin-left: 4px !important; padding: 4px 5px; } }
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f5f4a">
+<meta name="theme-color" content="#1d4ed8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LPJ BOS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -10263,7 +10263,7 @@ document.addEventListener('wheel', function (e) {
 }, { passive: true });
 </script>
 <button type="button" id="tombolInstal" class="no-print" hidden
-    style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1040;border:0;border-radius:999px;padding:10px 16px;background:#0f5f4a;color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.25)">Instal Aplikasi</button>
+    style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1040;border:0;border-radius:999px;padding:10px 16px;background:#1d4ed8;color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.25)">Instal Aplikasi</button>
 <script>
 (function () {
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.warn));
@@ -10314,11 +10314,11 @@ document.addEventListener('wheel', function (e) {
         #sub-rab-rincian .mobile-cards table { min-width: 0 !important; }
 
         /* Baris komponen (grup): judul tebal, sel kosong disembunyikan */
-        #rabRkas .mobile-cards tr.rab-grup { background: var(--bs-secondary-bg) !important; border-left: 4px solid var(--wa-green, #0f5f4a) !important; }
+        #rabRkas .mobile-cards tr.rab-grup { background: var(--bs-secondary-bg) !important; border-left: 4px solid var(--wa-green, #1d4ed8) !important; }
         #rabRkas .mobile-cards tr.rab-grup td { display: block !important; width: 100%; text-align: left; font-weight: 700; font-size: .92rem; padding: 4px 0 !important; }
         #rabRkas .mobile-cards tr.rab-grup td::before { display: none !important; }
         #rabRkas .mobile-cards tr.rab-grup td:empty { display: none !important; }
-        #rabRkas .mobile-cards tr.rab-grup td:first-child { color: var(--wa-green, #0f5f4a); }
+        #rabRkas .mobile-cards tr.rab-grup td:first-child { color: var(--wa-green, #1d4ed8); }
 
         /* Rincian: kode dan uraian di atas sebagai judul kartu */
         #rabRkas .mobile-cards tr.rab-item td.rab-kode { font-size: .8rem; }
