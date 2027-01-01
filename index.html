@@ -10306,4 +10306,33 @@ document.addEventListener('wheel', function (e) {
     }
 </style>
 
+<style id="rab-mobile-fix">
+    @media (max-width: 768px) {
+        /* Rincian RAB/RKAS tampil sebagai kartu di HP */
+        #rabRkas .rab-tabel-wrap { max-height: none; overflow: visible; border: 0; }
+        #rabRkas .mobile-cards table,
+        #sub-rab-rincian .mobile-cards table { min-width: 0 !important; }
+
+        /* Baris komponen (grup): judul tebal, sel kosong disembunyikan */
+        #rabRkas .mobile-cards tr.rab-grup { background: var(--bs-secondary-bg) !important; border-left: 4px solid var(--wa-green, #0f5f4a) !important; }
+        #rabRkas .mobile-cards tr.rab-grup td { display: block !important; width: 100%; text-align: left; font-weight: 700; font-size: .92rem; padding: 4px 0 !important; }
+        #rabRkas .mobile-cards tr.rab-grup td::before { display: none !important; }
+        #rabRkas .mobile-cards tr.rab-grup td:empty { display: none !important; }
+        #rabRkas .mobile-cards tr.rab-grup td:first-child { color: var(--wa-green, #0f5f4a); }
+
+        /* Rincian: kode dan uraian di atas sebagai judul kartu */
+        #rabRkas .mobile-cards tr.rab-item td.rab-kode { font-size: .8rem; }
+        #rabRkas .mobile-cards tr.rab-item td:nth-child(2) { font-weight: 600; line-height: 1.35; }
+        #rabRkas .mobile-cards tr.rab-item td:nth-child(2)::before { display: none !important; }
+        #rabRkas .mobile-cards tr.rab-item td.rab-num { white-space: normal; }
+
+        /* Subtotal dan total: label "Jumlah" di kiri, nilai di kanan */
+        #rabRkas .mobile-cards tr.rab-subtotal,
+        #rabRkas .mobile-cards tr.rab-total { background: var(--bs-tertiary-bg) !important; }
+        #rabRkas .mobile-cards tr.rab-subtotal td:empty,
+        #rabRkas .mobile-cards tr.rab-total td:empty { display: none !important; }
+        #rabRkas .mobile-cards tfoot tr.rab-total td { font-weight: 700; }
+    }
+</style>
+
 </html>
