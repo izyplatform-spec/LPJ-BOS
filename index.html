@@ -2024,7 +2024,8 @@
         html[data-bs-theme="dark"] .card-header { background: #1f2c34 !important; }
         /* Nama aplikasi boleh dua baris */
         .navbar .navbar-brand { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal !important; overflow: hidden; line-height: 1.2; font-size: .82rem !important; }
-        #outputSubtab.subtab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #outputSubtab.subtab-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #bkuPajakSubtab.subtab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         /* Tombol RAB satu kolom agar teks tidak keluar dari tombol */
         #rabRkas .rab-aksi { grid-template-columns: minmax(0, 1fr) !important; }
         /* Subtab ketiga di Kuitansi selebar penuh, tidak menggantung sendirian */
@@ -2375,6 +2376,7 @@
             </div>
             <div class="modal-body">
                 <div id="printPeriodeInfo" class="alert alert-info py-2 small mb-3" style="display:none;"></div>
+                <div id="opsiPasanganCetak" class="form-check form-switch mb-3" style="display:none"><input class="form-check-input" type="checkbox" id="cetakPasangan" checked><label class="form-check-label" for="cetakPasangan" id="labelCetakPasangan">Sertakan Buku Pembantu Pajak</label></div>
                 <div id="opsiRekapCetak" class="form-check form-switch mb-3" style="display:none"><input class="form-check-input" type="checkbox" id="cetakRekap" checked><label class="form-check-label" for="cetakRekap">Sertakan tabel Rekapitulasi Realisasi</label></div>
                 <p class="text-muted mb-3">Pilih orientasi halaman untuk mencetak:</p>
                 <div class="row g-3">
@@ -2970,13 +2972,8 @@
                             </button>
                         </li>
                         <li class="nav-item">
-                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-bku">
-                                <i class="fas fa-book me-1"></i> Buku Kas Umum (BKU)
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-pajak">
-                                <i class="fas fa-receipt me-1"></i> Buku Pembantu Pajak
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-bku-pajak">
+                                <i class="fas fa-book me-1"></i> BKU &amp; Pajak
                             </button>
                         </li>
                         <li class="nav-item">
@@ -3016,37 +3013,6 @@
                     </table>
                 </div>
                 <div class="small text-muted mt-2">Centang ini hanya untuk pengecekan. Tidak disimpan dan tidak mengubah BKU, laporan, maupun saldo. Kondisi centang disimpan otomatis dan akan tampil kembali saat login. Jika No. Bukti tidak dicentang, seluruh transaksi pada No. Bukti tersebut tidak ikut dihitung.</div>
-                        </div>
-
-                        <!-- SUBTAB BKU -->
-                        <div class="tab-pane fade show active" id="sub-bku">
-                            <div class="filter-card card no-print">
-                                <div class="card-body">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-3">
-                                            <label><i class="fas fa-filter me-2"></i>Filter bulan</label>
-                                            <select id="bkuFilterBulan" class="form-select"><option value="all">-- Semua Bulan --</option></select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label><i class="fas fa-hashtag me-2"></i>Filter No. Bukti</label>
-                                            <select id="bkuFilterNoBukti" class="form-select"><option value="all">-- Semua No. Bukti --</option></select>
-                                        </div>
-                                        <div class="col-md-6 toolbar-actions">
-                                            <button id="resetBkuFilterBtn" class="btn btn-outline-secondary" onclick="resetBkuFilters()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
-                                            <button id="toggleBkuDataBtn" class="btn btn-outline-dark" onclick="toggleTableData('bkuTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
-                                            <button class="btn btn-success" onclick="showOrientationDialog('bkuTable', 'BUKU KAS UMUM (BKU)')"><i class="fas fa-print"></i> Cetak</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="bkuRingkasanBukti" class="card ringkasan-bukti mb-3 no-print" style="display:none"></div>
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-hover" id="bkuTable">
-                                    <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Komponen</th><th>Uraian</th><th>Penerimaan</th><th>Pengeluaran</th><th>Saldo</th><th class="aksi-col">Aksi</th></tr></thead>
-                                    <tbody id="bkuBody"></tbody>
-                                    <tbody class="hidden-note"><tr><td colspan="10"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
-                                </table>
-                            </div>
                         </div>
 
                         <!-- SUBTAB REALISASI -->
@@ -3106,6 +3072,47 @@
                             </div>
                         </div>
 
+                        <!-- SUBTAB BKU & PAJAK -->
+                        <div class="tab-pane fade show active" id="sub-bku-pajak">
+                            <ul class="nav subtab-nav no-print" id="bkuPajakSubtab" role="tablist">
+                                <li class="nav-item">
+                                    <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#sub-bku"><i class="fas fa-book me-1"></i> Buku Kas Umum (BKU)</button>
+                                </li>
+                                <li class="nav-item">
+                                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#sub-pajak"><i class="fas fa-receipt me-1"></i> Buku Pembantu Pajak</button>
+                                </li>
+                            </ul>
+                            <div class="tab-content subtab-content">
+                        <!-- SUBTAB BKU -->
+                        <div class="tab-pane fade show active" id="sub-bku">
+                            <div class="filter-card card no-print">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3">
+                                            <label><i class="fas fa-filter me-2"></i>Filter bulan</label>
+                                            <select id="bkuFilterBulan" class="form-select"><option value="all">-- Semua Bulan --</option></select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label><i class="fas fa-hashtag me-2"></i>Filter No. Bukti</label>
+                                            <select id="bkuFilterNoBukti" class="form-select"><option value="all">-- Semua No. Bukti --</option></select>
+                                        </div>
+                                        <div class="col-md-6 toolbar-actions">
+                                            <button id="resetBkuFilterBtn" class="btn btn-outline-secondary" onclick="resetBkuFilters()" disabled><i class="fas fa-rotate-left"></i> Reset Filter</button>
+                                            <button id="toggleBkuDataBtn" class="btn btn-outline-dark" onclick="toggleTableData('bkuTable')"><i class="fas fa-eye-slash"></i> Sembunyikan Data</button>
+                                            <button class="btn btn-success" onclick="showOrientationDialog('bkuTable', 'BUKU KAS UMUM (BKU)')"><i class="fas fa-print"></i> Cetak</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="bkuRingkasanBukti" class="card ringkasan-bukti mb-3 no-print" style="display:none"></div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover" id="bkuTable">
+                                    <thead><tr><th>No</th><th>Tanggal</th><th>No. Kode</th><th>No. Bukti</th><th>Komponen</th><th>Uraian</th><th>Penerimaan</th><th>Pengeluaran</th><th>Saldo</th><th class="aksi-col">Aksi</th></tr></thead>
+                                    <tbody id="bkuBody"></tbody>
+                                    <tbody class="hidden-note"><tr><td colspan="10"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
                         <!-- SUBTAB PAJAK -->
                         <div class="tab-pane fade" id="sub-pajak">
                             <div class="filter-card card no-print">
@@ -3134,6 +3141,8 @@
                                     <tbody id="pajakBody"></tbody>
                                     <tbody class="hidden-note"><tr><td colspan="11"><i class="fas fa-eye-slash me-2"></i>Data transaksi disembunyikan. Klik "Tampilkan Data" untuk menampilkan.</td></tr></tbody>
                                 </table>
+                            </div>
+                        </div>
                             </div>
                         </div>
                     </div>
@@ -5308,6 +5317,10 @@
         const adaRekap = title.includes('REALISASI') && !getNoBuktiAktif(title) && !document.getElementById(tableId)?.classList.contains('data-hidden');
         document.getElementById('opsiRekapCetak').style.display = adaRekap ? '' : 'none';
         try { document.getElementById('cetakRekap').checked = localStorage.getItem('lpjCetakRekap') !== '0'; } catch (e) {}
+        const pasangan = title.includes('BKU') ? 'Buku Pembantu Pajak' : title.includes('PAJAK') ? 'Buku Kas Umum (BKU)' : '';
+        document.getElementById('opsiPasanganCetak').style.display = pasangan ? '' : 'none';
+        document.getElementById('labelCetakPasangan').textContent = `Sertakan ${pasangan}`;
+        try { document.getElementById('cetakPasangan').checked = localStorage.getItem('lpjCetakPasangan') !== '0'; } catch (e) {}
         selectedOrientation = null;
         document.querySelectorAll('.orientation-option').forEach(el => el.classList.remove('selected'));
         document.getElementById('btnPrintOrientation').disabled = true;
@@ -5316,6 +5329,10 @@
 
     document.getElementById('cetakRekap')?.addEventListener('change', e => {
         try { localStorage.setItem('lpjCetakRekap', e.target.checked ? '1' : '0'); } catch (err) {}
+    });
+
+    document.getElementById('cetakPasangan')?.addEventListener('change', e => {
+        try { localStorage.setItem('lpjCetakPasangan', e.target.checked ? '1' : '0'); } catch (err) {}
     });
 
     window.executePrintWithOrientation = function() {
@@ -5333,59 +5350,71 @@
 
     // ==================== PRINT FUNCTIONS ====================
     function executePrint(tableId, title, pageOrientation) {
-        let dataToPrint = [];
-        let selectedMonth = 'all';
-        let saldoAwalUntukCetak = saldoAwalBos;
-        let showSaldoAwal = false;
-
+        const idFilter = title.includes('BKU') ? 'bkuFilterBulan' : title.includes('REALISASI') ? 'realisasiFilterBulan' : 'pajakFilterBulan';
         // Data diambil dari pilihan bulan saat ini (bukan dari hasil filter lama)
-        if (title.includes('BKU')) {
-            showSaldoAwal = true;
-            selectedMonth = document.getElementById('bkuFilterBulan')?.value || 'all';
-            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(bkuDataTahap(), selectedMonth));
-            if (selectedMonth !== 'all') saldoAwalUntukCetak = getSaldoAwalUntukBulan(selectedMonth, bkuDataTahap());
-        } else if (title.includes('REALISASI')) {
-            selectedMonth = document.getElementById('realisasiFilterBulan')?.value || 'all';
-            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(dataTahap(realisasiData), selectedMonth));
-        } else if (title.includes('PAJAK')) {
-            selectedMonth = document.getElementById('pajakFilterBulan')?.value || 'all';
-            dataToPrint = sortDataByDateAndNoBukti(filterByMonth(dataTahap(pajakData), selectedMonth));
-        }
+        const selectedMonth = document.getElementById(idFilter)?.value || 'all';
         // Rentang periode LPJ dipakai bila filter bulan "Semua Bulan"
         const periodeAktif = selectedMonth === 'all' && periodeLpj ? periodeLpj : null;
-        if (periodeAktif) {
-            if (title.includes('BKU')) {
-                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(bkuDataTahap(), periodeAktif));
-                saldoAwalUntukCetak = getSaldoAwalUntukBulan(`${periodeAktif.awal}-${periodeAktif.tahun}`, bkuDataTahap());
-            } else if (title.includes('REALISASI')) {
-                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(dataTahap(realisasiData), periodeAktif));
-            } else if (title.includes('PAJAK')) {
-                dataToPrint = sortDataByDateAndNoBukti(filterByPeriode(dataTahap(pajakData), periodeAktif));
-            }
-        }
         const noBuktiCetak = getNoBuktiAktif(title);
-        if (noBuktiCetak) dataToPrint = dataToPrint.filter(r => String(r.noBukti || '').trim() === noBuktiCetak);
         const monthText = periodeAktif ? formatRentangPeriode(periodeAktif) : getMonthFilterText(selectedMonth);
         const periodeCetak = noBuktiCetak ? `${monthText}, No. Bukti ${noBuktiCetak}` : monthText;
-        const dataDisembunyikan = document.getElementById(tableId)?.classList.contains('data-hidden');
-        if (dataDisembunyikan) dataToPrint = [];
-        const tableHtml = generateTableHtml(dataToPrint, title, saldoAwalUntukCetak, dataDisembunyikan, !!noBuktiCetak);
-        const signatureHtml = generateSignatureHtml(periodeAktif ? `${periodeAktif.akhir}-${periodeAktif.tahun}` : selectedMonth);
+
+        // Satu bagian cetakan: judul, identitas, tabel, dan tanda tangan
+        const buatBagian = (judul, idTabel) => {
+            const sumber = judul.includes('BKU') ? bkuDataTahap() : dataTahap(judul.includes('REALISASI') ? realisasiData : pajakData);
+            let dataToPrint = sortDataByDateAndNoBukti(periodeAktif ? filterByPeriode(sumber, periodeAktif) : filterByMonth(sumber, selectedMonth));
+            let saldoAwalUntukCetak = saldoAwalBos;
+            if (judul.includes('BKU')) {
+                if (periodeAktif) saldoAwalUntukCetak = getSaldoAwalUntukBulan(`${periodeAktif.awal}-${periodeAktif.tahun}`, sumber);
+                else if (selectedMonth !== 'all') saldoAwalUntukCetak = getSaldoAwalUntukBulan(selectedMonth, sumber);
+            }
+            if (noBuktiCetak) dataToPrint = dataToPrint.filter(r => String(r.noBukti || '').trim() === noBuktiCetak);
+            const dataDisembunyikan = document.getElementById(idTabel)?.classList.contains('data-hidden');
+            if (dataDisembunyikan) dataToPrint = [];
+            const tableHtml = generateTableHtml(dataToPrint, judul, saldoAwalUntukCetak, dataDisembunyikan, !!noBuktiCetak);
+            const signatureHtml = generateSignatureHtml(periodeAktif ? `${periodeAktif.akhir}-${periodeAktif.tahun}` : selectedMonth);
+
+            let saldoAwalHtml = '';
+            if (judul.includes('BKU') && !noBuktiCetak) {
+                let label = 'Saldo Awal Tahun';
+                if (periodeAktif && periodeAktif.awal > 1) {
+                    label = `Saldo Awal Bulan ${NAMA_BULAN[periodeAktif.awal - 1]} ${periodeAktif.tahun}`;
+                } else if (!periodeAktif && selectedMonth !== 'all') {
+                    label = `Saldo Awal Bulan ${monthText}`;
+                }
+                saldoAwalHtml = `<tr><td width="180">${label}</td><td width="10">:</td><td>${formatRupiah(saldoAwalUntukCetak)}</td></tr>`;
+            }
+            return `            <div class="print-container">
+                <h3>${esc(judul)}</h3>
+                <div class="title-period">Periode: ${periodeCetak}</div>
+                <div class="print-identity">
+                    <table>
+                        <tr><td width="180">Nama ${esc(teksJenis().namaJenis)}</td><td width="10">:</td><td>${esc(ttdData.pondokNama || 'PPS. Ibnul Jauzy')}</td></tr>
+                        <tr><td width="180">Desa / Kecamatan</td><td width="10">:</td><td>${esc(ttdData.alamatDesa || 'Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai')}</td></tr>
+                        <tr><td width="180">Kabupaten / Kota</td><td width="10">:</td><td>${esc(ttdData.kabupaten || 'Langkat')}</td></tr>
+                        <tr><td width="180">Provinsi</td><td width="10">:</td><td>${esc(ttdData.provinsi || 'Sumatera Utara')}</td></tr>
+                        ${saldoAwalHtml}
+                    </table>
+                </div>
+                
+                ${tableHtml}
+                ${signatureHtml}
+            </div>`;
+        };
+
+        const daftar = [[title, tableId]];
+        if (title.includes('BKU') || title.includes('PAJAK')) {
+            if (document.getElementById('cetakPasangan')?.checked) {
+                daftar.push(title.includes('BKU') ? ['BUKU PEMBANTU PAJAK', 'pajakTable'] : ['BUKU KAS UMUM (BKU)', 'bkuTable']);
+            }
+            // BKU selalu dicetak lebih dulu
+            daftar.sort((x, y) => Number(y[0].includes('BKU')) - Number(x[0].includes('BKU')));
+        }
+        const isiCetak = daftar.map(([judul, idTabel]) => buatBagian(judul, idTabel)).join('<div class="halaman-baru"></div>');
+
         const orientationCSS = pageOrientation === 'landscape'
             ? '@page { margin: 0.8cm 1cm; size: A4 landscape; }'
             : '@page { margin: 1cm; size: A4 portrait; }';
-
-        let saldoAwalHtml = '';
-        if (noBuktiCetak && title.includes('BKU')) showSaldoAwal = false;
-        if (showSaldoAwal) {
-            let label = 'Saldo Awal Tahun';
-            if (periodeAktif && periodeAktif.awal > 1) {
-                label = `Saldo Awal Bulan ${NAMA_BULAN[periodeAktif.awal - 1]} ${periodeAktif.tahun}`;
-            } else if (!periodeAktif && selectedMonth !== 'all') {
-                label = `Saldo Awal Bulan ${monthText}`;
-            }
-            saldoAwalHtml = `<tr><td width="180">${label}</td><td width="10">:</td><td>${formatRupiah(saldoAwalUntukCetak)}</td></tr>`;
-        }
 
         const watermarkHtml = currentLogoBase64
             ? `<div class="watermark"><img src="${currentLogoBase64}" alt="Logo Pondok Pesantren"></div>` : '';
@@ -5417,26 +5446,12 @@
                 img{max-height:40px}
                 .watermark{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:center;pointer-events:none;z-index:999;opacity:0.12}
                 .watermark img{max-width:350px;max-height:350px;width:auto;height:auto;object-fit:contain}
+                .halaman-baru{break-before:page;page-break-before:always}
                 @media print{.watermark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
             </style>
         </head><body>
             ${watermarkHtml}
-            <div class="print-container">
-                <h3>${esc(title)}</h3>
-                <div class="title-period">Periode: ${periodeCetak}</div>
-                <div class="print-identity">
-                    <table>
-                        <tr><td width="180">Nama ${esc(teksJenis().namaJenis)}</td><td width="10">:</td><td>${esc(ttdData.pondokNama || 'PPS. Ibnul Jauzy')}</td></tr>
-                        <tr><td width="180">Desa / Kecamatan</td><td width="10">:</td><td>${esc(ttdData.alamatDesa || 'Jln. Sudama, Dsn. VII, Ds. Perdamaian, Kec. Binjai')}</td></tr>
-                        <tr><td width="180">Kabupaten / Kota</td><td width="10">:</td><td>${esc(ttdData.kabupaten || 'Langkat')}</td></tr>
-                        <tr><td width="180">Provinsi</td><td width="10">:</td><td>${esc(ttdData.provinsi || 'Sumatera Utara')}</td></tr>
-                        ${saldoAwalHtml}
-                    </table>
-                </div>
-                
-                ${tableHtml}
-                ${signatureHtml}
-            </div>
+            ${isiCetak}
             ${PRINT_SCRIPT}
         </body></html>`;
         writePrintWindow(html);
