@@ -2017,6 +2017,37 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LPJ BOS">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style id="mobile-fix">
+    @media screen and (max-width: 768px) {
+        /* Judul kartu: latar hijau agar teks putih terbaca */
+        .card-header { background: var(--wa-green) !important; color: #fff !important; }
+        html[data-bs-theme="dark"] .card-header { background: #1f2c34 !important; }
+        /* Nama aplikasi boleh dua baris */
+        .navbar .navbar-brand { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal !important; overflow: hidden; line-height: 1.2; font-size: .82rem !important; }
+        #outputSubtab.subtab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        /* Tombol RAB satu kolom agar teks tidak keluar dari tombol */
+        #rabRkas .rab-aksi { grid-template-columns: minmax(0, 1fr) !important; }
+        /* Subtab ketiga di Kuitansi selebar penuh, tidak menggantung sendirian */
+        #kuitansiSubtab > .nav-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        /* Isi kartu tabel mengikuti warna kartu (penting di mode gelap) */
+        .mobile-cards table td { background: transparent !important; box-shadow: none !important; }
+        html[data-bs-theme="dark"] .mobile-cards td::before { color: #a3b1bb !important; }
+        /* Statistik keterangan: kotak ringkas dua kolom */
+        #rekapRealisasi .mobile-cards table.stat-ket tbody, #rekapRealisasi table.stat-ket tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        #rekapRealisasi table.stat-ket tr { display: block; margin: 0 !important; padding: 8px 10px !important; }
+        #rekapRealisasi table.stat-ket tr:last-child { grid-column: 1 / -1; }
+        #rekapRealisasi table.stat-ket td { display: none !important; }
+        #rekapRealisasi table.stat-ket td:nth-child(1),
+        #rekapRealisasi table.stat-ket td:nth-child(2),
+        #rekapRealisasi table.stat-ket td:nth-child(5) { display: block !important; width: 100%; padding: 0 !important; border: 0 !important; text-align: left !important; }
+        #rekapRealisasi table.stat-ket td::before { display: none !important; }
+        #rekapRealisasi table.stat-ket td:nth-child(1) { font-size: 12px; opacity: .75; }
+        #rekapRealisasi table.stat-ket td:nth-child(2) { font-size: 18px; font-weight: 700; }
+        #rekapRealisasi table.stat-ket td:nth-child(2)::after { content: " komponen"; font-size: 12px; font-weight: 400; }
+        #rekapRealisasi table.stat-ket td:nth-child(5) { font-size: 12px; }
+        #rekapRealisasi table.stat-ket td:nth-child(5)::before { display: inline !important; content: "Realisasi: "; }
+    }
+</style>
 </head>
 <body>
 
@@ -2518,6 +2549,18 @@
             if (t) t.setAttribute('aria-expanded', 'false');
         }
     })();
+    </script>
+    <script>
+    // Di HP, lembar Setting menutup setelah menu dipilih atau saat mengetuk di luarnya
+    document.addEventListener('click', function (e) {
+        var m = document.getElementById('settingMenu');
+        if (!m || !m.classList.contains('show') || !matchMedia('(max-width: 768px)').matches) return;
+        if (e.target.closest('.sidebar-setting-toggle')) return;
+        if (e.target.closest('#settingMenu') && !e.target.closest('[data-tab-target], [data-open-modal], [onclick]')) return;
+        m.classList.remove('show');
+        var t = document.querySelector('.sidebar-setting-toggle');
+        if (t) { t.setAttribute('aria-expanded', 'false'); t.classList.add('collapsed'); }
+    });
     </script>
 </aside>
 <main class="app-main container-fluid mt-4">
@@ -4220,7 +4263,7 @@
             return `<tr${tebal ? ' style="font-weight:bold"' : ''}><td>${label}</td><td style="text-align:center">${daftar.length}</td><td style="text-align:right">${persen(daftar.length, rows.length)}</td>${uang(j.rab)}${uang(j.lalu + j.ini)}${uang(j.rab - j.lalu - j.ini)}</tr>`;
         };
         const statistik = `<p style="font-weight:bold;margin:8px 0 4px">Statistik Keterangan</p>
-            <table class="table table-bordered table-sm"><thead><tr><th>Keterangan</th><th>Jumlah komponen</th><th>% komponen</th><th>Anggaran (RAB)</th><th>Realisasi</th><th>Sisa anggaran</th></tr></thead><tbody>
+            <table class="table table-bordered table-sm stat-ket"><thead><tr><th>Keterangan</th><th>Jumlah komponen</th><th>% komponen</th><th>Anggaran (RAB)</th><th>Realisasi</th><th>Sisa anggaran</th></tr></thead><tbody>
             ${['Sesuai', 'Masih ada sisa', 'Belum direalisasikan', 'Melebihi anggaran', 'Di luar RAB'].map(k => barisStat(k, rows.filter(r => ket(r.rab, r.lalu + r.ini) === k))).join('')}
             ${barisStat('JUMLAH', rows, true)}</tbody></table>`;
         const tampil = filterKet === 'all' ? rows : rows.filter(r => ket(r.rab, r.lalu + r.ini) === filterKet);
